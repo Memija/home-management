@@ -78,7 +78,12 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['src/test-setup-vitest.ts'],
-    include: ['src/**/*.spec.ts', 'scripts/**/*.spec.js', 'workers/**/*.spec.js'],
+    include: [
+      'src/**/*.spec.ts',
+      'scripts/**/*.spec.js',
+      'workers/**/*.spec.js',
+      'infra/**/*.spec.js',
+    ],
     coverage: {
       provider: 'v8',
       reporter: ['lcov', 'text-summary'],

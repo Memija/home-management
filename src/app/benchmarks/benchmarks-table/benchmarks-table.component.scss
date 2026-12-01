@@ -1,20 +1,11 @@
 :host {
-  --th: #0369a1;
-  --vw: #0369a1;
-  --ve: #6d28d9;
-  --vh: #b45309;
   display: block;
 }
 
-:host-context([data-theme='dark']) {
-  --th: #38bdf8;
-  --vw: #38bdf8;
-  --ve: #a78bfa;
-  --vh: #fbbf24;
-}
-
-.table-scroll {
-  overflow-x: auto;
+@media (min-width: 769px) and (max-width: 960px) {
+  .table-scroll {
+    overflow-x: auto;
+  }
 }
 
 .th-static {
@@ -52,6 +43,14 @@ thead th {
   white-space: nowrap;
   -webkit-user-select: none;
   user-select: none;
+
+  &:first-child {
+    border-top-left-radius: 15px;
+  }
+
+  &:last-child {
+    border-top-right-radius: 15px;
+  }
 }
 
 tbody tr {
@@ -104,9 +103,9 @@ tbody tr {
 
   &:is(:hover, :focus-visible) {
     outline: none;
-    color: var(--th);
-    background: rgba(14, 165, 233, 0.08);
-    border-color: rgba(14, 165, 233, 0.22);
+    color: var(--water-color);
+    background: rgba(var(--water-color-rgb), 0.08);
+    border-color: rgba(var(--water-color-rgb), 0.22);
 
     .country-facts-icon {
       opacity: 1;
@@ -150,27 +149,26 @@ td.num-col {
 }
 
 .water-val {
-  color: var(--vw);
+  color: var(--water-color);
 }
 
 .electricity-val {
-  color: var(--ve);
+  color: var(--electricity-color);
 }
 
 .heating-val {
-  color: var(--vh);
+  color: var(--heating-color);
 }
 
-.na-val {
-  color: var(--text-secondary);
-  font-weight: 500;
-  font-size: 0.84rem;
-  cursor: help;
-}
-
+.na-val,
 .sources-cell {
   color: var(--text-secondary);
   font-size: 0.84rem;
+}
+
+.na-val {
+  font-weight: 500;
+  cursor: help;
 }
 
 .source-link {
@@ -188,14 +186,15 @@ td.num-col {
 }
 
 @media (max-width: 768px) {
-  .table-scroll {
-    overflow-x: visible;
-  }
-
   table,
   thead,
   tbody {
     display: block;
+  }
+
+  thead tr,
+  .sort-disabled tbody tr:first-child {
+    border-radius: 15px 15px 0 0;
   }
 
   thead tr {
@@ -207,17 +206,17 @@ td.num-col {
     padding: 0.75rem;
     background: var(--bg-secondary);
     border-bottom: 2px solid var(--border-color);
-    border-radius: 15px 15px 0 0;
+  }
+
+  .sources-th,
+  .sort-disabled thead {
+    display: none;
   }
 
   thead th {
     padding: 0;
     border: 0;
     background: transparent;
-  }
-
-  .sources-th {
-    display: none;
   }
 
   tbody tr {
@@ -232,11 +231,14 @@ td.num-col {
     }
   }
 
-  .country-cell {
+  .country-cell,
+  .sources-cell {
     grid-column: 1 / -1;
-    padding: 0 0 0.15rem;
     border-bottom: 0;
-    box-shadow: none;
+  }
+
+  .country-cell {
+    padding: 0 0 0.15rem;
     white-space: normal;
     font-size: 0.96rem;
   }
@@ -283,9 +285,7 @@ td.num-col {
   }
 
   .sources-cell {
-    grid-column: 1 / -1;
     padding: 0.2rem 0 0;
-    border-bottom: 0;
     font-size: 0.76rem;
     line-height: 1.45;
 

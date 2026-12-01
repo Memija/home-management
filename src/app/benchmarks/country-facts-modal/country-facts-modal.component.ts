@@ -42,12 +42,17 @@ export class CountryFactsModalComponent {
   readonly FlameIcon = Flame;
   readonly LightbulbIcon = Lightbulb;
 
-  readonly activeCategory = linkedSignal<
-    { readonly code: string; readonly category: FactCategory },
-    FactCategory
-  >({
-    source: () => ({ code: this.country().code, category: this.initialCategory() }),
-    computation: (source) => source.category,
+  private readonly categoryResetKey = computed(
+    () => `${this.country().code}:${this.initialCategory()}`,
+  );
+
+  // Memoized key via computed() ensures linkedSignal only resets when country code or
+  // initialCategory actually changes — not when country() emits a new object reference
+  // for the same country after lazy-loading facts bumps translationVersion.
+  readonly activeCategory = linkedSignal<string, FactCategory>({
+    source: this.categoryResetKey,
+    computation: (source, previous) =>
+      previous?.source === source ? previous.value : this.initialCategory(),
   });
 
   readonly facts = computed<readonly string[]>(() => {

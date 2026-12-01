@@ -59,4 +59,16 @@ describe('BenchmarksSortHeaderComponent', () => {
     expect(tooltipEl).toBeTruthy();
     expect(tooltipEl.getAttribute('aria-label')).toBe('Fixed 100 m² reference dwelling');
   });
+
+  it('should render a static non-interactive header without sort button when sortable is false', () => {
+    fixture.componentRef.setInput('activeColumn', 'heating');
+    fixture.componentRef.setInput('sortable', false);
+    fixture.detectChanges();
+
+    expect(component.isActive()).toBe(false);
+    expect(fixture.nativeElement.querySelector('button.sort-btn')).toBeNull();
+    const staticHeader = fixture.nativeElement.querySelector('.th-static');
+    expect(staticHeader).toBeTruthy();
+    expect(staticHeader?.textContent).toContain('Space Heating');
+  });
 });

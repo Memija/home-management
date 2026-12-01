@@ -271,4 +271,91 @@ describe('BenchmarksComponent', () => {
 
     expect(component.selectedCountry()).toBeNull();
   });
+
+  it('should keep selected tab on first click when lazy-loading facts updates translations', async () => {
+    component.searchQuery.set('germany');
+    fixture.detectChanges();
+
+    const trigger = fixture.nativeElement.querySelector(
+      'button.country-trigger',
+    ) as HTMLButtonElement | null;
+    trigger?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const electricityTab = fixture.nativeElement.querySelector(
+      '#facts-tab-electricity',
+    ) as HTMLButtonElement | null;
+    electricityTab?.click();
+    fixture.detectChanges();
+
+    // Wait for the in-flight lazy load of ELECTRICITY_COUNTRY_FACTS triggered by the first click
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelectorAll('.country-facts-modal .fact-item').length,
+      ).toBeGreaterThan(0);
+    });
+
+    expect(electricityTab?.getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('should match Serbian Cyrillic country names when searching with Latin characters', async () => {
+    const languageService = TestBed.inject(LanguageService);
+    const originalLang = languageService.currentLang();
+
+    try {
+      await languageService.setLanguage('sr');
+      fixture.detectChanges();
+
+      component.setSearchQuery('srbija');
+      expect(component.rows().some((row) => row.code === 'rs')).toBe(true);
+
+      component.setSearchQuery('nemacka');
+      expect(component.rows().some((row) => row.code === 'de')).toBe(true);
+
+      component.setSearchQuery('nemačka');
+      expect(component.rows().some((row) => row.code === 'de')).toBe(true);
+
+      component.setSearchQuery('madjarska');
+      expect(component.rows().some((row) => row.code === 'hu')).toBe(true);
+
+      component.setSearchQuery('mađarska');
+      expect(component.rows().some((row) => row.code === 'hu')).toBe(true);
+
+      component.setSearchQuery('madarska');
+      expect(component.rows().some((row) => row.code === 'hu')).toBe(true);
+
+      component.setSearchQuery('svajcarska');
+      expect(component.rows().some((row) => row.code === 'ch')).toBe(true);
+
+      component.setSearchQuery('србија');
+      expect(component.rows().some((row) => row.code === 'rs')).toBe(true);
+    } finally {
+      await languageService.setLanguage(originalLang);
+    }
+  });
+
+  it('should disable ordering when only one country remains after filtering and re-enable when cleared', () => {
+    expect(component.canSort()).toBe(true);
+    expect(fixture.nativeElement.querySelectorAll('button.sort-btn').length).toBeGreaterThan(0);
+
+    component.setSearchQuery('germany');
+    fixture.detectChanges();
+
+    expect(component.rows()).toHaveLength(1);
+    expect(component.canSort()).toBe(false);
+    expect(component.getAriaSort('country')).toBe('none');
+    expect(fixture.nativeElement.querySelectorAll('button.sort-btn')).toHaveLength(0);
+
+    component.toggleSort('water');
+    expect(component.sortColumn()).toBe('country');
+
+    component.setSearchQuery('');
+    fixture.detectChanges();
+
+    expect(component.canSort()).toBe(true);
+    expect(fixture.nativeElement.querySelectorAll('button.sort-btn').length).toBeGreaterThan(0);
+  });
 });

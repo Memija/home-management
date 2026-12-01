@@ -1,11 +1,3 @@
-:host {
-  --tooltip-hover-color: #b45309;
-}
-
-:host-context([data-theme='dark']) {
-  --tooltip-hover-color: #fbbf24;
-}
-
 .th-with-info {
   display: inline-flex;
   align-items: center;
@@ -14,9 +6,8 @@
 }
 
 .sort-btn {
-  --col-accent: #0ea5e9;
-  --col-active-bg: rgba(14, 165, 233, 0.12);
-  --col-active-border: rgba(14, 165, 233, 0.3);
+  --col-accent: var(--water-color);
+  --col-accent-rgb: var(--water-color-rgb);
 
   display: inline-flex;
   align-items: center;
@@ -39,15 +30,13 @@
     border-color 0.15s ease;
 
   &[data-col='electricity'] {
-    --col-accent: #8b5cf6;
-    --col-active-bg: rgba(139, 92, 246, 0.12);
-    --col-active-border: rgba(139, 92, 246, 0.3);
+    --col-accent: var(--electricity-color);
+    --col-accent-rgb: var(--electricity-color-rgb);
   }
 
   &[data-col='heating'] {
-    --col-accent: #f59e0b;
-    --col-active-bg: rgba(245, 158, 11, 0.12);
-    --col-active-border: rgba(245, 158, 11, 0.3);
+    --col-accent: var(--heating-color);
+    --col-accent-rgb: var(--heating-color-rgb);
   }
 
   .col-icon,
@@ -71,8 +60,8 @@
   &:hover,
   &:focus-visible {
     color: var(--text-primary);
-    background: rgba(14, 165, 233, 0.08);
-    border-color: rgba(14, 165, 233, 0.22);
+    background: rgba(var(--col-accent-rgb), 0.08);
+    border-color: rgba(var(--col-accent-rgb), 0.24);
     outline: none;
 
     .sort-icon {
@@ -82,13 +71,40 @@
 
   &.active {
     color: var(--text-primary);
-    background: var(--col-active-bg);
-    border-color: var(--col-active-border);
+    background: rgba(var(--col-accent-rgb), 0.12);
+    border-color: rgba(var(--col-accent-rgb), 0.32);
 
     .sort-icon {
       opacity: 1;
       color: var(--col-accent);
     }
+  }
+}
+
+.th-static {
+  --col-accent: var(--water-color);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+
+  &[data-col='electricity'] {
+    --col-accent: var(--electricity-color);
+  }
+
+  &[data-col='heating'] {
+    --col-accent: var(--heating-color);
+  }
+
+  .col-icon {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    color: var(--col-accent);
   }
 }
 
@@ -113,17 +129,17 @@
 
   &:hover,
   &:focus-visible {
-    color: var(--tooltip-hover-color);
-    background: rgba(245, 158, 11, 0.12);
+    color: var(--heating-color);
+    background: rgba(var(--heating-color-rgb), 0.12);
 
     .tooltip-popover {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
+      display: block;
     }
   }
 
+  // Hidden with display: none so the popover never extends scrollHeight of short filtered tables
   .tooltip-popover {
+    display: none;
     position: absolute;
     top: calc(100% + 8px);
     right: 0;
@@ -140,13 +156,6 @@
     white-space: normal;
     text-align: left;
     z-index: 20;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-4px);
-    transition:
-      opacity 0.18s ease,
-      transform 0.18s ease,
-      visibility 0.18s ease;
     pointer-events: none;
   }
 }
@@ -169,11 +178,5 @@
       right: 0.75rem;
       width: auto;
     }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .header-info-tooltip .tooltip-popover {
-    transition: none;
   }
 }

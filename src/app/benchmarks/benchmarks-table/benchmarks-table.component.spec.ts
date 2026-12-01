@@ -78,4 +78,14 @@ describe('BenchmarksTableComponent', () => {
     expect(sourceCells[0].querySelector('a.source-link')).toBeTruthy();
     expect(sourceCells[1].querySelector('a.source-link')).toBeNull();
   });
+
+  it('should disable sort controls and clear aria-sort when sortable is false', () => {
+    fixture.componentRef.setInput('rows', [MOCK_ROWS[0]]);
+    fixture.componentRef.setInput('sortable', false);
+    fixture.detectChanges();
+
+    expect(component.getAriaSort('country')).toBe('none');
+    expect(fixture.nativeElement.querySelector('table.sort-disabled')).toBeTruthy();
+    expect(fixture.nativeElement.querySelectorAll('button.sort-btn')).toHaveLength(0);
+  });
 });

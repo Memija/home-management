@@ -130,6 +130,21 @@ describe('CountryFactsModalComponent', () => {
     expect(component.activeCategory()).toBe('electricity');
   });
 
+  it('should preserve activeCategory when country input emits a new object reference for the same country', () => {
+    component.selectCategory('electricity');
+    fixture.detectChanges();
+    expect(component.activeCategory()).toBe('electricity');
+
+    // Simulates BenchmarksComponent recomputing selectedCountry after lazy facts load
+    fixture.componentRef.setInput('country', { ...MOCK_COUNTRY });
+    fixture.detectChanges();
+
+    expect(component.activeCategory()).toBe('electricity');
+    expect(
+      fixture.nativeElement.querySelector('#facts-tab-electricity')?.getAttribute('aria-selected'),
+    ).toBe('true');
+  });
+
   it('should render empty loading state when no facts are returned', () => {
     vi.mocked(countryFactsService.getFacts).mockReturnValue([]);
     fixture.componentRef.setInput('country', { ...MOCK_COUNTRY, code: 'fr' });

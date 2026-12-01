@@ -1,5 +1,5 @@
 <div class="table-scroll">
-  <table class="benchmarks-table">
+  <table class="benchmarks-table" [class.sort-disabled]="!sortable()">
     <caption class="sr-only">
       {{
         'SEO.BENCHMARKS.TABLE_CAPTION' | translate
@@ -14,6 +14,7 @@
             [icon]="GlobeIcon"
             [activeColumn]="sortColumn()"
             [direction]="sortDirection()"
+            [sortable]="sortable()"
             (sortSelected)="sortChange.emit($event)"
           />
         </th>
@@ -24,6 +25,7 @@
             [icon]="DropletsIcon"
             [activeColumn]="sortColumn()"
             [direction]="sortDirection()"
+            [sortable]="sortable()"
             (sortSelected)="sortChange.emit($event)"
           />
         </th>
@@ -34,6 +36,7 @@
             [icon]="ZapIcon"
             [activeColumn]="sortColumn()"
             [direction]="sortDirection()"
+            [sortable]="sortable()"
             (sortSelected)="sortChange.emit($event)"
           />
         </th>
@@ -44,6 +47,7 @@
             [icon]="FlameIcon"
             [activeColumn]="sortColumn()"
             [direction]="sortDirection()"
+            [sortable]="sortable()"
             [tooltip]="'SEO.BENCHMARKS.HEATING_SIZE_TOOLTIP' | translate"
             (sortSelected)="sortChange.emit($event)"
           />

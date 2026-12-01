@@ -29,6 +29,7 @@ export class BenchmarksTableComponent {
   readonly rows = input.required<readonly CountryBenchmarkRow[]>();
   readonly sortColumn = input.required<BenchmarkSortColumn>();
   readonly sortDirection = input.required<BenchmarkSortDirection>();
+  readonly sortable = input<boolean>(true);
 
   readonly sortChange = output<BenchmarkSortColumn>();
   readonly countrySelected = output<CountryBenchmarkRow>();
@@ -41,6 +42,7 @@ export class BenchmarksTableComponent {
   readonly LightbulbIcon = Lightbulb;
 
   getAriaSort(column: BenchmarkSortColumn): 'ascending' | 'descending' | 'none' {
+    if (!this.sortable()) return 'none';
     return getBenchmarkAriaSort(this.sortColumn(), this.sortDirection(), column);
   }
 }

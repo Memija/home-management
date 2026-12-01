@@ -1,15 +1,3 @@
-:host {
-  --m-w: #0369a1;
-  --m-e: #6d28d9;
-  --m-h: #b45309;
-}
-
-:host-context([data-theme='dark']) {
-  --m-w: #38bdf8;
-  --m-e: #a78bfa;
-  --m-h: #fbbf24;
-}
-
 .modal-overlay {
   width: 100%;
   height: 100%;
@@ -122,21 +110,21 @@
   }
 
   &--water {
-    --cat-accent: #0ea5e9;
-    --cat-bg: rgba(14, 165, 233, 0.1);
-    --cat-metric: var(--m-w);
+    --cat-accent: var(--water-color);
+    --cat-bg: rgba(var(--water-color-rgb), 0.1);
+    --cat-metric: var(--water-color);
   }
 
   &--electricity {
-    --cat-accent: #8b5cf6;
-    --cat-bg: rgba(139, 92, 246, 0.1);
-    --cat-metric: var(--m-e);
+    --cat-accent: var(--electricity-color);
+    --cat-bg: rgba(var(--electricity-color-rgb), 0.12);
+    --cat-metric: var(--electricity-color);
   }
 
   &--heating {
-    --cat-accent: #f59e0b;
-    --cat-bg: rgba(245, 158, 11, 0.1);
-    --cat-metric: var(--m-h);
+    --cat-accent: var(--heating-color);
+    --cat-bg: rgba(var(--heating-color-rgb), 0.1);
+    --cat-metric: var(--heating-color);
   }
 }
 
@@ -161,20 +149,20 @@
 }
 
 .facts-modal-body {
-  --bullet-bg: rgba(14, 165, 233, 0.12);
-  --bullet-color: #0ea5e9;
+  --bullet-bg: rgba(var(--water-color-rgb), 0.12);
+  --bullet-color: var(--water-color);
   padding: 1.15rem 1.5rem 1.4rem;
   overflow-y: auto;
   text-align: left;
 
   &[data-category='electricity'] {
-    --bullet-bg: rgba(139, 92, 246, 0.12);
-    --bullet-color: #8b5cf6;
+    --bullet-bg: rgba(var(--electricity-color-rgb), 0.12);
+    --bullet-color: var(--electricity-color);
   }
 
   &[data-category='heating'] {
-    --bullet-bg: rgba(245, 158, 11, 0.12);
-    --bullet-color: #f59e0b;
+    --bullet-bg: rgba(var(--heating-color-rgb), 0.12);
+    --bullet-color: var(--heating-color);
   }
 }
 

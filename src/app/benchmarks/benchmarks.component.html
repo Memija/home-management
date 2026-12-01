@@ -25,6 +25,7 @@
           [rows]="rows()"
           [sortColumn]="sortColumn()"
           [sortDirection]="sortDirection()"
+          [sortable]="canSort()"
           (sortChange)="toggleSort($event)"
           (countrySelected)="openCountryFacts($event)"
         />

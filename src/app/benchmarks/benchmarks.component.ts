@@ -16,6 +16,7 @@ import { HeatingAveragesService } from '../services/heating-averages.service';
 import { HouseholdService } from '../services/household.service';
 import { LanguageService } from '../services/language.service';
 import { WaterAveragesService } from '../services/water-averages.service';
+import { buildSearchableForms, normalizeSearchText } from '../utils/search-text.utils';
 import { BenchmarksControlsComponent } from './benchmarks-controls/benchmarks-controls.component';
 import { BenchmarksTableComponent } from './benchmarks-table/benchmarks-table.component';
 import {
@@ -50,11 +51,11 @@ interface StaticCountryBenchmark {
 
 interface TranslatedCountryBenchmark extends StaticCountryBenchmark {
   readonly name: string;
-  readonly nameLower: string;
+  readonly searchForms: readonly string[];
 }
 
 interface InternalBenchmarkRow extends CountryBenchmarkRow {
-  readonly nameLower: string;
+  readonly searchForms: readonly string[];
   readonly codeLower: string;
 }
 
@@ -173,7 +174,7 @@ export class BenchmarksComponent {
       return {
         ...entry,
         name,
-        nameLower: name.toLowerCase(),
+        searchForms: buildSearchableForms(name),
       };
     });
   });
@@ -186,7 +187,7 @@ export class BenchmarksComponent {
       code: entry.code,
       codeLower: entry.codeLower,
       name: entry.name,
-      nameLower: entry.nameLower,
+      searchForms: entry.searchForms,
       flagUrl: entry.flagUrl,
       waterDailyLiters: entry.waterPerPersonDaily * size,
       electricityYearlyKwh: entry.electricityPerPersonYearly * size,
@@ -198,16 +199,21 @@ export class BenchmarksComponent {
   });
 
   readonly rows = computed<readonly CountryBenchmarkRow[]>(() => {
-    const query = this.searchQuery().trim().toLowerCase();
+    const query = normalizeSearchText(this.searchQuery().trim());
     const column = this.sortColumn();
     const direction = this.sortDirection();
     const multiplier = direction === 'asc' ? 1 : -1;
 
     const filtered = query
       ? this.allRows().filter(
-          (row) => row.nameLower.includes(query) || row.codeLower.includes(query),
+          (row) =>
+            row.codeLower.includes(query) || row.searchForms.some((form) => form.includes(query)),
         )
       : this.allRows();
+
+    if (filtered.length <= 1) {
+      return filtered;
+    }
 
     return [...filtered].sort((a, b) => {
       if (a.isUserCountry !== b.isUserCountry) {
@@ -225,6 +231,8 @@ export class BenchmarksComponent {
       return a.name.localeCompare(b.name);
     });
   });
+
+  readonly canSort = computed<boolean>(() => this.rows().length > 1);
 
   readonly selectedCountry = computed<CountryBenchmarkRow | null>(() => {
     const code = this.selectedCountryCode();
@@ -257,6 +265,7 @@ export class BenchmarksComponent {
   }
 
   toggleSort(column: BenchmarkSortColumn): void {
+    if (!this.canSort()) return;
     if (this.sortColumn() === column) {
       this.sortDirection.set(this.sortDirection() === 'asc' ? 'desc' : 'asc');
       return;
@@ -266,6 +275,7 @@ export class BenchmarksComponent {
   }
 
   getAriaSort(column: BenchmarkSortColumn): 'ascending' | 'descending' | 'none' {
+    if (!this.canSort()) return 'none';
     return getBenchmarkAriaSort(this.sortColumn(), this.sortDirection(), column);
   }
 }

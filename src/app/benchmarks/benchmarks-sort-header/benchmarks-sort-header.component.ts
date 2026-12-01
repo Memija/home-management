@@ -23,13 +23,16 @@ export class BenchmarksSortHeaderComponent {
   readonly icon = input.required<LucideIconData>();
   readonly activeColumn = input.required<BenchmarkSortColumn>();
   readonly direction = input.required<BenchmarkSortDirection>();
+  readonly sortable = input<boolean>(true);
   readonly tooltip = input<string>('');
 
   readonly sortSelected = output<BenchmarkSortColumn>();
 
   readonly InfoIcon = Info;
 
-  readonly isActive = computed<boolean>(() => this.activeColumn() === this.column());
+  readonly isActive = computed<boolean>(
+    () => this.sortable() && this.activeColumn() === this.column(),
+  );
 
   readonly sortIcon = computed<LucideIconData>(() => {
     if (!this.isActive()) return ArrowUpDown;

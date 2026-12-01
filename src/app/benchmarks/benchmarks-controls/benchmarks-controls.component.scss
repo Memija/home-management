@@ -107,7 +107,8 @@
   border: 1px solid var(--border-color);
   background: var(--bg-primary);
   color: var(--text-primary);
-  font-size: 0.9rem;
+  // Keep at least 16px (1rem) so iOS Safari does not auto-zoom on focus
+  font-size: 1rem;
 }
 
 @media (max-width: 768px) {

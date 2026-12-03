@@ -4,6 +4,7 @@ import { describe, it, expect, beforeEach, vi, afterEach, afterAll } from 'vites
 import { ApplicationRef } from '@angular/core';
 
 describe('LanguageService', () => {
+  const originalLocalStorage = window.localStorage;
   let service: LanguageService;
   let mockLocalStorage: {
     getItem: ReturnType<typeof vi.fn>;
@@ -23,6 +24,7 @@ describe('LanguageService', () => {
     Object.defineProperty(window, 'localStorage', {
       value: mockLocalStorage,
       writable: true,
+      configurable: true,
     });
 
     Object.defineProperty(window, 'navigator', {
@@ -51,6 +53,11 @@ describe('LanguageService', () => {
   });
 
   afterAll(() => {
+    Object.defineProperty(window, 'localStorage', {
+      value: originalLocalStorage,
+      writable: true,
+      configurable: true,
+    });
     Object.defineProperty(window, 'navigator', {
       value: { userAgent: 'node.js', language: 'en-US' },
       writable: true,
@@ -361,6 +368,24 @@ describe('LanguageService', () => {
       await loadMethod('nonexistent' as unknown as import('./language.service').Language);
 
       expect(consoleSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('loadFacts', () => {
+    it('should update factsVersion without bumping translationVersion or clearing lookup cache', async () => {
+      service = TestBed.inject(LanguageService);
+      service['translations']['en'] = { GREETING: 'Hello' };
+      expect(service.translate('GREETING')).toBe('Hello');
+
+      const initialTranslationVersion = service.translationVersion();
+      const initialFactsVersion = service.factsVersion();
+
+      await service.loadFacts('en', 'COUNTRY_FACTS');
+
+      expect(service.factsVersion()).toBe(initialFactsVersion + 1);
+      expect(service.translationVersion()).toBe(initialTranslationVersion);
+      expect(service.translate('GREETING')).toBe('Hello');
+      expect(service.getTranslations('en', 'COUNTRY_FACTS')['COUNTRY_FACTS']).toBeTruthy();
     });
   });
 });

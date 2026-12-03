@@ -18,6 +18,18 @@ import type { CountryBenchmarkRow } from '../benchmarks.component';
 
 export type FactCategory = 'water' | 'electricity' | 'heating';
 
+interface DisplayedFactsState {
+  readonly category: FactCategory;
+  readonly facts: readonly string[];
+}
+
+interface DisplayedFactsSource {
+  readonly countryCode: string;
+  readonly lang: string;
+  readonly category: FactCategory;
+  readonly facts: readonly string[];
+}
+
 @Component({
   selector: 'app-country-facts-modal',
   standalone: true,
@@ -48,7 +60,7 @@ export class CountryFactsModalComponent {
 
   // Memoized key via computed() ensures linkedSignal only resets when country code or
   // initialCategory actually changes — not when country() emits a new object reference
-  // for the same country after lazy-loading facts bumps translationVersion.
+  // for the same country.
   readonly activeCategory = linkedSignal<string, FactCategory>({
     source: this.categoryResetKey,
     computation: (source, previous) =>
@@ -58,6 +70,7 @@ export class CountryFactsModalComponent {
   readonly facts = computed<readonly string[]>(() => {
     this.languageService.currentLang?.();
     this.languageService.translationVersion?.();
+    this.languageService.factsVersion?.();
     const code = this.country().code;
     const category = this.activeCategory();
 
@@ -69,6 +82,39 @@ export class CountryFactsModalComponent {
     }
     return this.countryFactsService.getFacts(code);
   });
+
+  // Keep displaying the previously loaded facts for the same country and language while a
+  // newly selected category's lazy facts bundle is still loading, preventing a brief flash
+  // of the loading placeholder and modal height collapse on first switch.
+  private readonly displayedState = linkedSignal<DisplayedFactsSource, DisplayedFactsState>({
+    source: () => ({
+      countryCode: this.country().code,
+      lang: this.languageService.currentLang?.() ?? '',
+      category: this.activeCategory(),
+      facts: this.facts(),
+    }),
+    computation: (source, previous) => {
+      if (source.facts.length > 0) {
+        return { category: source.category, facts: source.facts };
+      }
+
+      const sameContext =
+        previous !== undefined &&
+        previous.source.countryCode === source.countryCode &&
+        previous.source.lang === source.lang;
+      if (sameContext && previous.value.facts.length > 0) {
+        return previous.value;
+      }
+
+      return { category: source.category, facts: [] };
+    },
+  });
+
+  readonly displayedFacts = computed<readonly string[]>(() => this.displayedState().facts);
+  readonly displayedCategory = computed<FactCategory>(() => this.displayedState().category);
+  readonly isSwitchingCategory = computed<boolean>(
+    () => this.facts().length === 0 && this.displayedFacts().length > 0,
+  );
 
   selectCategory(category: FactCategory): void {
     this.activeCategory.set(category);

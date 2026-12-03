@@ -179,9 +179,11 @@ export class LanguageService {
   private readonly factsLoaded = new Set<string>();
   private readonly factsLoading = new Set<string>();
 
-  // Signal to notify when translations are loaded/updated
+  // Signals to notify when core translations or lazy-loaded facts are updated
   private readonly translationChanged = signal(0);
   readonly translationVersion = this.translationChanged.asReadonly();
+  private readonly factsChanged = signal(0);
+  readonly factsVersion = this.factsChanged.asReadonly();
   private readonly dateTimeFormatCache = new Map<string, Intl.DateTimeFormat>();
 
   /**
@@ -393,6 +395,7 @@ export class LanguageService {
    */
   getTranslations(lang: Language = this.currentLang(), factKey?: FactKey): Record<string, unknown> {
     this.translationChanged();
+    this.factsChanged();
     const dict = this.translations[lang] ?? {};
     if (factKey) {
       const cacheId = `${lang}:${factKey}`;
@@ -445,19 +448,24 @@ export class LanguageService {
       const entries = await Promise.all(
         keysToLoad.map(async (key) => [key, await langLoaders[key]()] as const),
       );
-      const wasCoreLoaded = this.hasCoreTranslations(this.translations[lang]);
+      const prevDict = this.translations[lang];
+      const wasCoreLoaded = this.hasCoreTranslations(prevDict);
+      const prevLookupCache = prevDict ? this.lookupCache.get(prevDict) : undefined;
       const merged = {
-        ...this.translations[lang],
+        ...prevDict,
         ...Object.fromEntries(entries),
       };
       this.translations[lang] = merged;
       if (wasCoreLoaded) {
         this.coreLoaded.add(merged);
       }
+      if (prevLookupCache) {
+        this.lookupCache.set(merged, prevLookupCache);
+      }
       for (const key of keysToLoad) {
         this.factsLoaded.add(`${lang}:${key}`);
       }
-      this.translationChanged.update((v) => v + 1);
+      this.factsChanged.update((v) => v + 1);
     } catch (error) {
       console.error(`Failed to load facts for ${lang}:`, error);
     } finally {

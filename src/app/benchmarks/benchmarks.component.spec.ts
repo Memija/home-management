@@ -272,7 +272,7 @@ describe('BenchmarksComponent', () => {
     expect(component.selectedCountry()).toBeNull();
   });
 
-  it('should keep selected tab on first click when lazy-loading facts updates translations', async () => {
+  it('should keep selected tab on first click without flashing loading state when lazy-loading facts', async () => {
     component.searchQuery.set('germany');
     fixture.detectChanges();
 
@@ -284,21 +284,44 @@ describe('BenchmarksComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      const panel = fixture.nativeElement.querySelector('#facts-panel');
+      expect(panel?.getAttribute('data-category')).toBe('water');
+      expect(
+        fixture.nativeElement.querySelectorAll('.country-facts-modal .fact-item').length,
+      ).toBeGreaterThan(0);
+    });
+
+    const initialWaterFact =
+      fixture.nativeElement.querySelector('.country-facts-modal .fact-text')?.textContent ?? '';
+
     const electricityTab = fixture.nativeElement.querySelector(
       '#facts-tab-electricity',
     ) as HTMLButtonElement | null;
     electricityTab?.click();
     fixture.detectChanges();
 
+    // Immediately after first click (while ELECTRICITY_COUNTRY_FACTS is still loading),
+    // the loading placeholder must not flash and the modal must stay populated.
+    expect(electricityTab?.getAttribute('aria-selected')).toBe('true');
+    expect(fixture.nativeElement.querySelector('.country-facts-modal .facts-loading')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelectorAll('.country-facts-modal .fact-item').length,
+    ).toBeGreaterThan(0);
+
     // Wait for the in-flight lazy load of ELECTRICITY_COUNTRY_FACTS triggered by the first click
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(
-        fixture.nativeElement.querySelectorAll('.country-facts-modal .fact-item').length,
-      ).toBeGreaterThan(0);
+      const panel = fixture.nativeElement.querySelector('#facts-panel');
+      expect(panel?.getAttribute('data-category')).toBe('electricity');
+      expect(panel?.getAttribute('aria-busy')).toBeNull();
     });
 
     expect(electricityTab?.getAttribute('aria-selected')).toBe('true');
+    expect(
+      fixture.nativeElement.querySelector('.country-facts-modal .fact-text')?.textContent,
+    ).not.toBe(initialWaterFact);
   });
 
   it('should match Serbian Cyrillic country names when searching with Latin characters', async () => {

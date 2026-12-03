@@ -98,13 +98,15 @@
       role="tabpanel"
       [attr.aria-labelledby]="'facts-tab-' + activeCategory()"
       class="modal-body facts-modal-body"
-      [attr.data-category]="activeCategory()"
+      [attr.data-category]="displayedCategory()"
+      [attr.aria-busy]="isSwitchingCategory() ? 'true' : null"
+      [class.is-switching]="isSwitchingCategory()"
     >
-      @if (facts().length === 0) {
+      @if (displayedFacts().length === 0) {
         <p class="facts-loading">{{ 'SEO.BENCHMARKS.FACTS_LOADING' | translate }}</p>
       } @else {
         <ul class="facts-list">
-          @for (fact of facts(); track $index) {
+          @for (fact of displayedFacts(); track $index) {
             <li class="fact-item">
               <span class="fact-bullet" aria-hidden="true">
                 <lucide-icon [img]="LightbulbIcon" [size]="16"></lucide-icon>

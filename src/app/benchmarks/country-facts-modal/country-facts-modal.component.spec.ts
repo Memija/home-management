@@ -145,6 +145,52 @@ describe('CountryFactsModalComponent', () => {
     ).toBe('true');
   });
 
+  it('should keep displaying previous facts without flashing loading state while a newly selected category is loading', async () => {
+    const languageService = TestBed.inject(LanguageService);
+    vi.mocked(electricityFactsService.getFacts).mockReturnValue([]);
+
+    const electricityTab = fixture.nativeElement.querySelector(
+      '#facts-tab-electricity',
+    ) as HTMLButtonElement;
+    electricityTab.click();
+    fixture.detectChanges();
+
+    const panel = fixture.nativeElement.querySelector('#facts-panel') as HTMLElement;
+    expect(component.activeCategory()).toBe('electricity');
+    expect(electricityTab.getAttribute('aria-selected')).toBe('true');
+    expect(fixture.nativeElement.querySelector('.facts-loading')).toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('.fact-item')).toHaveLength(2);
+    expect(fixture.nativeElement.querySelector('.fact-item')?.textContent).toContain(
+      'Water fact 1',
+    );
+    expect(panel.getAttribute('data-category')).toBe('water');
+    expect(panel.getAttribute('aria-busy')).toBe('true');
+    expect(panel.classList.contains('is-switching')).toBe(true);
+
+    vi.mocked(electricityFactsService.getFacts).mockReturnValue(['Electricity fact 1']);
+    await languageService.loadFacts('en', 'ELECTRICITY_COUNTRY_FACTS');
+    fixture.detectChanges();
+
+    expect(panel.getAttribute('data-category')).toBe('electricity');
+    expect(panel.getAttribute('aria-busy')).toBeNull();
+    expect(panel.classList.contains('is-switching')).toBe(false);
+    expect(fixture.nativeElement.querySelectorAll('.fact-item')).toHaveLength(1);
+    expect(fixture.nativeElement.querySelector('.fact-item')?.textContent).toContain(
+      'Electricity fact 1',
+    );
+  });
+
+  it('should render empty loading state when language changes and facts are not yet loaded', () => {
+    const languageService = TestBed.inject(LanguageService);
+    vi.mocked(countryFactsService.getFacts).mockReturnValue([]);
+
+    languageService.currentLang.set('de');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.facts-loading')).toBeTruthy();
+    expect(fixture.nativeElement.querySelectorAll('.fact-item')).toHaveLength(0);
+  });
+
   it('should render empty loading state when no facts are returned', () => {
     vi.mocked(countryFactsService.getFacts).mockReturnValue([]);
     fixture.componentRef.setInput('country', { ...MOCK_COUNTRY, code: 'fr' });

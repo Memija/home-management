@@ -164,6 +164,11 @@
     --bullet-bg: rgba(var(--heating-color-rgb), 0.12);
     --bullet-color: var(--heating-color);
   }
+
+  &.is-switching .facts-list {
+    opacity: 0.55;
+    transition-delay: 150ms;
+  }
 }
 
 .facts-loading {
@@ -180,6 +185,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+  transition: opacity 0.15s ease;
 }
 
 .fact-item {

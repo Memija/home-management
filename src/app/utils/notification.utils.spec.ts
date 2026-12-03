@@ -149,7 +149,6 @@ describe('notification.utils', () => {
           titleKey: 'MOTIVATION.WATER.SAVING_TITLE',
           messageKey: 'MOTIVATION.WATER.SAVING_1',
           messageParams: { percent: 12 },
-          isNotable: true,
           latestDateIso: '2026-01-20',
           tipIndex: 0,
         },
@@ -164,7 +163,6 @@ describe('notification.utils', () => {
           titleKey: 'MOTIVATION.ELECTRICITY.SPIKE_TITLE',
           messageKey: 'MOTIVATION.ELECTRICITY.SPIKE_1',
           messageParams: { percent: 25 },
-          isNotable: true,
           latestDateIso: '2026-01-20',
           tipIndex: 0,
         },
@@ -176,11 +174,15 @@ describe('notification.utils', () => {
         id: 'water-motivation',
         accent: 'saving',
         priority: 'low',
+        route: '/dashboard/water',
+        fragment: 'predictions-section',
       });
       expect(result[1]).toMatchObject({
         id: 'electricity-motivation',
         accent: 'spike',
         priority: 'medium',
+        route: '/dashboard/electricity',
+        fragment: 'predictions-section',
       });
 
       const filtered = collectMotivationNotifications(insights, ['water-motivation']);

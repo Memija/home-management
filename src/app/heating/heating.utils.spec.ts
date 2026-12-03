@@ -4,6 +4,7 @@ import {
   findUnconfirmedSpike,
   getRoomIdsWithData,
   getStoredHeatingSpikes,
+  parseHeatingSpikes,
   saveHeatingSpikes,
 } from './heating.utils';
 import type { LocalStorageService } from '../services/local-storage.service';
@@ -11,6 +12,25 @@ import type { DynamicHeatingRecord } from '../models/records.model';
 import type { HeatingRoomConfig } from '../services/heating-rooms.service';
 
 describe('heating.utils', () => {
+  describe('parseHeatingSpikes', () => {
+    it('should parse valid spike arrays and JSON-stringified arrays while filtering malformed items', () => {
+      expect(
+        parseHeatingSpikes([
+          { date: '2025-11-16', roomId: 'room_3' },
+          { date: 123, roomId: 'bad' },
+          null,
+        ]),
+      ).toEqual([{ date: '2025-11-16', roomId: 'room_3' }]);
+
+      expect(
+        parseHeatingSpikes(JSON.stringify([{ date: '2025-11-16', roomId: 'room_3' }])),
+      ).toEqual([{ date: '2025-11-16', roomId: 'room_3' }]);
+
+      expect(parseHeatingSpikes('{bad-json')).toBeNull();
+      expect(parseHeatingSpikes(42)).toBeNull();
+    });
+  });
+
   describe('getStoredHeatingSpikes', () => {
     it('should return parsed spikes from LocalStorageService', () => {
       const spikes = [{ date: '2024-01-15', roomId: 'living' }];

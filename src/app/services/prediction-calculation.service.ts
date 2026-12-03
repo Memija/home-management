@@ -376,15 +376,20 @@ export class PredictionCalculationService {
     );
 
     // Zero out off-season months for heating based on user's historical data
+    let offSeasonMonths: Set<number> | undefined;
     if (isHeating) {
-      const offSeasonMonths = this.statsService.detectOffSeasonMonths(ratesWithMonths);
+      offSeasonMonths = this.statsService.detectOffSeasonMonths(ratesWithMonths);
       for (const m of offSeasonMonths) {
         monthlyRates[m] = { expected: 0, min: 0, max: 0 };
       }
     }
 
-    // Calculate trend
-    const { trend, trendPercentage } = this.statsService.calculateTrend(dailyRates);
+    // Calculate trend (shared seasonality-aware formula with consumption motivation)
+    const { trend, trendPercentage } = this.statsService.calculateTrendWithSeasonality(
+      ratesWithMonths,
+      isHeating,
+      offSeasonMonths,
+    );
 
     // Calculate confidence
     const confidence = this.statsService.calculateConfidence(dailyRates, records);

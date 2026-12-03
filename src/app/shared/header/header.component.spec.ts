@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { vi } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import { HeaderComponent } from './header.component';
 import { Router } from '@angular/router';
 import { DemoService } from '../../services/demo.service';
@@ -105,6 +105,10 @@ describe('HeaderComponent', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -203,8 +207,130 @@ describe('HeaderComponent', () => {
         behavior: 'smooth',
         block: 'center',
       });
+      expect(TestBed.inject(NotificationService).dismissNotification).not.toHaveBeenCalled();
 
       vi.useRealTimers();
+    });
+
+    it('should dismiss motivation notification upon navigation and scroll to predictions-section', async () => {
+      vi.useFakeTimers();
+      const notificationService = TestBed.inject(NotificationService);
+      const notification: Notification = {
+        id: 'water-motivation',
+        type: 'motivation',
+        category: 'water',
+        accent: 'saving',
+        titleKey: 'MOTIVATION.WATER.SAVING_TITLE',
+        messageKey: 'MOTIVATION.WATER.SAVING_1',
+        priority: 'low',
+        dismissible: true,
+        route: '/dashboard/water',
+        fragment: 'predictions-section',
+      };
+
+      const mockElement = document.createElement('section');
+      mockElement.scrollIntoView = () => undefined;
+      vi.spyOn(mockElement, 'scrollIntoView');
+      vi.spyOn(document, 'getElementById').mockReturnValue(mockElement);
+
+      component['navigateToNotification'](notification);
+      await Promise.resolve();
+
+      expect(router.navigate).toHaveBeenCalledWith(['/dashboard/water'], {
+        fragment: 'predictions-section',
+      });
+      expect(notificationService.dismissNotification).toHaveBeenCalledWith('water-motivation');
+
+      vi.advanceTimersByTime(100);
+      expect(document.getElementById).toHaveBeenCalledWith('predictions-section');
+      expect(mockElement.scrollIntoView).toHaveBeenCalledWith({
+        behavior: 'smooth',
+        block: 'center',
+      });
+
+      vi.useRealTimers();
+    });
+
+    it('should NOT dismiss motivation notification or scroll when navigation is cancelled by a guard', async () => {
+      vi.useFakeTimers();
+      const notificationService = TestBed.inject(NotificationService);
+      vi.mocked(router.navigate).mockResolvedValueOnce(false);
+      const getElementSpy = vi.spyOn(document, 'getElementById');
+      getElementSpy.mockClear();
+
+      const notification: Notification = {
+        id: 'heating-motivation',
+        type: 'motivation',
+        category: 'heating',
+        accent: 'spike',
+        titleKey: 'MOTIVATION.HEATING.SPIKE_TITLE',
+        messageKey: 'MOTIVATION.HEATING.SPIKE_1',
+        priority: 'medium',
+        dismissible: true,
+        route: '/dashboard/heating',
+        fragment: 'predictions-section',
+      };
+
+      component['navigateToNotification'](notification);
+      await Promise.resolve();
+      vi.advanceTimersByTime(500);
+
+      expect(notificationService.dismissNotification).not.toHaveBeenCalled();
+      expect(getElementSpy).not.toHaveBeenCalled();
+
+      vi.useRealTimers();
+    });
+
+    it('should retry scrolling until a deferred fragment element mounts and re-scroll if layout shifts', async () => {
+      vi.useFakeTimers();
+      const notification: Notification = {
+        id: 'electricity-motivation',
+        type: 'motivation',
+        category: 'electricity',
+        accent: 'saving',
+        titleKey: 'MOTIVATION.ELECTRICITY.SAVING_TITLE',
+        messageKey: 'MOTIVATION.ELECTRICITY.SAVING_1',
+        priority: 'low',
+        dismissible: true,
+        route: '/dashboard/electricity',
+        fragment: 'predictions-section',
+      };
+
+      const mockElement = document.createElement('section');
+      document.body.appendChild(mockElement);
+      let currentOffsetTop = 100;
+      Object.defineProperty(mockElement, 'offsetTop', {
+        get: () => currentOffsetTop,
+        configurable: true,
+      });
+      mockElement.scrollIntoView = () => undefined;
+      const scrollSpy = vi.spyOn(mockElement, 'scrollIntoView');
+
+      vi.spyOn(document, 'getElementById')
+        .mockReturnValueOnce(null)
+        .mockReturnValueOnce(null)
+        .mockReturnValue(mockElement);
+
+      try {
+        component['navigateToNotification'](notification);
+        await Promise.resolve();
+
+        // First two checks: deferred element not mounted yet
+        vi.advanceTimersByTime(200);
+        expect(scrollSpy).not.toHaveBeenCalled();
+
+        // Third check (300ms): element mounted -> scrolls immediately
+        vi.advanceTimersByTime(100);
+        expect(scrollSpy).toHaveBeenCalledTimes(1);
+
+        // Simulate deferred chart above the panel expanding and shifting offsetTop
+        currentOffsetTop = 620;
+        vi.advanceTimersByTime(350);
+        expect(scrollSpy).toHaveBeenCalledTimes(2);
+      } finally {
+        mockElement.remove();
+        vi.useRealTimers();
+      }
     });
 
     it('should not navigate if no route is provided', () => {
@@ -264,6 +390,7 @@ describe('HeaderComponent', () => {
           priority: 'low',
           dismissible: true,
           route: '/dashboard/water',
+          fragment: 'predictions-section',
         },
         {
           id: 'electricity-motivation',
@@ -275,6 +402,7 @@ describe('HeaderComponent', () => {
           priority: 'medium',
           dismissible: true,
           route: '/dashboard/electricity',
+          fragment: 'predictions-section',
         },
         {
           id: 'address-missing',
@@ -375,7 +503,11 @@ describe('HeaderComponent', () => {
 
       const actionBtn = items[1].querySelector('.action-link') as HTMLButtonElement;
       actionBtn.click();
-      expect(navigateSpy).toHaveBeenCalledWith(['/dashboard/electricity'], { fragment: undefined });
+      await Promise.resolve();
+      expect(navigateSpy).toHaveBeenCalledWith(['/dashboard/electricity'], {
+        fragment: 'predictions-section',
+      });
+      expect(dismissSpy).toHaveBeenCalledWith('electricity-motivation');
     });
   });
 });

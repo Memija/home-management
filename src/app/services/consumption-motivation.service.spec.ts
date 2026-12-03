@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ConsumptionMotivationService } from './consumption-motivation.service';
+import { PredictionService } from './prediction.service';
 import { MOTIVATION_MESSAGE_POOL_SIZE } from '../models/motivation.model';
 import {
   ConsumptionRecord,
@@ -10,16 +11,18 @@ import {
 
 describe('ConsumptionMotivationService', () => {
   let service: ConsumptionMotivationService;
+  let predictionService: PredictionService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ConsumptionMotivationService],
+      providers: [ConsumptionMotivationService, PredictionService],
     });
     service = TestBed.inject(ConsumptionMotivationService);
+    predictionService = TestBed.inject(PredictionService);
   });
 
   describe('Insufficient or invalid data', () => {
-    it('should return null when water records have fewer than 3 readings', () => {
+    it('should return null when water records have fewer than 4 readings', () => {
       const records: ConsumptionRecord[] = [
         {
           date: new Date('2026-01-01T12:00:00Z'),
@@ -35,17 +38,25 @@ describe('ConsumptionMotivationService', () => {
           bathroomWarm: 60,
           bathroomCold: 80,
         },
+        {
+          date: new Date('2026-01-21T12:00:00Z'),
+          kitchenWarm: 30,
+          kitchenCold: 60,
+          bathroomWarm: 90,
+          bathroomCold: 120,
+        },
       ];
 
       expect(service.evaluateWater([])).toBeNull();
       expect(service.evaluateWater(records)).toBeNull();
     });
 
-    it('should return null when records contain invalid dates leaving fewer than 3 valid entries', () => {
+    it('should return null when records contain invalid dates leaving fewer than 4 valid entries', () => {
       const records: ElectricityRecord[] = [
         { date: new Date('2026-01-01T12:00:00Z'), value: 100 },
         { date: new Date('2026-01-11T12:00:00Z'), value: 200 },
-        { date: new Date('invalid-date'), value: 300 },
+        { date: new Date('2026-01-21T12:00:00Z'), value: 300 },
+        { date: new Date('invalid-date'), value: 400 },
       ];
 
       expect(service.evaluateElectricity(records)).toBeNull();
@@ -55,7 +66,8 @@ describe('ConsumptionMotivationService', () => {
       const records: ElectricityRecord[] = [
         { date: new Date('2026-01-01T12:00:00Z'), value: 100 },
         { date: new Date('2026-01-01T12:00:00Z'), value: 150 },
-        { date: new Date('2026-01-11T12:00:00Z'), value: 250 },
+        { date: new Date('2026-01-01T12:00:00Z'), value: 200 },
+        { date: new Date('2026-01-11T12:00:00Z'), value: 300 },
       ];
 
       expect(service.evaluateElectricity(records)).toBeNull();
@@ -66,6 +78,7 @@ describe('ConsumptionMotivationService', () => {
         { date: new Date('2026-01-01T12:00:00Z') },
         { date: new Date('2026-01-11T12:00:00Z') },
         { date: new Date('2026-01-21T12:00:00Z') },
+        { date: new Date('2026-01-31T12:00:00Z') },
       ];
 
       expect(service.evaluateHeating(dateOnlyStubs)).toBeNull();
@@ -78,18 +91,16 @@ describe('ConsumptionMotivationService', () => {
     });
   });
 
-  describe('3-record interval comparison (latest vs historical baseline)', () => {
-    it('should detect notable water savings when latest daily rate drops by 25%', () => {
-      // Unsorted on purpose to verify chronological sorting
-      // Interval 1 (10 days): +1000 L -> 100 L/day
-      // Interval 2 (10 days): +750 L -> 75 L/day (-25%)
+  describe('Aligned trend evaluation (matching Smart Predictions)', () => {
+    it('should detect water savings when recent daily rate drops by 25% and sort unsorted input', () => {
+      // 4 intervals of 10 days: 100, 100, 75, 75 L/day -> first half 100, second half 75 (-25%)
       const records: ConsumptionRecord[] = [
         {
-          date: new Date('2026-01-21T12:00:00Z'),
+          date: new Date('2026-01-31T12:00:00Z'),
           kitchenWarm: 0,
           kitchenCold: 0,
-          bathroomWarm: 500,
-          bathroomCold: 1250,
+          bathroomWarm: 600,
+          bathroomCold: 2150,
         },
         {
           date: new Date('2026-01-01T12:00:00Z'),
@@ -99,22 +110,39 @@ describe('ConsumptionMotivationService', () => {
           bathroomCold: 0,
         },
         {
+          date: new Date('2026-02-10T12:00:00Z'),
+          kitchenWarm: 0,
+          kitchenCold: 0,
+          bathroomWarm: 850,
+          bathroomCold: 2650,
+        },
+        {
           date: new Date('2026-01-11T12:00:00Z'),
           kitchenWarm: 0,
           kitchenCold: 0,
           bathroomWarm: 300,
           bathroomCold: 700,
         },
+        {
+          date: new Date('2026-01-21T12:00:00Z'),
+          kitchenWarm: 0,
+          kitchenCold: 0,
+          bathroomWarm: 400,
+          bathroomCold: 1600,
+        },
       ];
 
       const insight = service.evaluateWater(records);
+      const sorted = [...records].sort((a, b) => a.date.getTime() - b.date.getTime());
+      const prediction = predictionService.predictWater(sorted);
 
       expect(insight).not.toBeNull();
       expect(insight?.state).toBe('saving');
       expect(insight?.changePercent).toBe(25);
+      expect(insight?.changePercent).toBe(prediction?.total.trendPercentage);
+      expect(prediction?.total.trend).toBe('falling');
       expect(insight?.latestDailyRate).toBe(75);
       expect(insight?.baselineDailyRate).toBe(100);
-      expect(insight?.isNotable).toBe(true);
       expect(insight?.unit).toBe('L');
       expect(insight?.titleKey).toBe('MOTIVATION.WATER.SAVING_TITLE');
       expect(insight?.messageKey).toMatch(/^MOTIVATION\.WATER\.SAVING_\d+$/);
@@ -122,63 +150,46 @@ describe('ConsumptionMotivationService', () => {
     });
 
     it('should detect stable electricity consumption when change is within 3% threshold', () => {
-      // Interval 1 (10 days): 100 kWh -> 10 kWh/day
-      // Interval 2 (10 days): 102 kWh -> 10.2 kWh/day (+2% <= 3%)
+      // 3 intervals of 10 days: 10, 10.2, 10.2 kWh/day -> first half 10, second half 10.2 (+2% <= 3%)
       const records: ElectricityRecord[] = [
         { date: new Date('2026-01-01T12:00:00Z'), value: 1000 },
         { date: new Date('2026-01-11T12:00:00Z'), value: 1100 },
         { date: new Date('2026-01-21T12:00:00Z'), value: 1202 },
+        { date: new Date('2026-01-31T12:00:00Z'), value: 1304 },
       ];
 
       const insight = service.evaluateElectricity(records);
+      const prediction = predictionService.predictElectricity(records);
 
       expect(insight?.state).toBe('stable');
-      expect(insight?.isNotable).toBe(false);
+      expect(prediction?.total.trend).toBe('stable');
+      expect(insight?.changePercent).toBe(prediction?.total.trendPercentage);
       expect(insight?.titleKey).toBe('MOTIVATION.ELECTRICITY.STABLE_TITLE');
       expect(insight?.messageKey).toMatch(/^MOTIVATION\.ELECTRICITY\.STABLE_\d+$/);
     });
 
-    it('should detect non-notable spike when usage increases between 4% and 9%', () => {
-      // Interval 1 (10 days): 100 kWh -> 10 kWh/day
-      // Interval 2 (10 days): 107 kWh -> 10.7 kWh/day (+7%)
+    it('should match Smart Predictions trend percentage exactly for rising electricity usage', () => {
+      // 4 intervals of 10 days each: 10, 10, 12, 14 kWh/day -> first half 10, second half 13 (+30%)
       const records: ElectricityRecord[] = [
-        { date: new Date('2026-01-01T12:00:00Z'), value: 500 },
-        { date: new Date('2026-01-11T12:00:00Z'), value: 600 },
-        { date: new Date('2026-01-21T12:00:00Z'), value: 707 },
+        { date: new Date('2026-01-01T12:00:00Z'), value: 100 },
+        { date: new Date('2026-01-11T12:00:00Z'), value: 200 },
+        { date: new Date('2026-01-21T12:00:00Z'), value: 300 },
+        { date: new Date('2026-01-31T12:00:00Z'), value: 420 },
+        { date: new Date('2026-02-10T12:00:00Z'), value: 560 },
       ];
 
       const insight = service.evaluateElectricity(records);
-
-      expect(insight?.state).toBe('spike');
-      expect(insight?.changePercent).toBe(7);
-      expect(insight?.isNotable).toBe(false);
-    });
-
-    it('should detect notable spike when electricity usage increases by 30%', () => {
-      // Interval 1 (10 days): 100 kWh -> 10 kWh/day
-      // Interval 2 (10 days): 130 kWh -> 13 kWh/day (+30%)
-      const records: ElectricityRecord[] = [
-        { date: new Date('2026-01-01T12:00:00Z'), value: 500 },
-        { date: new Date('2026-01-11T12:00:00Z'), value: 600 },
-        { date: new Date('2026-01-21T12:00:00Z'), value: 730 },
-      ];
-
-      const insight = service.evaluateElectricity(records);
+      const prediction = predictionService.predictElectricity(records);
 
       expect(insight?.state).toBe('spike');
       expect(insight?.changePercent).toBe(30);
-      expect(insight?.isNotable).toBe(true);
+      expect(prediction?.total.trend).toBe('rising');
+      expect(prediction?.total.trendPercentage).toBe(30);
       expect(insight?.titleKey).toBe('MOTIVATION.ELECTRICITY.SPIKE_TITLE');
     });
-  });
 
-  describe('Hybrid trend blending (4+ records) & specialized adjustments', () => {
-    it('should blend latest interval change with multi-interval trend when 4+ records exist', () => {
-      // 4 intervals of 10 days each:
-      // Rates: 10, 10, 8, 6 kWh/day
-      // Baseline (first 3): (10 + 10 + 8) / 3 = 9.333 -> latestDiffPct = (6 - 9.333)/9.333 = -35.71%
-      // Overall trend: first half avg = 10, second half avg = 7 -> falling 30% (-30%)
-      // Blended: -35.71 * 0.6 + (-30) * 0.4 = -33.43% -> 33% saving
+    it('should match Smart Predictions trend percentage exactly for falling electricity usage', () => {
+      // 4 intervals of 10 days each: 10, 10, 8, 6 kWh/day -> first half 10, second half 7 (-30%)
       const records: ElectricityRecord[] = [
         { date: new Date('2026-01-01T12:00:00Z'), value: 100 },
         { date: new Date('2026-01-11T12:00:00Z'), value: 200 },
@@ -188,15 +199,16 @@ describe('ConsumptionMotivationService', () => {
       ];
 
       const insight = service.evaluateElectricity(records);
+      const prediction = predictionService.predictElectricity(records);
 
       expect(insight?.state).toBe('saving');
-      expect(insight?.changePercent).toBe(33);
-      expect(insight?.isNotable).toBe(true);
+      expect(insight?.changePercent).toBe(30);
+      expect(prediction?.total.trend).toBe('falling');
+      expect(prediction?.total.trendPercentage).toBe(30);
     });
 
     it('should adjust water consumption properly when confirmed meter changes exist', () => {
-      // Interval 1 (10 days): bathroomCold 1000 -> 2000 (+1000 L = 100 L/day)
-      // Interval 2 (10 days): meter replaced, bathroomCold resets to 0 and reaches 1000 (+1000 L = 100 L/day)
+      // 3 intervals of 10 days: 100, 100, 100 L/day (meter resets before last reading)
       const records: ConsumptionRecord[] = [
         {
           date: new Date('2026-01-01T12:00:00Z'),
@@ -217,17 +229,46 @@ describe('ConsumptionMotivationService', () => {
           kitchenWarm: 0,
           kitchenCold: 0,
           bathroomWarm: 0,
+          bathroomCold: 3000,
+        },
+        {
+          date: new Date('2026-01-31T12:00:00Z'),
+          kitchenWarm: 0,
+          kitchenCold: 0,
+          bathroomWarm: 0,
           bathroomCold: 1000,
         },
       ];
 
-      const insight = service.evaluateWater(records, ['2026-01-21']);
+      const insight = service.evaluateWater(records, ['2026-01-31']);
 
       expect(insight?.state).toBe('stable');
+      expect(insight?.changePercent).toBe(0);
       expect(insight?.latestDailyRate).toBe(100);
     });
 
-    it('should classify summer off-season zero heating rate as stable instead of artificial saving', () => {
+    it('should exclude confirmed heating room spikes consistently with Smart Predictions', () => {
+      const records: DynamicHeatingRecord[] = [
+        { date: new Date('2026-01-01T12:00:00Z'), rooms: { living: 100, spare: 0 } },
+        { date: new Date('2026-01-11T12:00:00Z'), rooms: { living: 200, spare: 0 } },
+        { date: new Date('2026-01-21T12:00:00Z'), rooms: { living: 300, spare: 0 } },
+        { date: new Date('2026-01-31T12:00:00Z'), rooms: { living: 400, spare: 500 } },
+        { date: new Date('2026-02-10T12:00:00Z'), rooms: { living: 500, spare: 500 } },
+      ];
+      const spikes = [{ date: '2026-01-31', roomId: 'spare' }];
+
+      const rawInsight = service.evaluateHeating(records);
+      const adjustedInsight = service.evaluateHeating(records, spikes);
+      const adjustedPrediction = predictionService.predictHeating(records, spikes);
+
+      expect(rawInsight?.state).toBe('spike');
+      expect(adjustedInsight?.state).toBe('stable');
+      expect(adjustedInsight?.changePercent).toBe(0);
+      expect(adjustedPrediction?.total.trend).toBe('stable');
+      expect(adjustedPrediction?.total.trendPercentage).toBe(0);
+    });
+
+    it('should classify summer off-season zero heating rate as stable in both Motivation and Predictions', () => {
       // 7 monthly readings across winter -> summer so off-season detection (>= 6 months) activates
       const records: DynamicHeatingRecord[] = [
         { date: new Date('2026-01-01T12:00:00Z'), rooms: { living: 100 } },
@@ -240,56 +281,38 @@ describe('ConsumptionMotivationService', () => {
       ];
 
       const insight = service.evaluateHeating(records);
+      const prediction = predictionService.predictHeating(records);
 
       expect(insight?.state).toBe('stable');
       expect(insight?.changePercent).toBe(0);
-      expect(insight?.isNotable).toBe(false);
+      expect(prediction?.total.trend).toBe('stable');
+      expect(prediction?.total.trendPercentage).toBe(0);
     });
 
-    it('should blend latest interval increase with rising multi-interval trend when 4+ records exist', () => {
-      // 4 intervals of 10 days each:
-      // Rates: 10, 10, 12, 14 kWh/day
-      // Baseline (first 3): (10 + 10 + 12) / 3 = 10.667 -> latestDiffPct = +31.25%
-      // Overall trend: first half avg = 10, second half avg = 13 -> rising +30%
-      // Blended: 31.25 * 0.6 + 30 * 0.4 = +30.75% -> 31% spike
-      const records: ElectricityRecord[] = [
-        { date: new Date('2026-01-01T12:00:00Z'), value: 100 },
-        { date: new Date('2026-01-11T12:00:00Z'), value: 200 },
-        { date: new Date('2026-01-21T12:00:00Z'), value: 300 },
-        { date: new Date('2026-01-31T12:00:00Z'), value: 420 },
-        { date: new Date('2026-02-10T12:00:00Z'), value: 560 },
-      ];
-
-      const insight = service.evaluateElectricity(records);
-
-      expect(insight?.state).toBe('spike');
-      expect(insight?.changePercent).toBe(31);
-      expect(insight?.isNotable).toBe(true);
-    });
-
-    it('should handle zero historical baseline rate for both positive and zero latest rates', () => {
+    it('should handle zero historical baseline rate for both positive and zero recent rates', () => {
       const zeroToPositive: ElectricityRecord[] = [
         { date: new Date('2026-01-01T12:00:00Z'), value: 100 },
         { date: new Date('2026-01-11T12:00:00Z'), value: 100 },
         { date: new Date('2026-01-21T12:00:00Z'), value: 150 },
+        { date: new Date('2026-01-31T12:00:00Z'), value: 200 },
       ];
       const spikeFromZero = service.evaluateElectricity(zeroToPositive);
       expect(spikeFromZero?.state).toBe('spike');
       expect(spikeFromZero?.changePercent).toBe(100);
-      expect(spikeFromZero?.isNotable).toBe(true);
 
       const allZeroIntervals: ElectricityRecord[] = [
         { date: new Date('2026-01-01T12:00:00Z'), value: 100 },
         { date: new Date('2026-01-11T12:00:00Z'), value: 100 },
         { date: new Date('2026-01-21T12:00:00Z'), value: 100 },
+        { date: new Date('2026-01-31T12:00:00Z'), value: 100 },
       ];
       const stableZero = service.evaluateElectricity(allZeroIntervals);
       expect(stableZero?.state).toBe('stable');
       expect(stableZero?.changePercent).toBe(0);
-      expect(stableZero?.isNotable).toBe(false);
     });
 
     it('should provide percentage-only messageParams without explicit daily rate or unit', () => {
+      // 3 intervals of 10 days: 150, 124.6, 124.6 L/day -> -17%
       const highRateWater: ConsumptionRecord[] = [
         {
           date: new Date('2026-01-01T12:00:00Z'),
@@ -312,20 +335,27 @@ describe('ConsumptionMotivationService', () => {
           bathroomWarm: 0,
           bathroomCold: 2746,
         },
+        {
+          date: new Date('2026-01-31T12:00:00Z'),
+          kitchenWarm: 0,
+          kitchenCold: 0,
+          bathroomWarm: 0,
+          bathroomCold: 3992,
+        },
       ];
 
-      // Latest interval: 124.6 L/day vs 150 L/day baseline -> 17% saving
       const waterInsight = service.evaluateWater(highRateWater);
       expect(waterInsight?.messageParams).toEqual({ percent: 17 });
       expect(waterInsight?.messageParams).not.toHaveProperty('rate');
       expect(waterInsight?.messageParams).not.toHaveProperty('unit');
 
+      // 3 intervals of 10 days: 10, 11.56, 11.56 kWh/day -> +16%
       const decimalElectricity: ElectricityRecord[] = [
         { date: new Date('2026-01-01T12:00:00Z'), value: 0 },
         { date: new Date('2026-01-11T12:00:00Z'), value: 100 },
         { date: new Date('2026-01-21T12:00:00Z'), value: 215.6 },
+        { date: new Date('2026-01-31T12:00:00Z'), value: 331.2 },
       ];
-      // Latest interval: 11.56 kWh/day vs 10 kWh/day baseline -> 16% spike
       const electricityInsight = service.evaluateElectricity(decimalElectricity);
       expect(electricityInsight?.messageParams).toEqual({ percent: 16 });
       expect(electricityInsight?.messageParams).not.toHaveProperty('rate');
@@ -340,7 +370,7 @@ describe('ConsumptionMotivationService', () => {
 
     it('should cycle through the full message pool independently per tracker before wrapping', () => {
       vi.useFakeTimers();
-      vi.setSystemTime(new Date('2026-01-21T12:00:00Z'));
+      vi.setSystemTime(new Date('2026-01-31T12:00:00Z'));
 
       const waterRecords: ConsumptionRecord[] = [
         {
@@ -364,11 +394,19 @@ describe('ConsumptionMotivationService', () => {
           bathroomWarm: 0,
           bathroomCold: 1800,
         },
+        {
+          date: new Date('2026-01-31T12:00:00Z'),
+          kitchenWarm: 0,
+          kitchenCold: 0,
+          bathroomWarm: 0,
+          bathroomCold: 2600,
+        },
       ];
       const electricityRecords: ElectricityRecord[] = [
         { date: new Date('2026-01-01T12:00:00Z'), value: 100 },
         { date: new Date('2026-01-11T12:00:00Z'), value: 200 },
         { date: new Date('2026-01-21T12:00:00Z'), value: 300 },
+        { date: new Date('2026-01-31T12:00:00Z'), value: 400 },
       ];
 
       const initialElectricityKey = service.evaluateElectricity(electricityRecords)?.messageKey;
@@ -396,27 +434,28 @@ describe('ConsumptionMotivationService', () => {
 
     it('should automatically rotate motivational messages across calendar days and when new readings are added', () => {
       vi.useFakeTimers();
-      vi.setSystemTime(new Date('2026-01-21T12:00:00Z'));
+      vi.setSystemTime(new Date('2026-01-31T12:00:00Z'));
 
-      const threeRecords: ElectricityRecord[] = [
+      const fourRecords: ElectricityRecord[] = [
         { date: new Date('2026-01-01T12:00:00Z'), value: 100 },
         { date: new Date('2026-01-11T12:00:00Z'), value: 200 },
         { date: new Date('2026-01-21T12:00:00Z'), value: 300 },
+        { date: new Date('2026-01-31T12:00:00Z'), value: 400 },
       ];
 
-      const dayOneKey = service.evaluateElectricity(threeRecords)?.messageKey;
+      const dayOneKey = service.evaluateElectricity(fourRecords)?.messageKey;
 
       // Visiting the next day automatically advances to a fresh tip
-      vi.setSystemTime(new Date('2026-01-22T12:00:00Z'));
-      const dayTwoKey = service.evaluateElectricity(threeRecords)?.messageKey;
+      vi.setSystemTime(new Date('2026-02-01T12:00:00Z'));
+      const dayTwoKey = service.evaluateElectricity(fourRecords)?.messageKey;
       expect(dayTwoKey).not.toBe(dayOneKey);
 
       // Adding a new reading on the same day also rotates to a fresh tip
-      const fourRecords: ElectricityRecord[] = [
-        ...threeRecords,
-        { date: new Date('2026-01-31T12:00:00Z'), value: 400 },
+      const fiveRecords: ElectricityRecord[] = [
+        ...fourRecords,
+        { date: new Date('2026-02-10T12:00:00Z'), value: 500 },
       ];
-      const afterNewReadingKey = service.evaluateElectricity(fourRecords)?.messageKey;
+      const afterNewReadingKey = service.evaluateElectricity(fiveRecords)?.messageKey;
       expect(afterNewReadingKey).not.toBe(dayTwoKey);
     });
   });

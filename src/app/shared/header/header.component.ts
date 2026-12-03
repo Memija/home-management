@@ -40,6 +40,7 @@ import {
 import { ThemeService, Theme } from '../../services/theme.service';
 import { LanguageService } from '../../services/language.service';
 import { AuthService } from '../../services/auth.service';
+import { FragmentNavigationService } from '../../services/fragment-navigation.service';
 import { HybridStorageService } from '../../services/hybrid-storage.service';
 
 export interface DecoratedNotification {
@@ -70,6 +71,7 @@ export class HeaderComponent {
   private readonly document = inject(DOCUMENT);
   private readonly elementRef = inject(ElementRef);
   private readonly router = inject(Router);
+  private readonly fragmentNavigation = inject(FragmentNavigationService);
   protected readonly demoService = inject(DemoService);
   protected readonly notificationService = inject(NotificationService);
   protected readonly themeService = inject(ThemeService);
@@ -143,23 +145,17 @@ export class HeaderComponent {
 
   protected navigateToNotification(notification: Notification): void {
     this.closePanel();
-    if (notification.route) {
-      void this.router
-        .navigate([notification.route], {
-          fragment: notification.fragment,
-        })
-        .then(() => {
-          // Scroll to fragment after navigation with a small delay
-          if (notification.fragment) {
-            setTimeout(() => {
-              const element = document.getElementById(notification.fragment!);
-              if (element) {
-                element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              }
-            }, 100);
-          }
-        });
+    if (!notification.route) {
+      return;
     }
+
+    void this.fragmentNavigation.navigateToFragment(
+      notification.route,
+      notification.fragment,
+      notification.type === 'motivation'
+        ? () => this.notificationService.dismissNotification(notification.id)
+        : undefined,
+    );
   }
 
   protected async exitDemo(): Promise<void> {

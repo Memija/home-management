@@ -16,12 +16,14 @@ import {
 import { DemoService } from '../services/demo.service';
 import { AuthService } from '../services/auth.service';
 import { HybridStorageService } from '../services/hybrid-storage.service';
-import { NotificationService } from '../services/notification.service';
+import { NotificationService, getMotivationNotificationId } from '../services/notification.service';
 import { ConsumptionMotivationService } from '../services/consumption-motivation.service';
+import { FragmentNavigationService } from '../services/fragment-navigation.service';
 import {
   MotivationInsight,
   MotivationTrackerType,
   MotivationTrendState,
+  PREDICTIONS_SECTION_FRAGMENT,
 } from '../models/motivation.model';
 import {
   getMotivationBadgeKey,
@@ -32,6 +34,7 @@ import {
 export interface DashboardTrackerCard {
   readonly type: MotivationTrackerType;
   readonly route: string;
+  readonly insightHref: string;
   readonly cardClass: string;
   readonly icon: LucideIconData;
   readonly titleKey: string;
@@ -55,6 +58,7 @@ export class DashboardComponent {
   protected readonly hybridStorageService = inject(HybridStorageService);
   protected readonly notificationService = inject(NotificationService);
   protected readonly motivationService = inject(ConsumptionMotivationService);
+  private readonly fragmentNavigation = inject(FragmentNavigationService);
 
   protected readonly DropletsIcon = Droplets;
   protected readonly FlameIcon = Flame;
@@ -72,6 +76,7 @@ export class DashboardComponent {
       {
         type: 'water',
         route: getMotivationTrackerRoute('water'),
+        insightHref: `${getMotivationTrackerRoute('water')}#${PREDICTIONS_SECTION_FRAGMENT}`,
         cardClass: 'water-card',
         icon: this.DropletsIcon,
         titleKey: 'DASHBOARD.WATER_TRACKER',
@@ -83,6 +88,7 @@ export class DashboardComponent {
       {
         type: 'heating',
         route: getMotivationTrackerRoute('heating'),
+        insightHref: `${getMotivationTrackerRoute('heating')}#${PREDICTIONS_SECTION_FRAGMENT}`,
         cardClass: 'heating-card',
         icon: this.FlameIcon,
         titleKey: 'DASHBOARD.HEATING_TRACKER',
@@ -94,6 +100,7 @@ export class DashboardComponent {
       {
         type: 'electricity',
         route: getMotivationTrackerRoute('electricity'),
+        insightHref: `${getMotivationTrackerRoute('electricity')}#${PREDICTIONS_SECTION_FRAGMENT}`,
         cardClass: 'electricity-card',
         icon: this.ZapIcon,
         titleKey: 'DASHBOARD.ELECTRICITY_TRACKER',
@@ -115,6 +122,20 @@ export class DashboardComponent {
 
   protected async deactivateDemo(): Promise<void> {
     await this.demoService.deactivateDemo();
+  }
+
+  protected openMotivationInsight(tracker: MotivationTrackerType, event: MouseEvent): void {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      event.stopPropagation();
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    void this.fragmentNavigation.navigateToFragment(
+      getMotivationTrackerRoute(tracker),
+      PREDICTIONS_SECTION_FRAGMENT,
+      () => this.notificationService.dismissNotification?.(getMotivationNotificationId(tracker)),
+    );
   }
 
   protected refreshMotivation(tracker: MotivationTrackerType, event: Event): void {

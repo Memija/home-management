@@ -8,6 +8,28 @@ export interface HeatingSpikeEntry {
 }
 
 /**
+ * Safely parses stored heating spike entries from either an array or a JSON string.
+ */
+export function parseHeatingSpikes(raw: unknown): HeatingSpikeEntry[] | null {
+  let candidate: unknown = raw;
+  if (typeof candidate === 'string') {
+    try {
+      candidate = JSON.parse(candidate);
+    } catch {
+      return null;
+    }
+  }
+  if (!Array.isArray(candidate)) return null;
+  return candidate.filter(
+    (entry): entry is HeatingSpikeEntry =>
+      Boolean(entry) &&
+      typeof entry === 'object' &&
+      typeof (entry as HeatingSpikeEntry).date === 'string' &&
+      typeof (entry as HeatingSpikeEntry).roomId === 'string',
+  );
+}
+
+/**
  * Loads persisted confirmed or dismissed heating spike entries from LocalStorageService.
  */
 export function getStoredHeatingSpikes(
@@ -15,11 +37,7 @@ export function getStoredHeatingSpikes(
   type: 'confirmed' | 'dismissed',
 ): HeatingSpikeEntry[] {
   const stored = localStorageService.getPreference(`heating_${type}_spikes`);
-  try {
-    return stored ? (JSON.parse(stored) as HeatingSpikeEntry[]) : [];
-  } catch {
-    return [];
-  }
+  return parseHeatingSpikes(stored) ?? [];
 }
 
 /**

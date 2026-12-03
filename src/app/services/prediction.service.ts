@@ -31,7 +31,7 @@ export class PredictionService {
   >();
   private readonly heatingCache = new WeakMap<
     DynamicHeatingRecord[],
-    { length: number; result: MultiPredictionResult | null }
+    Map<string, MultiPredictionResult | null>
   >();
 
   /**
@@ -150,23 +150,45 @@ export class PredictionService {
   /**
    * Generate predictions for heating consumption.
    * @param records - Historical heating consumption records (sorted by date ascending)
+   * @param ignoredSpikes - Optional confirmed new-room spike entries to exclude from deltas
    * @returns MultiPredictionResult or null if insufficient data
    */
-  predictHeating(records: DynamicHeatingRecord[]): MultiPredictionResult | null {
+  predictHeating(
+    records: DynamicHeatingRecord[],
+    ignoredSpikes?: { date: string; roomId: string }[],
+  ): MultiPredictionResult | null {
     if (records.length < MIN_RECORDS_FOR_PREDICTION) return null;
 
-    const cached = this.heatingCache.get(records);
-    if (cached?.length === records.length) {
-      return cached.result;
+    const spikesKey =
+      ignoredSpikes && ignoredSpikes.length > 0
+        ? ignoredSpikes.map((s) => `${s.date}:${s.roomId}`).join('|')
+        : '';
+    const cacheKey = `${records.length}:${spikesKey}`;
+    let cachedByRecs = this.heatingCache.get(records);
+    if (cachedByRecs?.has(cacheKey)) {
+      return cachedByRecs.get(cacheKey) ?? null;
     }
+
+    const setHeatingCache = (
+      result: MultiPredictionResult | null,
+    ): MultiPredictionResult | null => {
+      if (!cachedByRecs) {
+        cachedByRecs = new Map<string, MultiPredictionResult | null>();
+        this.heatingCache.set(records, cachedByRecs);
+      }
+      cachedByRecs.set(cacheKey, result);
+      return result;
+    };
 
     const validRecords = this.filterValidDates(records);
     if (validRecords.length < MIN_RECORDS_FOR_PREDICTION) {
-      this.heatingCache.set(records, { length: records.length, result: null });
-      return null;
+      return setHeatingCache(null);
     }
 
-    const incrementalData = this.calculationService.calculateIncrementalData(validRecords);
+    const incrementalData = this.calculationService.calculateIncrementalData(
+      validRecords,
+      ignoredSpikes,
+    );
 
     // Total prediction
     const ratesWithMonths = this.predictionCalculation.calculateDailyRatesWithMonths(
@@ -176,8 +198,7 @@ export class PredictionService {
     );
     const dailyRates = ratesWithMonths.map((r) => r.rate);
     if (dailyRates.length < 2) {
-      this.heatingCache.set(records, { length: records.length, result: null });
-      return null;
+      return setHeatingCache(null);
     }
 
     const accuracyData = this.predictionCalculation.calculateHistoricalAccuracy(
@@ -204,9 +225,7 @@ export class PredictionService {
       true,
     );
 
-    const result: MultiPredictionResult = { total, categories };
-    this.heatingCache.set(records, { length: records.length, result });
-    return result;
+    return setHeatingCache({ total, categories });
   }
 
   private collectRoomIds(records: DynamicHeatingRecord[]): Set<string> {

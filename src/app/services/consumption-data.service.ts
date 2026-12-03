@@ -414,10 +414,10 @@ export class ConsumptionDataService {
   async finishImport(records: ConsumptionRecord[], warnings: string[], successKey: string) {
     try {
       this.records.update((existing) => mergeRecords(existing, records));
-      this.notificationService.resetMotivationDismissal?.('water');
       await this.storage.save('water_consumption_records', this.records());
       // Update notification service
       this.notificationService.setWaterRecords(this.records());
+      this.notificationService.resetMotivationDismissal?.('water');
 
       if (warnings.length > 0) {
         this.errorTitle.set(this.languageService.translate('HOME.IMPORT_WARNING_TITLE'));

@@ -111,7 +111,6 @@ export class HeatingDataService implements ConsumptionDataServiceContract<Dynami
     newRecord: DynamicHeatingRecord,
     editingRecord: DynamicHeatingRecord | null,
   ): Promise<void> {
-    this.notificationService.resetMotivationDismissal?.('heating');
     if (editingRecord) {
       this.records.update((records) =>
         records.map((r) => (r.date.getTime() === editingRecord.date.getTime() ? newRecord : r)),
@@ -121,6 +120,7 @@ export class HeatingDataService implements ConsumptionDataServiceContract<Dynami
     }
     await this.storage.save('heating_consumption_records', this.records());
     this.notificationService.setHeatingRecords(this.records());
+    this.notificationService.resetMotivationDismissal?.('heating');
   }
 
   /**

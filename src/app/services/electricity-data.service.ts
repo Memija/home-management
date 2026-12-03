@@ -415,12 +415,12 @@ export class ElectricityDataService {
   async finishImport(records: ElectricityRecord[], warnings: string[], successKey: string) {
     try {
       this.records.update((existing) => mergeRecords(existing, records));
-      this.notificationService.resetMotivationDismissal?.('electricity');
       await this.storage.save('electricity_consumption_records', this.records());
 
       // Update notification service with new records
       this.notificationService.setElectricityRecords(this.records());
       this.notificationService.resetElectricityOverdue();
+      this.notificationService.resetMotivationDismissal?.('electricity');
 
       if (warnings.length > 0) {
         this.errorTitle.set(this.languageService.translate('HOME.IMPORT_WARNING_TITLE'));

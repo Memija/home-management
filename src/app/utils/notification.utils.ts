@@ -1,4 +1,8 @@
-import { MotivationInsight, MotivationTrackerType } from '../models/motivation.model';
+import {
+  MotivationInsight,
+  MotivationTrackerType,
+  PREDICTIONS_SECTION_FRAGMENT,
+} from '../models/motivation.model';
 import {
   getMotivationNotificationId,
   Notification,
@@ -215,6 +219,7 @@ export function collectMotivationNotifications(
       priority: insight.state === 'spike' ? 'medium' : 'low',
       dismissible: true,
       route: `/dashboard/${insight.tracker}`,
+      fragment: PREDICTIONS_SECTION_FRAGMENT,
     });
   }
 

@@ -13,7 +13,7 @@ export const motivation = {
         'Your water usage is down {{percent}}%. Every drop saved helps protect vital resources!',
       SAVING_2:
         'Using {{percent}}% less water than your baseline! Shorter showers and full loads are clearly paying off.',
-      SAVING_3: 'Fantastic momentum — you cut water consumption by {{percent}}%!',
+      SAVING_3: 'Fantastic momentum: you cut water consumption by {{percent}}%!',
       SAVING_4:
         'Water consumption dropped by {{percent}}%! Mindful daily kitchen and bathroom routines add up quickly.',
       SAVING_5:
@@ -23,7 +23,7 @@ export const motivation = {
       SAVING_7:
         'You saved {{percent}}% water compared to your norm! Great household teamwork makes a lasting impact.',
       SAVING_8:
-        'Impressive streak — water use is {{percent}}% below your baseline, keeping utility bills lighter.',
+        'Impressive streak: water use is {{percent}}% below your baseline, keeping utility bills lighter.',
       SAVING_9:
         'Thoughtful everyday habits lowered your water demand by {{percent}}% without sacrificing comfort!',
       SAVING_10:
@@ -55,7 +55,7 @@ export const motivation = {
       SPIKE_3:
         'Water consumption is up {{percent}}% compared to your baseline. Turning off the tap while brushing or rinsing dishes helps quickly.',
       SPIKE_4:
-        'Water demand climbed {{percent}}%. Extra laundry, guests, or garden watering can lift usage — eco cycles help rebalance.',
+        'Water demand climbed {{percent}}%. Extra laundry, guests, or garden watering can lift usage, and eco cycles help rebalance.',
       SPIKE_5:
         'A {{percent}}% rise in water use. Listen closely to toilet cisterns after flushing to spot silent internal leaks.',
       SPIKE_6:
@@ -78,13 +78,13 @@ export const motivation = {
       SAVING_2:
         'You used {{percent}}% less heating energy! Lowering room temperature by even 1°C keeps savings growing.',
       SAVING_3:
-        'Wonderful efficiency — heating consumption is down {{percent}}% while keeping your home cozy and sustainable.',
+        'Wonderful efficiency: heating consumption is down {{percent}}% while keeping your home cozy and sustainable.',
       SAVING_4:
         'Heating demand dropped {{percent}}%! Brief airing and closed interior doors are keeping warmth right where it belongs.',
       SAVING_5:
         '{{percent}}% less heating used! Letting daytime sunshine in and closing blinds at dusk works wonders.',
       SAVING_6:
-        'Great thermal efficiency — {{percent}}% saved by matching room temperatures to how each space is actually used!',
+        'Great thermal efficiency: {{percent}}% saved by matching room temperatures to how each space is actually used!',
       SAVING_7:
         'Heating consumption fell by {{percent}}%! Cozy layers and smart night-time setback schedules are paying off.',
       SAVING_8:
@@ -92,7 +92,7 @@ export const motivation = {
       SAVING_9:
         'Impressive {{percent}}% reduction in heating! Avoiding overheated hallways and spare rooms makes a clear difference.',
       SAVING_10:
-        'Outstanding seasonal savings of {{percent}}% on heating — less wasted warmth and a lighter carbon footprint!',
+        'Outstanding seasonal savings of {{percent}}% on heating, with less wasted warmth and a lighter carbon footprint!',
       STABLE_1:
         'Heating usage is steady and well balanced. Brief cross-ventilation refreshes air without losing room warmth.',
       STABLE_2:
@@ -120,7 +120,7 @@ export const motivation = {
       SPIKE_3:
         'Heating consumption is up {{percent}}% compared to your baseline. Checking window seals and thermostat schedules can curb extra usage.',
       SPIKE_4:
-        'Heating demand rose {{percent}}%. Cold snaps boost usage — closing shutters right at sunset helps hold indoor warmth.',
+        'Heating demand rose {{percent}}%. Cold snaps boost usage, so closing shutters right at sunset helps hold indoor warmth.',
       SPIKE_5:
         'Up {{percent}}% on heating. Make sure sofas or heavy curtains are not blocking radiators from warming the room.',
       SPIKE_6:
@@ -141,7 +141,7 @@ export const motivation = {
       SAVING_1: 'Electricity usage dropped {{percent}}%. Your mindful power habits are shining!',
       SAVING_2:
         '{{percent}}% less electricity than usual! Switching off idle electronics is making a measurable difference.',
-      SAVING_3: 'Excellent progress — {{percent}}% power saved toward your sustainability goals!',
+      SAVING_3: 'Excellent progress: {{percent}}% power saved toward your sustainability goals!',
       SAVING_4:
         'Power demand fell by {{percent}}%! Washing laundry at lower temperatures saves substantial water-heating electricity.',
       SAVING_5:
@@ -155,7 +155,7 @@ export const motivation = {
       SAVING_9:
         'Impressive {{percent}}% drop in power usage! Mindful oven and appliance routines are delivering clear results.',
       SAVING_10:
-        'Top-tier power efficiency — {{percent}}% below your norm! Small daily switches are creating big long-term savings.',
+        'Top-tier power efficiency: {{percent}}% below your norm! Small daily switches are creating big long-term savings.',
       STABLE_1:
         'Electricity usage is steady and consistent. Smart power strips can help eliminate standby drain.',
       STABLE_2:

@@ -40,9 +40,13 @@
                 <lucide-icon [img]="RefreshCwIcon" [size]="14" aria-hidden="true"></lucide-icon>
               </button>
             </div>
-            <p class="motivation-message">
+            <a
+              [href]="card.insightHref"
+              class="motivation-link motivation-message"
+              (click)="openMotivationInsight(card.type, $event)"
+            >
               {{ insight.messageKey | translate: insight.messageParams }}
-            </p>
+            </a>
           </div>
         }
       </article>

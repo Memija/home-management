@@ -1,6 +1,7 @@
 import { Injectable, inject, signal, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { STORAGE_SERVICE } from './storage.service';
+import { NotificationService } from './notification.service';
 import { ChartView, DisplayMode } from '../shared/consumption-chart/consumption-chart.component';
 
 export type { ChartView, DisplayMode };
@@ -12,6 +13,7 @@ export type ChartType = 'water' | 'heating' | 'home' | 'electricity';
 export class ConsumptionPreferencesService {
   private readonly storage = inject(STORAGE_SERVICE);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notificationService = inject(NotificationService);
 
   // Water-specific signals (for backwards compatibility)
   readonly chartView = signal<ChartView>('total');
@@ -159,21 +161,16 @@ export class ConsumptionPreferencesService {
   }
 
   setMeterChangeConfirmed(date: string) {
-    this.confirmedMeterChanges.update((current) => {
-      const updated = [...current, date];
-      const unique = [...new Set(updated)];
-      void this.storage.save('water_confirmed_meter_changes', unique);
-      return unique;
-    });
+    const unique = [...new Set([...this.confirmedMeterChanges(), date])];
+    this.confirmedMeterChanges.set(unique);
+    void this.storage.save('water_confirmed_meter_changes', unique);
+    this.notificationService.setConfirmedMeterChanges(unique);
   }
 
   setMeterChangeDismissed(date: string) {
-    this.dismissedMeterChanges.update((current) => {
-      const updated = [...current, date];
-      const unique = [...new Set(updated)];
-      void this.storage.save('water_dismissed_meter_changes', unique);
-      return unique;
-    });
+    const unique = [...new Set([...this.dismissedMeterChanges(), date])];
+    this.dismissedMeterChanges.set(unique);
+    void this.storage.save('water_dismissed_meter_changes', unique);
   }
 
   setColdWaterOnlyMode(enabled: boolean) {

@@ -13,6 +13,8 @@ import { LanguageService } from '../services/language.service';
 import { ExcelSettingsService } from '../services/excel-settings.service';
 import { DynamicHeatingRecord } from '../models/records.model';
 import { HouseholdService } from '../services/household.service';
+import { NotificationService } from '../services/notification.service';
+import { PredictionService } from '../services/prediction.service';
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 
 describe('HeatingComponent', () => {
@@ -29,6 +31,8 @@ describe('HeatingComponent', () => {
   let mockRoomUtilsService: Partial<HeatingRoomUtilsService>;
   let mockLanguageService: Partial<LanguageService>;
   let mockExcelSettingsService: Partial<ExcelSettingsService>;
+  let mockNotificationService: { setConfirmedHeatingSpikes: ReturnType<typeof vi.fn> };
+  let mockPredictionService: { predictHeating: ReturnType<typeof vi.fn> };
 
   const createMockRecord = (
     overrides: Partial<DynamicHeatingRecord> = {},
@@ -153,6 +157,14 @@ describe('HeatingComponent', () => {
       address: signal({ country: 'DE' }),
     } as never;
 
+    mockNotificationService = {
+      setConfirmedHeatingSpikes: vi.fn(),
+    };
+
+    mockPredictionService = {
+      predictHeating: vi.fn().mockReturnValue(null),
+    };
+
     TestBed.configureTestingModule({
       providers: [
         { provide: HeatingDataService, useValue: mockDataService },
@@ -166,6 +178,8 @@ describe('HeatingComponent', () => {
         { provide: LanguageService, useValue: mockLanguageService },
         { provide: ExcelSettingsService, useValue: mockExcelSettingsService },
         { provide: HouseholdService, useValue: mockHouseholdService },
+        { provide: NotificationService, useValue: mockNotificationService },
+        { provide: PredictionService, useValue: mockPredictionService },
       ],
     });
 
@@ -318,7 +332,10 @@ describe('HeatingComponent', () => {
       );
     });
 
-    it('should confirm spike and save to local storage', () => {
+    it('should confirm spike, save to local storage, sync NotificationService, and pass spikes to heatingPrediction', () => {
+      const records = [createMockRecord()];
+      (mockDataService.records as WritableSignal<DynamicHeatingRecord[]>).set(records);
+
       component['confirmSpike']({ date: '2025-01-01', roomId: 'r1' });
       expect(component['confirmedSpikes']()).toContainEqual({
         date: '2025-01-01',
@@ -328,6 +345,14 @@ describe('HeatingComponent', () => {
         'heating_confirmed_spikes',
         JSON.stringify([{ date: '2025-01-01', roomId: 'r1' }]),
       );
+      expect(mockNotificationService.setConfirmedHeatingSpikes).toHaveBeenCalledWith([
+        { date: '2025-01-01', roomId: 'r1' },
+      ]);
+
+      component['heatingPrediction']();
+      expect(mockPredictionService.predictHeating).toHaveBeenCalledWith(records, [
+        { date: '2025-01-01', roomId: 'r1' },
+      ]);
     });
   });
 

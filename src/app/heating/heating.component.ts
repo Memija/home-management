@@ -30,6 +30,7 @@ import {
 } from '../shared/base-consumption.directive';
 import { ErrorModalComponent } from '../shared/error-modal/error-modal.component';
 import { HouseholdService } from '../services/household.service';
+import { NotificationService } from '../services/notification.service';
 import { ConfirmationModalComponent } from '../shared/confirmation-modal/confirmation-modal.component';
 import { HeatingRoomsModalComponent } from '../shared/heating-rooms-modal/heating-rooms-modal.component';
 import {
@@ -116,6 +117,7 @@ export class HeatingComponent
   private readonly languageService = inject(LanguageService);
   private readonly householdService = inject(HouseholdService);
   private readonly predictionService = inject(PredictionService);
+  private readonly notificationService = inject(NotificationService);
 
   override get baseDataService(): ConsumptionDataServiceContract<DynamicHeatingRecord> {
     return this.dataService;
@@ -126,7 +128,7 @@ export class HeatingComponent
 
   protected readonly records = this.dataService.records;
   protected readonly heatingPrediction = computed(() =>
-    this.predictionService.predictHeating(this.records()),
+    this.predictionService.predictHeating(this.records(), this.confirmedSpikes()),
   );
   protected readonly isExporting = this.dataService.isExporting;
   protected readonly isImporting = this.dataService.isImporting;
@@ -271,8 +273,10 @@ export class HeatingComponent
   );
 
   protected confirmSpike(spike: HeatingSpikeEntry): void {
-    this.confirmedSpikes.update((s) => [...s, { date: spike.date, roomId: spike.roomId }]);
-    saveHeatingSpikes(this.localStorageService, 'confirmed', this.confirmedSpikes());
+    const updated = [...this.confirmedSpikes(), { date: spike.date, roomId: spike.roomId }];
+    this.confirmedSpikes.set(updated);
+    saveHeatingSpikes(this.localStorageService, 'confirmed', updated);
+    this.notificationService.setConfirmedHeatingSpikes(updated);
   }
 
   protected dismissSpike(spike: HeatingSpikeEntry): void {

@@ -10,16 +10,12 @@ import {
   getDateKey,
   parseSafeDate,
 } from '../models/records.model';
-import { MIN_RECORDS_FOR_PREDICTION, STABLE_THRESHOLD } from '../models/prediction.models';
 import {
-  LATEST_INTERVAL_BLEND_WEIGHT,
   MIN_RECORDS_FOR_MOTIVATION,
   MOTIVATION_MESSAGE_POOL_SIZE,
   MotivationInsight,
   MotivationTrackerType,
   MotivationTrendState,
-  NOTABLE_MOTIVATION_THRESHOLD_PERCENT,
-  OVERALL_TREND_BLEND_WEIGHT,
 } from '../models/motivation.model';
 
 interface DailyRateEntry {
@@ -42,10 +38,16 @@ const TRACKER_ROTATION_OFFSETS: Record<MotivationTrackerType, number> = {
   electricity: 7,
 };
 
+const TREND_TO_MOTIVATION_STATE: Record<'rising' | 'falling' | 'stable', MotivationTrendState> = {
+  falling: 'saving',
+  rising: 'spike',
+  stable: 'stable',
+};
+
 /**
  * Evaluates consumption trends across water, heating, and electricity trackers
- * using a hybrid calculation (latest interval vs historical baseline blended
- * with overall multi-interval trend) and resolves motivational message keys.
+ * using the same seasonality-aware trend calculation as Smart Predictions,
+ * and resolves motivational message keys.
  */
 @Injectable({
   providedIn: 'root',
@@ -88,7 +90,7 @@ export class ConsumptionMotivationService {
    * Evaluates motivational insight for water consumption records.
    * @param records - Historical water consumption records
    * @param confirmedMeterChanges - Confirmed meter replacement ISO date strings
-   * @returns MotivationInsight or null when fewer than 3 valid readings exist
+   * @returns MotivationInsight or null when fewer than 4 valid readings exist
    */
   evaluateWater(
     records: ConsumptionRecord[],
@@ -110,7 +112,7 @@ export class ConsumptionMotivationService {
    * Accounts for summer/off-season zero-heating months automatically.
    * @param records - Historical heating records
    * @param ignoredSpikes - Optional ignored room spike entries
-   * @returns MotivationInsight or null when fewer than 3 valid readings exist
+   * @returns MotivationInsight or null when fewer than 4 valid readings exist
    */
   evaluateHeating(
     records: (DynamicHeatingRecord | { date: Date; rooms?: Record<string, number> })[],
@@ -130,7 +132,7 @@ export class ConsumptionMotivationService {
   /**
    * Evaluates motivational insight for electricity consumption records.
    * @param records - Historical electricity records
-   * @returns MotivationInsight or null when fewer than 3 valid readings exist
+   * @returns MotivationInsight or null when fewer than 4 valid readings exist
    */
   evaluateElectricity(records: ElectricityRecord[]): MotivationInsight | null {
     if (!Array.isArray(records)) return null;
@@ -195,9 +197,7 @@ export class ConsumptionMotivationService {
       );
 
       metrics =
-        ratesWithMonths.length < 2
-          ? null
-          : this.computeTrendMetrics(tracker, ratesWithMonths, sortedRecords.length);
+        ratesWithMonths.length < 2 ? null : this.computeTrendMetrics(tracker, ratesWithMonths);
 
       if (!cachedByRecs) {
         cachedByRecs = new Map<string, TrendMetrics | null>();
@@ -224,8 +224,6 @@ export class ConsumptionMotivationService {
       messageParams: {
         percent: metrics.changePercent,
       },
-      isNotable:
-        metrics.state !== 'stable' && metrics.changePercent >= NOTABLE_MOTIVATION_THRESHOLD_PERCENT,
       latestDateIso,
       tipIndex,
     };
@@ -234,15 +232,12 @@ export class ConsumptionMotivationService {
   private computeTrendMetrics(
     tracker: MotivationTrackerType,
     ratesWithMonths: DailyRateEntry[],
-    recordCount: number,
   ): TrendMetrics {
     const latest = ratesWithMonths.at(-1)!;
-    const offSeasonMonths =
-      tracker === 'heating'
-        ? this.statsService.detectOffSeasonMonths(ratesWithMonths)
-        : new Set<number>();
+    const { trend, trendPercentage, baselineRate, isOffSeasonZero } =
+      this.statsService.calculateTrendWithSeasonality(ratesWithMonths, tracker === 'heating');
 
-    if (offSeasonMonths.has(latest.month) && latest.rate === 0) {
+    if (isOffSeasonZero) {
       return {
         state: 'stable',
         changePercent: 0,
@@ -251,78 +246,12 @@ export class ConsumptionMotivationService {
       };
     }
 
-    const baselineDailyRate = this.calculateBaselineRate(
-      ratesWithMonths.slice(0, -1),
-      offSeasonMonths,
-    );
-    const latestDiffPct = this.calculatePercentDiff(latest.rate, baselineDailyRate);
-    const effectiveSignedPct = this.blendWithOverallTrend(
-      latestDiffPct,
-      ratesWithMonths,
-      offSeasonMonths,
-      recordCount,
-    );
-
-    const state = this.classifyState(effectiveSignedPct);
-    const roundedAbs = Math.round(Math.abs(effectiveSignedPct));
-    const changePercent = state === 'stable' ? roundedAbs : Math.max(1, roundedAbs);
-
     return {
-      state,
-      changePercent,
+      state: TREND_TO_MOTIVATION_STATE[trend],
+      changePercent: trendPercentage,
       latestDailyRate: latest.rate,
-      baselineDailyRate,
+      baselineDailyRate: baselineRate,
     };
-  }
-
-  private calculateBaselineRate(
-    previousEntries: DailyRateEntry[],
-    offSeasonMonths: Set<number>,
-  ): number {
-    const activePrevious = previousEntries.filter((entry) => !offSeasonMonths.has(entry.month));
-    const pool = activePrevious.length > 0 ? activePrevious : previousEntries;
-    return pool.reduce((sum, entry) => sum + entry.rate, 0) / pool.length;
-  }
-
-  private calculatePercentDiff(latestRate: number, baselineRate: number): number {
-    if (baselineRate === 0) {
-      return latestRate > 0 ? 100 : 0;
-    }
-    return ((latestRate - baselineRate) / baselineRate) * 100;
-  }
-
-  private blendWithOverallTrend(
-    latestDiffPct: number,
-    ratesWithMonths: DailyRateEntry[],
-    offSeasonMonths: Set<number>,
-    recordCount: number,
-  ): number {
-    if (recordCount < MIN_RECORDS_FOR_PREDICTION) {
-      return latestDiffPct;
-    }
-
-    const activeEntries = ratesWithMonths.filter((entry) => !offSeasonMonths.has(entry.month));
-    const activeRates = (activeEntries.length >= 2 ? activeEntries : ratesWithMonths).map(
-      (entry) => entry.rate,
-    );
-
-    const overall = this.statsService.calculateTrend(activeRates);
-    let signedOverallPct = 0;
-    if (overall.trend === 'falling') {
-      signedOverallPct = -overall.trendPercentage;
-    } else if (overall.trend === 'rising') {
-      signedOverallPct = overall.trendPercentage;
-    }
-
-    return (
-      latestDiffPct * LATEST_INTERVAL_BLEND_WEIGHT + signedOverallPct * OVERALL_TREND_BLEND_WEIGHT
-    );
-  }
-
-  private classifyState(signedPercent: number): MotivationTrendState {
-    if (signedPercent < -STABLE_THRESHOLD) return 'saving';
-    if (signedPercent > STABLE_THRESHOLD) return 'spike';
-    return 'stable';
   }
 
   private resolveTipIndex(tracker: MotivationTrackerType, recordCount: number): number {

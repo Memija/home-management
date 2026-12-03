@@ -13,7 +13,7 @@ export const motivation = {
         'Potrošnja vode je manja za {{percent}}%. Svaka ušteđena kap čuva dragocjene resurse!',
       SAVING_2:
         'Trošite {{percent}}% manje vode od prosjeka! Kraće tuširanje i pune mašine donose vidljive rezultate.',
-      SAVING_3: 'Sjajan napredak — smanjili ste potrošnju vode za {{percent}}%!',
+      SAVING_3: 'Sjajan napredak: smanjili ste potrošnju vode za {{percent}}%!',
       SAVING_4:
         'Potrošnja vode je pala za {{percent}}%! Pažljive svakodnevne navike u kuhinji i kupatilu brzo se zbrajaju.',
       SAVING_5:
@@ -23,7 +23,7 @@ export const motivation = {
       SAVING_7:
         'Uštedjeli ste {{percent}}% vode u odnosu na vaš prosjek! Zajednički trud cijelog domaćinstva pravi trajnu razliku.',
       SAVING_8:
-        'Impresivan niz — potrošnja vode je {{percent}}% ispod vašeg prosjeka i olakšava mjesečne račune.',
+        'Impresivan niz: potrošnja vode je {{percent}}% ispod vašeg prosjeka i olakšava mjesečne račune.',
       SAVING_9:
         'Promišljene navike smanjile su potrebu za vodom za {{percent}}% bez odricanja od udobnosti!',
       SAVING_10:
@@ -55,7 +55,7 @@ export const motivation = {
       SPIKE_3:
         'Potrošnja vode je za {{percent}}% iznad vašeg prosjeka. Zatvaranje vode tokom pranja zuba ili suđa brzo donosi uštedu.',
       SPIKE_4:
-        'Potreba za vodom porasla je za {{percent}}%. Gosti, dodatno pranje veša ili zalijevanje vrta podižu potrošnju — eko programi pomažu.',
+        'Potreba za vodom porasla je za {{percent}}%. Gosti, dodatno pranje veša ili zalijevanje vrta podižu potrošnju, a eko programi pomažu.',
       SPIKE_5:
         'Rast potrošnje vode od {{percent}}%. Poslušajte vodokotlić nakon puštanja vode kako biste uočili tiho curenje.',
       SPIKE_6:
@@ -84,7 +84,7 @@ export const motivation = {
       SAVING_5:
         '{{percent}}% manje grijanja! Propuštanje dnevnog sunca i spuštanje roletni u sumrak čine veliku razliku.',
       SAVING_6:
-        'Odlična toplotna efikasnost — {{percent}}% uštede prilagođavanjem temperature namjeni svake prostorije!',
+        'Odlična toplotna efikasnost: {{percent}}% uštede prilagođavanjem temperature namjeni svake prostorije!',
       SAVING_7:
         'Potrošnja grijanja smanjena je za {{percent}}%! Ugodna slojevita odjeća i noćno snižavanje temperature se isplate.',
       SAVING_8:
@@ -92,7 +92,7 @@ export const motivation = {
       SAVING_9:
         'Značajno smanjenje grijanja od {{percent}}%! Umjereno zagrijani hodnici i pomoćne sobe donose jasnu uštedu.',
       SAVING_10:
-        'Izvanredna sezonska ušteda grijanja od {{percent}}% — manje rasipanja toplote i manji ugljični otisak!',
+        'Izvanredna sezonska ušteda grijanja od {{percent}}%, uz manje rasipanja toplote i manji ugljični otisak!',
       STABLE_1:
         'Potrošnja grijanja je stabilna i uravnotežena. Kratko provjetravanje čuva toplotu zidova.',
       STABLE_2:
@@ -116,11 +116,11 @@ export const motivation = {
       SPIKE_1:
         'Potrošnja grijanja je porasla za {{percent}}%. Provjerite mogu li se nekorištene sobe malo smanjiti.',
       SPIKE_2:
-        'Porast grijanja od {{percent}}%. Kratko i intenzivno provjetravanje umjesto kipovanih prozora štedi toplotu.',
+        'Porast grijanja od {{percent}}%. Kratko i intenzivno provjetravanje umjesto prozora otvorenih na kip štedi toplotu.',
       SPIKE_3:
         'Potrošnja grijanja je za {{percent}}% iznad vašeg prosjeka. Provjera dihtunga na prozorima i rasporeda termostata pomaže u uštedi.',
       SPIKE_4:
-        'Potreba za grijanjem porasla je za {{percent}}%. Hladni talasi povećavaju potrošnju — spuštanje roletni u sumrak čuva toplotu.',
+        'Potreba za grijanjem porasla je za {{percent}}%. Hladni talasi povećavaju potrošnju, pa spuštanje roletni u sumrak čuva toplotu.',
       SPIKE_5:
         '{{percent}}% veća potrošnja grijanja. Provjerite da namještaj ili duge zavjese ne zaklanjaju radijatore.',
       SPIKE_6:
@@ -141,7 +141,7 @@ export const motivation = {
       SAVING_1: 'Potrošnja struje je smanjena za {{percent}}%. Vaše pažljive navike donose uštedu!',
       SAVING_2:
         '{{percent}}% manje električne energije nego inače! Gašenje uređaja u mirovanju pravi veliku razliku.',
-      SAVING_3: 'Odličan rezultat — {{percent}}% ušteđene struje za vaše ciljeve održivosti!',
+      SAVING_3: 'Odličan rezultat: {{percent}}% ušteđene struje za vaše ciljeve održivosti!',
       SAVING_4:
         'Potrošnja struje pala je za {{percent}}%! Pranje veša na nižim temperaturama štedi mnogo energije za grijanje vode.',
       SAVING_5:
@@ -149,13 +149,13 @@ export const motivation = {
       SAVING_6:
         'Smanjenje električne energije od {{percent}}%! Efikasne navike u kuhinji poput kuhanja s poklopcem donose rezultat.',
       SAVING_7:
-        'Potrošili ste {{percent}}% manje struje od prosjeka! Uklanjanje skrivene standby potrošnje osjetno smanjuje račun.',
+        'Potrošili ste {{percent}}% manje struje od prosjeka! Uklanjanje skrivene potrošnje u mirovanju osjetno smanjuje račun.',
       SAVING_8:
         'Ušteđeno {{percent}}% struje! Hlađenje toplih jela prije stavljanja u frižider olakšava njegov rad.',
       SAVING_9:
         'Impresivan pad potrošnje struje od {{percent}}%! Pažljivo korištenje rerne i velikih aparata daje jasne rezultate.',
       SAVING_10:
-        'Vrhunska energetska efikasnost — {{percent}}% ispod vašeg prosjeka! Male dnevne navike stvaraju velike dugoročne uštede.',
+        'Vrhunska energetska efikasnost: {{percent}}% ispod vašeg prosjeka! Male dnevne navike stvaraju velike dugoročne uštede.',
       STABLE_1:
         'Potrošnja struje je stabilna i ujednačena. Produžni kablovi s prekidačem smanjuju skrivenu potrošnju.',
       STABLE_2:
@@ -177,7 +177,7 @@ export const motivation = {
       STABLE_10:
         'Miran trend potrošnje struje! Redovno otapanje leda u zamrzivaču održava visoku efikasnost hlađenja tokom cijele godine.',
       SPIKE_1:
-        'Potrošnja struje je veća za {{percent}}%. Provjerite uređaje koji ostaju uključeni u standby režimu.',
+        'Potrošnja struje je veća za {{percent}}%. Provjerite uređaje koji ostaju uključeni u režimu mirovanja.',
       SPIKE_2:
         'Rast potrošnje struje od {{percent}}%. Sušenje veša na zraku i eko programi pomažu u smanjenju opterećenja.',
       SPIKE_3:

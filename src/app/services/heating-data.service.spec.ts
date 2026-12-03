@@ -243,10 +243,17 @@ describe('HeatingDataService', () => {
   });
 
   describe('deleteRecord', () => {
-    it('should reset motivation toast dismissal on saveRecord but not deleteRecord', async () => {
+    it('should reset motivation toast dismissal after updating heating records on saveRecord, and not on deleteRecord', async () => {
       const record = createTestRecord(new Date(2024, 0, 15));
+      mockNotificationService.setHeatingRecords.mockClear();
+      mockNotificationService.resetMotivationDismissal.mockClear();
+
       await service.saveRecord(record, null);
+      expect(mockNotificationService.setHeatingRecords).toHaveBeenCalled();
       expect(mockNotificationService.resetMotivationDismissal).toHaveBeenCalledWith('heating');
+      expect(mockNotificationService.setHeatingRecords.mock.invocationCallOrder[0]).toBeLessThan(
+        mockNotificationService.resetMotivationDismissal.mock.invocationCallOrder[0],
+      );
 
       mockNotificationService.resetMotivationDismissal.mockClear();
       await service.deleteRecord(record);

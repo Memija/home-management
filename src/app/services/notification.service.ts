@@ -14,6 +14,7 @@ import {
 import { ConsumptionMotivationService } from './consumption-motivation.service';
 import { DemoService } from './demo.service';
 import { Address, HouseholdMember } from './household.service';
+import { HeatingSpikeEntry, parseHeatingSpikes } from '../heating/heating.utils';
 
 // Re-export models and helpers so existing consumers keep their import paths unchanged.
 export { getMotivationNotificationId } from '../models/notification.model';
@@ -43,6 +44,7 @@ export class NotificationService {
   private readonly dismissedNotifications = signal<string[]>([]);
   private readonly isDataLoaded = signal(false);
   private readonly confirmedMeterChanges = signal<string[]>([]);
+  private readonly confirmedHeatingSpikes = signal<HeatingSpikeEntry[]>([]);
 
   /** Reactive motivational insights for each tracker (available in both normal and demo mode) */
   readonly waterMotivation = computed<MotivationInsight | null>(() =>
@@ -50,7 +52,7 @@ export class NotificationService {
   );
 
   readonly heatingMotivation = computed<MotivationInsight | null>(() =>
-    this.motivationService.evaluateHeating(this.heatingRecords()),
+    this.motivationService.evaluateHeating(this.heatingRecords(), this.confirmedHeatingSpikes()),
   );
 
   readonly electricityMotivation = computed<MotivationInsight | null>(() =>
@@ -60,6 +62,8 @@ export class NotificationService {
   private waterRecordsPushed = false;
   private heatingRecordsPushed = false;
   private electricityRecordsPushed = false;
+  private confirmedMeterChangesPushed = false;
+  private confirmedHeatingSpikesPushed = false;
   private addressPushed = false;
   private familyMembersPushed = false;
 
@@ -93,7 +97,12 @@ export class NotificationService {
       electricityRecords: this.electricityRecordsPushed
         ? null
         : this.loadParsedRecordsSync<ElectricityRecord>('electricity_consumption_records'),
-      confirmedChanges: this.storage.loadSync<string[]>('water_confirmed_meter_changes'),
+      confirmedChanges: this.confirmedMeterChangesPushed
+        ? null
+        : this.storage.loadSync<string[]>('water_confirmed_meter_changes'),
+      confirmedHeatingSpikes: this.confirmedHeatingSpikesPushed
+        ? null
+        : parseHeatingSpikes(this.storage.loadSync<unknown>('heating_confirmed_spikes')),
       address: this.addressPushed ? null : this.storage.loadSync<Address>('household_address'),
       familyMembers: this.familyMembersPushed
         ? null
@@ -111,74 +120,98 @@ export class NotificationService {
    * Load unpushed data needed for initial notifications
    */
   private async loadData(): Promise<void> {
-    const [
-      ,
-      waterRecords,
-      heatingRecords,
-      electricityRecords,
-      confirmedChanges,
-      address,
-      familyMembers,
-    ] = await Promise.all([
-      this.loadDismissedNotifications(),
-      this.waterRecordsPushed
-        ? Promise.resolve(null)
-        : this.loadParsedRecords<ConsumptionRecord>('water_consumption_records'),
-      this.heatingRecordsPushed
-        ? Promise.resolve(null)
-        : this.loadParsedRecords<HeatingNotificationRecord>('heating_consumption_records'),
-      this.electricityRecordsPushed
-        ? Promise.resolve(null)
-        : this.loadParsedRecords<ElectricityRecord>('electricity_consumption_records'),
-      this.storage.load<string[]>('water_confirmed_meter_changes'),
-      this.addressPushed ? Promise.resolve(null) : this.storage.load<Address>('household_address'),
-      this.familyMembersPushed
-        ? Promise.resolve(null)
-        : this.storage.load<HouseholdMember[]>('household_members'),
-    ]);
+    try {
+      const [
+        ,
+        waterRecords,
+        heatingRecords,
+        electricityRecords,
+        confirmedChanges,
+        rawHeatingSpikes,
+        address,
+        familyMembers,
+      ] = await Promise.all([
+        this.loadDismissedNotifications(),
+        this.waterRecordsPushed
+          ? Promise.resolve(null)
+          : this.loadParsedRecords<ConsumptionRecord>('water_consumption_records'),
+        this.heatingRecordsPushed
+          ? Promise.resolve(null)
+          : this.loadParsedRecords<HeatingNotificationRecord>('heating_consumption_records'),
+        this.electricityRecordsPushed
+          ? Promise.resolve(null)
+          : this.loadParsedRecords<ElectricityRecord>('electricity_consumption_records'),
+        this.confirmedMeterChangesPushed
+          ? Promise.resolve(null)
+          : this.storage.load<string[]>('water_confirmed_meter_changes'),
+        this.confirmedHeatingSpikesPushed
+          ? Promise.resolve(null)
+          : this.storage.load<unknown>('heating_confirmed_spikes'),
+        this.addressPushed
+          ? Promise.resolve(null)
+          : this.storage.load<Address>('household_address'),
+        this.familyMembersPushed
+          ? Promise.resolve(null)
+          : this.storage.load<HouseholdMember[]>('household_members'),
+      ]);
 
-    this.applyLoadedState({
-      waterRecords,
-      heatingRecords,
-      electricityRecords,
-      confirmedChanges,
-      address,
-      familyMembers,
-    });
-    this.isDataLoaded.set(true);
+      this.applyLoadedState({
+        waterRecords,
+        heatingRecords,
+        electricityRecords,
+        confirmedChanges: this.confirmedMeterChangesPushed ? null : confirmedChanges,
+        confirmedHeatingSpikes: this.confirmedHeatingSpikesPushed
+          ? null
+          : parseHeatingSpikes(rawHeatingSpikes),
+        address,
+        familyMembers,
+      });
+    } catch (error) {
+      console.error('Failed to load notification data:', error);
+    } finally {
+      this.isDataLoaded.set(true);
+    }
   }
 
   /**
    * Reload all notification data unconditionally after storage refresh
    */
   private async reloadAllData(): Promise<void> {
-    const [
-      ,
-      waterRecords,
-      heatingRecords,
-      electricityRecords,
-      confirmedChanges,
-      address,
-      familyMembers,
-    ] = await Promise.all([
-      this.loadDismissedNotifications(),
-      this.loadParsedRecords<ConsumptionRecord>('water_consumption_records'),
-      this.loadParsedRecords<HeatingNotificationRecord>('heating_consumption_records'),
-      this.loadParsedRecords<ElectricityRecord>('electricity_consumption_records'),
-      this.storage.load<string[]>('water_confirmed_meter_changes'),
-      this.storage.load<Address>('household_address'),
-      this.storage.load<HouseholdMember[]>('household_members'),
-    ]);
+    try {
+      const [
+        ,
+        waterRecords,
+        heatingRecords,
+        electricityRecords,
+        confirmedChanges,
+        rawHeatingSpikes,
+        address,
+        familyMembers,
+      ] = await Promise.all([
+        this.loadDismissedNotifications(),
+        this.loadParsedRecords<ConsumptionRecord>('water_consumption_records'),
+        this.loadParsedRecords<HeatingNotificationRecord>('heating_consumption_records'),
+        this.loadParsedRecords<ElectricityRecord>('electricity_consumption_records'),
+        this.storage.load<string[]>('water_confirmed_meter_changes'),
+        this.storage.load<unknown>('heating_confirmed_spikes'),
+        this.storage.load<Address>('household_address'),
+        this.storage.load<HouseholdMember[]>('household_members'),
+      ]);
 
-    this.applyLoadedState({
-      waterRecords,
-      heatingRecords,
-      electricityRecords,
-      confirmedChanges,
-      address,
-      familyMembers,
-    });
-    this.isDataLoaded.set(true);
+      this.applyLoadedState({
+        waterRecords,
+        heatingRecords,
+        electricityRecords,
+        confirmedChanges: Array.isArray(confirmedChanges) ? confirmedChanges : [],
+        confirmedHeatingSpikes: parseHeatingSpikes(rawHeatingSpikes) ?? [],
+        address,
+        familyMembers,
+      });
+    } catch (error) {
+      console.error('Failed to reload notification data:', error);
+    } finally {
+      this.isDataLoaded.set(true);
+    }
   }
 
   private applyLoadedState(state: {
@@ -186,6 +219,7 @@ export class NotificationService {
     heatingRecords: HeatingNotificationRecord[] | null;
     electricityRecords: ElectricityRecord[] | null;
     confirmedChanges: string[] | null;
+    confirmedHeatingSpikes: HeatingSpikeEntry[] | null;
     address: Address | null;
     familyMembers: HouseholdMember[] | null;
   }): void {
@@ -194,6 +228,9 @@ export class NotificationService {
     if (state.electricityRecords) this.electricityRecords.set(state.electricityRecords);
     if (Array.isArray(state.confirmedChanges)) {
       this.confirmedMeterChanges.set(state.confirmedChanges);
+    }
+    if (Array.isArray(state.confirmedHeatingSpikes)) {
+      this.confirmedHeatingSpikes.set(state.confirmedHeatingSpikes);
     }
     if (state.address) this.address.set(state.address);
     if (state.familyMembers) this.familyMembers.set(state.familyMembers);
@@ -217,7 +254,13 @@ export class NotificationService {
   }
 
   setConfirmedMeterChanges(dates: string[]): void {
+    this.confirmedMeterChangesPushed = true;
     this.confirmedMeterChanges.set(dates);
+  }
+
+  setConfirmedHeatingSpikes(spikes: HeatingSpikeEntry[]): void {
+    this.confirmedHeatingSpikesPushed = true;
+    this.confirmedHeatingSpikes.set(spikes);
   }
 
   setElectricityRecords(records: ElectricityRecord[]): void {

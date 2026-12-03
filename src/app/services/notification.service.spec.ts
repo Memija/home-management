@@ -417,11 +417,12 @@ describe('NotificationService', () => {
     it('should surface initial header motivation notifications for saving, stable, and minor (< 10%) trends', async () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
 
-      // Electricity: minor saving (< 10%)
+      // Electricity: minor saving (< 10%): rates 10, 9.5, 9.5 kWh/day (-5%)
       service.setElectricityRecords([
         { date: new Date('2026-01-01T12:00:00Z'), value: 100 },
         { date: new Date('2026-01-11T12:00:00Z'), value: 200 },
         { date: new Date('2026-01-21T12:00:00Z'), value: 295 },
+        { date: new Date('2026-01-31T12:00:00Z'), value: 390 },
       ]);
 
       // Heating: stable (0%)
@@ -429,6 +430,7 @@ describe('NotificationService', () => {
         { date: new Date('2026-01-01T12:00:00Z'), rooms: { living: 100 } },
         { date: new Date('2026-01-11T12:00:00Z'), rooms: { living: 200 } },
         { date: new Date('2026-01-21T12:00:00Z'), rooms: { living: 300 } },
+        { date: new Date('2026-01-31T12:00:00Z'), rooms: { living: 400 } },
       ]);
 
       const motivationNotifs = service.notifications().filter((n) => n.type === 'motivation');
@@ -441,6 +443,7 @@ describe('NotificationService', () => {
       expect(heatingNotif?.priority).toBe('low');
       expect(heatingNotif?.titleKey).toBe('MOTIVATION.HEATING.STABLE_TITLE');
       expect(heatingNotif?.route).toBe('/dashboard/heating');
+      expect(heatingNotif?.fragment).toBe('predictions-section');
 
       const electricityNotif = motivationNotifs.find((n) => n.id === 'electricity-motivation');
       expect(electricityNotif).toBeDefined();
@@ -449,6 +452,7 @@ describe('NotificationService', () => {
       expect(electricityNotif?.priority).toBe('low');
       expect(electricityNotif?.titleKey).toBe('MOTIVATION.ELECTRICITY.SAVING_TITLE');
       expect(electricityNotif?.route).toBe('/dashboard/electricity');
+      expect(electricityNotif?.fragment).toBe('predictions-section');
     });
 
     it('should emit medium-priority header motivation notification when usage spikes', async () => {
@@ -458,6 +462,7 @@ describe('NotificationService', () => {
         { date: new Date('2026-01-01T12:00:00Z'), value: 100 },
         { date: new Date('2026-01-11T12:00:00Z'), value: 200 },
         { date: new Date('2026-01-21T12:00:00Z'), value: 335 },
+        { date: new Date('2026-01-31T12:00:00Z'), value: 470 },
       ];
 
       service.setElectricityRecords(records);
@@ -479,6 +484,7 @@ describe('NotificationService', () => {
         { date: new Date('2026-01-01T12:00:00Z'), value: 100 },
         { date: new Date('2026-01-11T12:00:00Z'), value: 200 },
         { date: new Date('2026-01-21T12:00:00Z'), value: 270 },
+        { date: new Date('2026-01-31T12:00:00Z'), value: 340 },
       ];
       service.setElectricityRecords(initialRecords);
 
@@ -496,7 +502,7 @@ describe('NotificationService', () => {
       motivationService.nextTip('electricity');
       service.setElectricityRecords([
         ...initialRecords,
-        { date: new Date('2026-01-31T12:00:00Z'), value: 400 },
+        { date: new Date('2026-02-10T12:00:00Z'), value: 600 },
       ]);
       expect(service.notifications().some((n) => n.id === notifId)).toBe(false);
 
@@ -515,6 +521,7 @@ describe('NotificationService', () => {
         { date: new Date('2025-01-01T12:00:00Z'), value: 100 },
         { date: new Date('2025-01-11T12:00:00Z'), value: 200 },
         { date: new Date('2025-01-21T12:00:00Z'), value: 260 },
+        { date: new Date('2025-01-31T12:00:00Z'), value: 320 },
       ]);
 
       const notifications = service.notifications();
@@ -551,6 +558,13 @@ describe('NotificationService', () => {
               bathroomWarm: 0,
               bathroomCold: 1700,
             },
+            {
+              date: '2026-01-31T12:00:00Z',
+              kitchenWarm: 0,
+              kitchenCold: 0,
+              bathroomWarm: 0,
+              bathroomCold: 2400,
+            },
           ];
         }
         if (key === 'electricity_consumption_records') {
@@ -558,6 +572,7 @@ describe('NotificationService', () => {
             { date: '2026-01-01T12:00:00Z', value: 100 },
             { date: '2026-01-11T12:00:00Z', value: 200 },
             { date: '2026-01-21T12:00:00Z', value: 300 },
+            { date: '2026-01-31T12:00:00Z', value: 400 },
           ];
         }
         return null;
@@ -570,6 +585,25 @@ describe('NotificationService', () => {
         .filter((n) => n.type === 'motivation')
         .map((n) => n.id);
       expect(motivationIds).toEqual(['electricity-motivation']);
+    });
+
+    it('should recalculate heating motivation live when confirmed spikes are pushed', async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      service.setHeatingRecords([
+        { date: new Date('2026-01-01T12:00:00Z'), rooms: { living: 100, spare: 0 } },
+        { date: new Date('2026-01-11T12:00:00Z'), rooms: { living: 200, spare: 0 } },
+        { date: new Date('2026-01-21T12:00:00Z'), rooms: { living: 300, spare: 0 } },
+        { date: new Date('2026-01-31T12:00:00Z'), rooms: { living: 400, spare: 500 } },
+        { date: new Date('2026-02-10T12:00:00Z'), rooms: { living: 500, spare: 500 } },
+      ]);
+
+      expect(service.heatingMotivation()?.state).toBe('spike');
+
+      service.setConfirmedHeatingSpikes([{ date: '2026-01-31', roomId: 'spare' }]);
+
+      expect(service.heatingMotivation()?.state).toBe('stable');
+      expect(service.heatingMotivation()?.changePercent).toBe(0);
     });
 
     it('should isolate resetMotivationDismissal per tracker and skip storage save when unchanged', async () => {
@@ -639,7 +673,16 @@ describe('NotificationService', () => {
 
     mockStorageService.load.mockImplementation(async (key: string) => {
       if (key === 'heating_consumption_records') {
-        return [{ date: '2026-01-01T12:00:00Z', rooms: { living: 100 } }];
+        return [
+          { date: '2026-01-01T12:00:00Z', rooms: { living: 100, spare: 0 } },
+          { date: '2026-01-11T12:00:00Z', rooms: { living: 200, spare: 0 } },
+          { date: '2026-01-21T12:00:00Z', rooms: { living: 300, spare: 0 } },
+          { date: '2026-01-31T12:00:00Z', rooms: { living: 400, spare: 500 } },
+          { date: '2026-02-10T12:00:00Z', rooms: { living: 500, spare: 500 } },
+        ];
+      }
+      if (key === 'heating_confirmed_spikes') {
+        return [{ date: '2026-01-31', roomId: 'spare' }];
       }
       if (key === 'water_confirmed_meter_changes') {
         return ['2026-01-10'];
@@ -666,5 +709,6 @@ describe('NotificationService', () => {
     expect(ids).not.toContain('heating-initial');
     expect(ids).not.toContain('address-missing');
     expect(ids).not.toContain('family-missing');
+    expect(service.heatingMotivation()?.state).toBe('stable');
   });
 });

@@ -23,7 +23,7 @@ export const motivation = {
       SAVING_7:
         'Sie haben {{percent}}% Wasser gegenüber Ihrem Durchschnitt eingespart! Gemeinsame Rücksicht im Haushalt zahlt sich dauerhaft aus.',
       SAVING_8:
-        'Beeindruckende Serie — Ihr Wasserverbrauch liegt {{percent}}% unter dem Ausgangswert und entlastet Ihre Nebenkosten.',
+        'Beeindruckende Serie: Ihr Wasserverbrauch liegt {{percent}}% unter dem Ausgangswert und entlastet Ihre Nebenkosten.',
       SAVING_9:
         'Umsichtige Alltagsroutinen haben Ihren Wasserbedarf um {{percent}}% gesenkt, ganz ohne Komfortverlust!',
       SAVING_10:
@@ -55,7 +55,7 @@ export const motivation = {
       SPIKE_3:
         'Ihr Wasserverbrauch liegt {{percent}}% über Ihrem Durchschnitt. Achten Sie auf laufende Wasserhähne beim Händewaschen oder Geschirrspülen.',
       SPIKE_4:
-        'Der Wasserbedarf ist um {{percent}}% gestiegen. Besuch, zusätzliche Wäsche oder Gartenbewässerung erhöhen den Bedarf — Sparprogramme gleichen aus.',
+        'Der Wasserbedarf ist um {{percent}}% gestiegen. Besuch, zusätzliche Wäsche oder Gartenbewässerung erhöhen den Bedarf. Sparprogramme gleichen aus.',
       SPIKE_5:
         'Ein Plus von {{percent}}% beim Wasserverbrauch. Achten Sie nach dem Spülen auf leises Nachlaufen im Spülkasten.',
       SPIKE_6:
@@ -84,7 +84,7 @@ export const motivation = {
       SAVING_5:
         '{{percent}}% weniger Heizenergie genutzt! Wintersonne tagsüber hereinlassen und Rollläden abends schließen wirkt Wunder.',
       SAVING_6:
-        'Starke Wärmeeffizienz — {{percent}}% Ersparnis durch passend abgestimmte Temperaturen in jedem Wohnraum!',
+        'Starke Wärmeeffizienz: {{percent}}% Ersparnis durch passend abgestimmte Temperaturen in jedem Wohnraum!',
       SAVING_7:
         'Der Heizungsverbrauch sank um {{percent}}%! Gemütliche Kleidung und eine sinnvoll eingestellte Nachtabsenkung zahlen sich aus.',
       SAVING_8:
@@ -92,7 +92,7 @@ export const motivation = {
       SAVING_9:
         'Beachtliche Reduzierung beim Heizen um {{percent}}%! Milder temperierte Flure und Nebenräume machen einen klaren Unterschied.',
       SAVING_10:
-        'Ausgezeichnete Saisonbilanz mit {{percent}}% Heizenergieeinsparung — weniger Wärmeverlust und eine bessere Umweltbilanz!',
+        'Ausgezeichnete Saisonbilanz mit {{percent}}% Heizenergieeinsparung: weniger Wärmeverlust und eine bessere Umweltbilanz!',
       STABLE_1:
         'Ihr Heizungsverbrauch bleibt stabil. Kurzes Stoßlüften hält die Wärme effizient im Raum.',
       STABLE_2:
@@ -110,7 +110,7 @@ export const motivation = {
       STABLE_8:
         'Gut regulierte Heizroutine! Zugluftstopper an Außentüren halten angenehme Raumwärme zuverlässig im Haus.',
       STABLE_9:
-        'Konstante Heizbasis. Eine mittlere Luftfeuchtigkeit von vierzig bis sechzig Prozent lässt Räume behaglicher wirken.',
+        'Konstante Heizbasis. Eine mittlere Luftfeuchtigkeit von 40 bis 60% lässt Räume behaglicher wirken.',
       STABLE_10:
         'Ruhiger Verlauf beim Heizbedarf. Staubfreie Heizkörperrippen verbessern Luftzirkulation und Wärmeabgabe ganz ohne Mehraufwand.',
       SPIKE_1:
@@ -120,7 +120,7 @@ export const motivation = {
       SPIKE_3:
         'Ihr Heizungsverbrauch liegt {{percent}}% über Ihrem Durchschnitt. Kontrollieren Sie Thermostatstellungen und Dichtungen an Fenstern und Türen.',
       SPIKE_4:
-        'Der Heizbedarf stieg um {{percent}}%. Kältewellen treiben den Verbrauch — geschlossene Rollläden ab der Dämmerung halten Wärme zurück.',
+        'Der Heizbedarf stieg um {{percent}}%. Kältewellen treiben den Verbrauch. Geschlossene Rollläden ab der Dämmerung halten Wärme zurück.',
       SPIKE_5:
         '{{percent}}% mehr Heizungsverbrauch. Stellen Sie sicher, dass Sofas oder schwere Vorhänge keine Heizkörper verdecken.',
       SPIKE_6:
@@ -157,7 +157,7 @@ export const motivation = {
       SAVING_9:
         'Beeindruckender Rückgang um {{percent}}% beim Strom! Bewusste Nutzung von Backofen und Großgeräten liefert klare Ergebnisse.',
       SAVING_10:
-        'Erstklassige Stromeffizienz — {{percent}}% unter Ihrem Durchschnitt! Kleine tägliche Handgriffe schaffen große Langzeitersparnis.',
+        'Erstklassige Stromeffizienz: {{percent}}% unter Ihrem Durchschnitt! Kleine tägliche Handgriffe schaffen große Langzeitersparnis.',
       STABLE_1:
         'Ihr Stromverbrauch bleibt stabil. Schaltbare Steckdosenleisten vermeiden unnötigen Ruhestrom.',
       STABLE_2:
@@ -165,7 +165,7 @@ export const motivation = {
       STABLE_3:
         'Konstante Stromgewohnheiten! Natürliches Tageslicht und effiziente Beleuchtung halten Ihren Verbrauch niedrig.',
       STABLE_4:
-        'Stabiler Stromverbrauch! Alltagswäsche bei dreißig statt sechzig Grad zu waschen senkt den Strombedarf der Waschmaschine deutlich.',
+        'Stabiler Stromverbrauch! Alltagswäsche bei 30°C statt 60°C zu waschen senkt den Strombedarf der Waschmaschine deutlich.',
       STABLE_5:
         'Verlässlicher Stromtrend. Im Wasserkocher nur die tatsächlich benötigte Wassermenge zu erhitzen spart Tag für Tag Energie.',
       STABLE_6:
@@ -185,7 +185,7 @@ export const motivation = {
       SPIKE_3:
         'Ihr Stromverbrauch liegt {{percent}}% über Ihrem Durchschnitt. Schalten Sie Ladegeräte und Unterhaltungselektronik nach der Nutzung komplett aus.',
       SPIKE_4:
-        'Der Stromverbrauch stieg um {{percent}}%. Wäschetrockner und Heizlüfter benötigen viel Leistung — Wäscheleine und Sparprogramme helfen rasch.',
+        'Der Stromverbrauch stieg um {{percent}}%. Wäschetrockner und Heizlüfter benötigen viel Leistung. Wäscheleine und Sparprogramme helfen rasch.',
       SPIKE_5:
         'Ein Plus von {{percent}}% beim Strombedarf. Prüfen Sie, ob Kühlschrank und Gefrierschrank nicht kälter als nötig eingestellt sind (5°C und -18°C).',
       SPIKE_6:

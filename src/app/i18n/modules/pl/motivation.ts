@@ -13,7 +13,7 @@ export const motivation = {
         'Zużycie wody spadło o {{percent}}%. Każda zaoszczędzona kropla chroni cenne zasoby!',
       SAVING_2:
         'Zużywasz o {{percent}}% mniej wody niż zwykle! Krótsze prysznice i pełne pralki przynoszą widoczne efekty.',
-      SAVING_3: 'Świetne tempo — zmniejszyłeś zużycie wody o {{percent}}%!',
+      SAVING_3: 'Świetne tempo: udało się zmniejszyć zużycie wody o {{percent}}%!',
       SAVING_4:
         'Zużycie wody spadło o {{percent}}%! Uważne codzienne nawyki w kuchni i łazience szybko się sumują.',
       SAVING_5:
@@ -21,9 +21,9 @@ export const motivation = {
       SAVING_6:
         'Spadek zużycia wody o {{percent}}%! Programy eko w domowych urządzeniach przynoszą wymierne korzyści.',
       SAVING_7:
-        'Zaoszczędziłeś {{percent}}% wody względem swojej średniej! Wspólne zaangażowanie domowników daje trwały efekt.',
+        'Zaoszczędzono {{percent}}% wody względem swojej średniej! Wspólne zaangażowanie domowników daje trwały efekt.',
       SAVING_8:
-        'Imponująca seria — zużycie wody jest o {{percent}}% niższe od poziomu bazowego, co odciąża rachunki.',
+        'Imponująca seria: zużycie wody jest o {{percent}}% niższe od poziomu bazowego, co odciąża rachunki.',
       SAVING_9:
         'Przemyślane codzienne nawyki obniżyły zapotrzebowanie na wodę o {{percent}}% bez utraty komfortu!',
       SAVING_10:
@@ -55,7 +55,7 @@ export const motivation = {
       SPIKE_3:
         'Zużycie wody przekracza Twoją średnią o {{percent}}%. Zakręcanie wody podczas mycia zębów lub płukania naczyń szybko pomaga.',
       SPIKE_4:
-        'Zapotrzebowanie na wodę wzrosło o {{percent}}%. Goście, dodatkowe pranie lub podlewanie ogrodu podnoszą zużycie — tryby eko pomogą.',
+        'Zapotrzebowanie na wodę wzrosło o {{percent}}%. Goście, dodatkowe pranie lub podlewanie ogrodu podnoszą zużycie, a tryby eko pomogą.',
       SPIKE_5:
         'Wzrost zużycia wody o {{percent}}%. Posłuchaj spłuczki po spłukaniu, aby wychwycić cichy przeciek zaworu.',
       SPIKE_6:
@@ -76,7 +76,7 @@ export const motivation = {
       SAVING_1:
         'Zużycie energii grzewczej spadło o {{percent}}%. Mądre ustawienia termostatu działają!',
       SAVING_2:
-        'Zaoszczędziłeś {{percent}}% energii grzewczej! Obniżenie temperatury nawet o 1°C przynosi stałe korzyści.',
+        'Zaoszczędzono {{percent}}% energii grzewczej! Obniżenie temperatury nawet o 1°C przynosi stałe korzyści.',
       SAVING_3:
         'Doskonała efektywność i o {{percent}}% niższe zużycie ogrzewania. Twój dom pozostaje ciepły i ekologiczny.',
       SAVING_4:
@@ -84,7 +84,7 @@ export const motivation = {
       SAVING_5:
         'O {{percent}}% mniej energii na ogrzewanie! Wpuszczanie dziennego słońca i zasłanianie okien o zmierzchu działa znakomicie.',
       SAVING_6:
-        'Świetna sprawność cieplna — {{percent}}% oszczędności dzięki dopasowaniu temperatury do funkcji każdego pomieszczenia!',
+        'Świetna sprawność cieplna: {{percent}}% oszczędności dzięki dopasowaniu temperatury do funkcji każdego pomieszczenia!',
       SAVING_7:
         'Zużycie ogrzewania spadło o {{percent}}%! Ciepłe domowe ubranie i nocne obniżenie temperatury wyraźnie procentują.',
       SAVING_8:
@@ -92,7 +92,7 @@ export const motivation = {
       SAVING_9:
         'Imponująca redukcja ogrzewania o {{percent}}%! Umiarkowana temperatura w korytarzach i pokojach gościnnych robi różnicę.',
       SAVING_10:
-        'Znakomite sezonowe oszczędności ogrzewania na poziomie {{percent}}% — mniej strat ciepła i mniejszy ślad węglowy!',
+        'Znakomite sezonowe oszczędności ogrzewania na poziomie {{percent}}%: mniej strat ciepła i mniejszy ślad węglowy!',
       STABLE_1:
         'Zużycie ogrzewania jest stabilne i zrównoważone. Krótkie, intensywne wietrzenie zatrzymuje ciepło w domu.',
       STABLE_2:
@@ -120,7 +120,7 @@ export const motivation = {
       SPIKE_3:
         'Zużycie ogrzewania przekracza Twoją średnią o {{percent}}%. Sprawdzenie uszczelek okiennych i harmonogramu termostatu pomoże ograniczyć straty.',
       SPIKE_4:
-        'Zapotrzebowanie na ciepło wzrosło o {{percent}}%. Chłodniejsze dni podnoszą zużycie — zamykanie rolet o zachodzie słońca zatrzymuje ciepło.',
+        'Zapotrzebowanie na ciepło wzrosło o {{percent}}%. Chłodniejsze dni podnoszą zużycie, dlatego zamykanie rolet o zachodzie słońca zatrzymuje ciepło.',
       SPIKE_5:
         'O {{percent}}% wyższe zużycie ogrzewania. Upewnij się, że kanapy lub ciężkie zasłony nie zasłaniają grzejników.',
       SPIKE_6:
@@ -142,7 +142,7 @@ export const motivation = {
       SAVING_2:
         'O {{percent}}% mniej prądu niż zwykle! Wyłączanie nieużywanych urządzeń robi zauważalną różnicę.',
       SAVING_3:
-        'Znakomity wynik — {{percent}}% zaoszczędzonej energii wspiera Twoje cele ekologiczne!',
+        'Znakomity wynik: {{percent}}% zaoszczędzonej energii wspiera Twoje cele ekologiczne!',
       SAVING_4:
         'Zapotrzebowanie na prąd spadło o {{percent}}%! Pranie w niższych temperaturach oszczędza sporo energii na podgrzewanie wody.',
       SAVING_5:
@@ -150,13 +150,13 @@ export const motivation = {
       SAVING_6:
         'Redukcja zużycia energii o {{percent}}%! Sprawne nawyki kuchenne, jak gotowanie pod przykryciem, dają świetny efekt.',
       SAVING_7:
-        'Zużyłeś o {{percent}}% mniej prądu niż średnio! Eliminacja poboru w trybie czuwania zauważalnie obniża rachunki.',
+        'Zużyto o {{percent}}% mniej prądu niż średnio! Eliminacja poboru w trybie czuwania zauważalnie obniża rachunki.',
       SAVING_8:
         'Zaoszczędzono {{percent}}% energii! Studzenie ciepłych potraw przed włożeniem do lodówki odciąża jej sprężarkę.',
       SAVING_9:
         'Imponujący spadek zużycia prądu o {{percent}}%! Przemyślane korzystanie z piekarnika i dużego AGD przynosi rezultaty.',
       SAVING_10:
-        'Najwyższa efektywność energetyczna — {{percent}}% poniżej normy! Drobne codzienne nawyki budują duże oszczędności.',
+        'Najwyższa efektywność energetyczna: {{percent}}% poniżej normy! Drobne codzienne nawyki budują duże oszczędności.',
       STABLE_1:
         'Zużycie prądu jest stabilne i równomierne. Listwy zasilające z wyłącznikiem eliminują pobór w trybie czuwania.',
       STABLE_2:

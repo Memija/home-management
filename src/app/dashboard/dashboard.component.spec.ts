@@ -9,7 +9,7 @@ import { LanguageService, Language } from '../services/language.service';
 import { MotivationInsight } from '../models/motivation.model';
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { Droplets, Flame, Play, X, Zap, TrendingDown, TrendingUp, Sparkles } from 'lucide-angular';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { signal, WritableSignal } from '@angular/core';
 
@@ -20,6 +20,7 @@ describe('DashboardComponent', () => {
   let mockAuthService: Partial<AuthService>;
   let mockHybridStorageService: Partial<HybridStorageService>;
   let mockMotivationService: { nextTip: ReturnType<typeof vi.fn> };
+  let mockDismissNotification: ReturnType<typeof vi.fn>;
   let waterMotivationSignal: WritableSignal<MotivationInsight | null>;
   let heatingMotivationSignal: WritableSignal<MotivationInsight | null>;
   let electricityMotivationSignal: WritableSignal<MotivationInsight | null>;
@@ -34,7 +35,6 @@ describe('DashboardComponent', () => {
     titleKey: 'MOTIVATION.WATER.SAVING_TITLE',
     messageKey: 'MOTIVATION.WATER.SAVING_1',
     messageParams: { percent: 18 },
-    isNotable: true,
     latestDateIso: '2026-03-08',
     tipIndex: 0,
   };
@@ -65,6 +65,8 @@ describe('DashboardComponent', () => {
       nextTip: vi.fn(),
     };
 
+    mockDismissNotification = vi.fn();
+
     await TestBed.configureTestingModule({
       imports: [DashboardComponent],
       providers: [
@@ -78,6 +80,7 @@ describe('DashboardComponent', () => {
             waterMotivation: waterMotivationSignal,
             heatingMotivation: heatingMotivationSignal,
             electricityMotivation: electricityMotivationSignal,
+            dismissNotification: mockDismissNotification,
           },
         },
         { provide: ConsumptionMotivationService, useValue: mockMotivationService },
@@ -197,7 +200,6 @@ describe('DashboardComponent', () => {
         titleKey: 'MOTIVATION.HEATING.STABLE_TITLE',
         messageKey: 'MOTIVATION.HEATING.STABLE_1',
         messageParams: { percent: 1 },
-        isNotable: false,
         latestDateIso: '2026-03-08',
         tipIndex: 0,
       };
@@ -211,7 +213,6 @@ describe('DashboardComponent', () => {
         titleKey: 'MOTIVATION.ELECTRICITY.SPIKE_TITLE',
         messageKey: 'MOTIVATION.ELECTRICITY.SPIKE_1',
         messageParams: { percent: 22 },
-        isNotable: true,
         latestDateIso: '2026-03-08',
         tipIndex: 0,
       };
@@ -234,6 +235,90 @@ describe('DashboardComponent', () => {
 
       expect(mockMotivationService.nextTip).toHaveBeenCalledWith('heating');
       expect(mockMotivationService.nextTip).toHaveBeenCalledWith('electricity');
+    });
+
+    it('should navigate to predictions-section, scroll to insight, and dismiss motivation notification when clicking motivation text', async () => {
+      vi.useFakeTimers();
+      const router = TestBed.inject(Router);
+      const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+      const mockElement = document.createElement('section');
+      mockElement.scrollIntoView = () => undefined;
+      const scrollSpy = vi.spyOn(mockElement, 'scrollIntoView');
+      vi.spyOn(document, 'getElementById').mockReturnValue(mockElement);
+
+      waterMotivationSignal.set(sampleSavingInsight);
+      fixture.detectChanges();
+
+      const insightLink = fixture.debugElement.query(By.css('.water-card .motivation-link'))
+        .nativeElement as HTMLAnchorElement;
+      expect(insightLink.getAttribute('href')).toBe('/dashboard/water#predictions-section');
+
+      const clickEvent = new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+      });
+      const preventSpy = vi.spyOn(clickEvent, 'preventDefault');
+      const stopSpy = vi.spyOn(clickEvent, 'stopPropagation');
+
+      insightLink.dispatchEvent(clickEvent);
+      await Promise.resolve();
+
+      expect(preventSpy).toHaveBeenCalled();
+      expect(stopSpy).toHaveBeenCalled();
+      expect(navigateSpy).toHaveBeenCalledWith(['/dashboard/water'], {
+        fragment: 'predictions-section',
+      });
+      expect(mockDismissNotification).toHaveBeenCalledWith('water-motivation');
+
+      vi.advanceTimersByTime(100);
+      expect(document.getElementById).toHaveBeenCalledWith('predictions-section');
+      expect(scrollSpy).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' });
+
+      vi.useRealTimers();
+    });
+
+    it('should preserve native browser behavior on modified clicks on the motivation text', () => {
+      const router = TestBed.inject(Router);
+      const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+      waterMotivationSignal.set(sampleSavingInsight);
+      fixture.detectChanges();
+
+      const insightLink = fixture.debugElement.query(By.css('.water-card .motivation-link'))
+        .nativeElement as HTMLAnchorElement;
+
+      const ctrlClickEvent = new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+        ctrlKey: true,
+      });
+      const preventSpy = vi.spyOn(ctrlClickEvent, 'preventDefault');
+      const stopSpy = vi.spyOn(ctrlClickEvent, 'stopPropagation');
+
+      insightLink.dispatchEvent(ctrlClickEvent);
+
+      expect(stopSpy).toHaveBeenCalled();
+      expect(preventSpy).not.toHaveBeenCalled();
+      expect(navigateSpy).not.toHaveBeenCalled();
+      expect(mockDismissNotification).not.toHaveBeenCalled();
+    });
+
+    it('should NOT dismiss motivation notification when insight navigation is cancelled by a guard', async () => {
+      const router = TestBed.inject(Router);
+      vi.spyOn(router, 'navigate').mockResolvedValue(false);
+
+      waterMotivationSignal.set(sampleSavingInsight);
+      fixture.detectChanges();
+
+      const insightLink = fixture.debugElement.query(By.css('.water-card .motivation-link'))
+        .nativeElement as HTMLAnchorElement;
+
+      insightLink.click();
+      await Promise.resolve();
+
+      expect(mockDismissNotification).not.toHaveBeenCalled();
     });
   });
 });

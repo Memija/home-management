@@ -13,7 +13,7 @@ export const motivation = {
         'Penggunaan air Anda turun {{percent}}%. Setiap tetes yang dihemat menjaga sumber daya berharga!',
       SAVING_2:
         'Menggunakan {{percent}}% lebih sedikit air dari biasanya! Mandi lebih singkat dan cucian penuh membuahkan hasil.',
-      SAVING_3: 'Kemajuan luar biasa — Anda menghemat konsumsi air sebesar {{percent}}%!',
+      SAVING_3: 'Kemajuan luar biasa: Anda menghemat konsumsi air sebesar {{percent}}%!',
       SAVING_4:
         'Konsumsi air turun {{percent}}%! Kebiasaan cermat di dapur dan kamar mandi setiap hari cepat terasa hasilnya.',
       SAVING_5:
@@ -23,7 +23,7 @@ export const motivation = {
       SAVING_7:
         'Anda menghemat {{percent}}% air dibanding rata-rata! Kerja sama seluruh penghuni rumah memberi dampak jangka panjang.',
       SAVING_8:
-        'Catatan mengesankan — pemakaian air {{percent}}% di bawah rata-rata Anda dan meringankan tagihan bulanan.',
+        'Catatan mengesankan: pemakaian air {{percent}}% di bawah rata-rata Anda dan meringankan tagihan bulanan.',
       SAVING_9:
         'Kebiasaan harian yang bijak menurunkan kebutuhan air sebesar {{percent}}% tanpa mengurangi kenyamanan!',
       SAVING_10:
@@ -55,7 +55,7 @@ export const motivation = {
       SPIKE_3:
         'Konsumsi air meningkat {{percent}}% dibanding rata-rata Anda. Mematikan keran saat menyikat gigi atau membilas piring sangat membantu.',
       SPIKE_4:
-        'Kebutuhan air naik {{percent}}%. Tamu, cucian ekstra, atau menyiram taman dapat menaikkan pemakaian — mode hemat membantu menyeimbangkan.',
+        'Kebutuhan air naik {{percent}}%. Tamu, cucian ekstra, atau menyiram taman dapat menaikkan pemakaian, dan mode hemat membantu menyeimbangkan.',
       SPIKE_5:
         'Kenaikan pemakaian air sebesar {{percent}}%. Perhatikan tangki kloset setelah disiram untuk mendeteksi rembesan halus.',
       SPIKE_6:
@@ -84,7 +84,7 @@ export const motivation = {
       SAVING_5:
         'Hemat pemanas {{percent}}%! Membiarkan sinar matahari siang masuk dan menutup tirai saat senja sangat efektif.',
       SAVING_6:
-        'Efisiensi termal hebat — hemat {{percent}}% dengan menyesuaikan suhu ruangan sesuai fungsinya!',
+        'Efisiensi termal hebat: hemat {{percent}}% dengan menyesuaikan suhu ruangan sesuai fungsinya!',
       SAVING_7:
         'Konsumsi pemanas berkurang {{percent}}%! Pakaian hangat yang nyaman dan jadwal penurunan suhu malam membuahkan hasil.',
       SAVING_8:
@@ -92,7 +92,7 @@ export const motivation = {
       SAVING_9:
         'Penurunan pemanas {{percent}}% yang mengesankan! Menjaga lorong dan ruang cadangan tidak terlalu panas memberi selisih nyata.',
       SAVING_10:
-        'Penghematan musiman {{percent}}% pada pemanas — lebih sedikit panas terbuang dan jejak karbon lebih ringan!',
+        'Penghematan musiman {{percent}}% pada pemanas, dengan lebih sedikit panas terbuang dan jejak karbon lebih ringan!',
       STABLE_1:
         'Penggunaan pemanas stabil dan seimbang. Ventilasi singkat menyegarkan udara tanpa membuang panas ruangan.',
       STABLE_2:
@@ -120,7 +120,7 @@ export const motivation = {
       SPIKE_3:
         'Konsumsi pemanas meningkat {{percent}}% dibanding rata-rata Anda. Memeriksa celah jendela dan jadwal termostat membantu menekan pemakaian.',
       SPIKE_4:
-        'Kebutuhan pemanas naik {{percent}}%. Cuaca dingin meningkatkan pemakaian — menutup tirai tepat saat matahari terbenam menahan hangat.',
+        'Kebutuhan pemanas naik {{percent}}%. Cuaca dingin meningkatkan pemakaian, jadi menutup tirai tepat saat matahari terbenam menahan hangat.',
       SPIKE_5:
         'Naik {{percent}}% pada pemanas. Pastikan sofa atau tirai tebal tidak menghalangi radiator menghangatkan ruangan.',
       SPIKE_6:
@@ -143,7 +143,7 @@ export const motivation = {
       SAVING_2:
         '{{percent}}% lebih hemat listrik dari biasanya! Mematikan perangkat yang tidak dipakai membawa perubahan nyata.',
       SAVING_3:
-        'Kemajuan sangat baik — {{percent}}% listrik dihemat untuk tujuan keberlanjutan Anda!',
+        'Kemajuan sangat baik: {{percent}}% listrik dihemat untuk tujuan keberlanjutan Anda!',
       SAVING_4:
         'Kebutuhan listrik turun {{percent}}%! Mencuci pakaian dengan suhu lebih rendah menghemat banyak listrik pemanas air.',
       SAVING_5:
@@ -157,7 +157,7 @@ export const motivation = {
       SAVING_9:
         'Penurunan listrik {{percent}}% yang mengesankan! Penggunaan oven dan peralatan besar secara bijak memberi hasil nyata.',
       SAVING_10:
-        'Efisiensi daya unggulan — {{percent}}% di bawah rata-rata! Perubahan kecil harian menciptakan penghematan besar jangka panjang.',
+        'Efisiensi daya unggulan: {{percent}}% di bawah rata-rata! Perubahan kecil harian menciptakan penghematan besar jangka panjang.',
       STABLE_1:
         'Penggunaan listrik stabil dan konsisten. Stopkontak pintar membantu menghilangkan daya siaga.',
       STABLE_2:

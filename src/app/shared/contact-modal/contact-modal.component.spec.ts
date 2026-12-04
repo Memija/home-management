@@ -104,18 +104,37 @@ describe('ContactModalComponent', () => {
   });
 
   describe('Validation', () => {
-    it('should validate email and minimum message length dynamically', () => {
+    it('should not show email or message errors while typing and validate on blur, then clear as soon as input becomes valid', () => {
       component['onEmailChange']('invalid-email');
+      expect(component.emailError()).toBe(false);
+
+      component['onEmailBlur']();
       expect(component.emailError()).toBe(true);
 
       component['onEmailChange']('valid@example.com');
       expect(component.emailError()).toBe(false);
 
+      component['onMessageChange']('H');
+      expect(component.messageError()).toBe(false);
+
       component['onMessageChange']('short');
+      expect(component.messageError()).toBe(false);
+
+      component['onMessageBlur']();
       expect(component.messageError()).toBe(true);
 
       component['onMessageChange']('At least ten characters here.');
       expect(component.messageError()).toBe(false);
+    });
+
+    it('should keep canSubmit false for invalid email even before blur', () => {
+      component.name.set('Jane Doe');
+      component.subject.set('Question');
+      component['onEmailChange']('invalid-email');
+      component['onMessageChange']('At least ten characters here.');
+
+      expect(component.emailError()).toBe(false);
+      expect(component.canSubmit()).toBe(false);
     });
 
     it('should block submission and set validation flags when submitted with invalid email or short message', async () => {

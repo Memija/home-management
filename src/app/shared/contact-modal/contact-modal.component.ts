@@ -117,10 +117,9 @@ export class ContactModalComponent implements AfterViewInit, OnDestroy {
     () =>
       !this.isSubmitting() &&
       Boolean(this.name().trim()) &&
-      Boolean(this.email().trim()) &&
+      isValidContactEmail(this.email()) &&
       Boolean(this.subject().trim()) &&
       this.message().trim().length >= CONTACT_FIELD_LIMITS.messageMin &&
-      !this.emailError() &&
       (!this.hasTurnstile() || Boolean(this.turnstileToken())),
   );
 
@@ -148,6 +147,13 @@ export class ContactModalComponent implements AfterViewInit, OnDestroy {
   protected onEmailChange(value: string): void {
     this.email.set(value);
     this.submitErrorKey.set(null);
+    if (this.emailError() && (!value.trim() || isValidContactEmail(value))) {
+      this.emailError.set(false);
+    }
+  }
+
+  protected onEmailBlur(): void {
+    const value = this.email();
     this.emailError.set(Boolean(value.trim()) && !isValidContactEmail(value));
   }
 
@@ -155,6 +161,16 @@ export class ContactModalComponent implements AfterViewInit, OnDestroy {
     this.message.set(value);
     this.submitErrorKey.set(null);
     const trimmedLen = value.trim().length;
+    if (
+      this.messageError() &&
+      (trimmedLen === 0 || trimmedLen >= CONTACT_FIELD_LIMITS.messageMin)
+    ) {
+      this.messageError.set(false);
+    }
+  }
+
+  protected onMessageBlur(): void {
+    const trimmedLen = this.message().trim().length;
     this.messageError.set(trimmedLen > 0 && trimmedLen < CONTACT_FIELD_LIMITS.messageMin);
   }
 

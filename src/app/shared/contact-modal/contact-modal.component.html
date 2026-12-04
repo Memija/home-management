@@ -76,6 +76,7 @@
               [disabled]="isSubmitting()"
               [ngModel]="email()"
               (ngModelChange)="onEmailChange($event)"
+              (blur)="onEmailBlur()"
               [placeholder]="'CONTACT.EMAIL_PLACEHOLDER' | translate"
               [class.invalid]="emailError()"
               autocomplete="email"
@@ -105,10 +106,10 @@
               aria-haspopup="true"
               aria-controls="contact-category-dropdown"
             >
-              <div class="select-content">
+              <span class="select-content">
                 <lucide-icon [img]="getCategoryIcon(category())" size="18"></lucide-icon>
                 <span>{{ getCategoryLabelKey(category()) | translate }}</span>
-              </div>
+              </span>
               <lucide-icon
                 [img]="ChevronDownIcon"
                 size="16"
@@ -158,6 +159,7 @@
             [disabled]="isSubmitting()"
             [ngModel]="message()"
             (ngModelChange)="onMessageChange($event)"
+            (blur)="onMessageBlur()"
             [placeholder]="'CONTACT.MESSAGE_PLACEHOLDER' | translate"
             [class.invalid]="messageError()"
             autocomplete="off"

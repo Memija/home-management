@@ -204,6 +204,18 @@ select.error {
   -webkit-user-select: none;
   user-select: none;
 
+  lucide-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    line-height: 0;
+
+    svg {
+      display: block;
+    }
+  }
+
   .select-trigger {
     display: flex;
     align-items: center;
@@ -245,6 +257,7 @@ select.error {
 
       span {
         font-size: 1rem;
+        line-height: 1.25;
         color: var(--text-primary);
       }
     }
@@ -299,6 +312,7 @@ select.error {
 
       span {
         font-size: 1rem;
+        line-height: 1.25;
         color: var(--text-primary);
       }
 

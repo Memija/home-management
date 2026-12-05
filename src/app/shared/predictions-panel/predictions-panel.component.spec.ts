@@ -126,9 +126,11 @@ describe('PredictionsPanelComponent', () => {
   // -------------------------------------------------------------------------
 
   describe('Creation and Defaults', () => {
-    it('should create', () => {
+    it('should create and expose the predictions-section anchor id', () => {
       fixture.detectChanges();
       expect(component).toBeTruthy();
+      const section = fixture.debugElement.query(By.css('section#predictions-section'));
+      expect(section).toBeTruthy();
     });
 
     it('should default prediction to null', () => {

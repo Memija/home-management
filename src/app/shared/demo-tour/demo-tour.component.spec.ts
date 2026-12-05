@@ -64,8 +64,8 @@ describe('DemoTourComponent', () => {
     fixture = TestBed.createComponent(DemoTourComponent);
     component = fixture.componentInstance;
 
-    component.show = false;
-    component.steps = mockSteps;
+    fixture.componentRef.setInput('show', false);
+    fixture.componentRef.setInput('steps', mockSteps);
 
     fixture.detectChanges();
   });
@@ -83,7 +83,7 @@ describe('DemoTourComponent', () => {
     it('should start tour when show input becomes true', () => {
       const addEventListenerSpy = vi.spyOn(window, 'addEventListener');
 
-      component.show = true;
+      fixture.componentRef.setInput('show', true);
       fixture.detectChanges();
 
       expect(addEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
@@ -112,8 +112,8 @@ describe('DemoTourComponent', () => {
       const ssrFixture = TestBed.createComponent(DemoTourComponent);
       const ssrComponent = ssrFixture.componentInstance;
 
-      ssrComponent.show = true;
-      ssrComponent.steps = mockSteps;
+      ssrFixture.componentRef.setInput('show', true);
+      ssrFixture.componentRef.setInput('steps', mockSteps);
       ssrFixture.detectChanges();
 
       expect(ssrComponent['isActive']()).toBe(false);
@@ -122,7 +122,7 @@ describe('DemoTourComponent', () => {
 
   describe('Step Navigation', () => {
     beforeEach(() => {
-      component.show = true;
+      fixture.componentRef.setInput('show', true);
       fixture.detectChanges();
       vi.advanceTimersByTime(650); // wait for startTour delays
     });
@@ -190,7 +190,7 @@ describe('DemoTourComponent', () => {
     });
 
     it('should handle empty steps in computeds', () => {
-      component.steps = [];
+      fixture.componentRef.setInput('steps', []);
       fixture.detectChanges();
 
       expect(component['totalSteps']()).toBe(0);
@@ -209,7 +209,7 @@ describe('DemoTourComponent', () => {
         return originalQuerySelector(selector);
       });
 
-      component.show = true;
+      fixture.componentRef.setInput('show', true);
       fixture.detectChanges();
 
       vi.advanceTimersByTime(200);
@@ -228,7 +228,7 @@ describe('DemoTourComponent', () => {
       });
       const closeSpy = vi.spyOn(component.closeModal, 'emit');
 
-      component.show = true;
+      fixture.componentRef.setInput('show', true);
       fixture.detectChanges();
       vi.advanceTimersByTime(200);
 
@@ -236,7 +236,7 @@ describe('DemoTourComponent', () => {
     });
 
     it('should handle resize events', () => {
-      component.show = true;
+      fixture.componentRef.setInput('show', true);
       fixture.detectChanges();
       component['targetElement'] = mockElement;
 
@@ -247,6 +247,68 @@ describe('DemoTourComponent', () => {
 
       component['resizeHandler']();
       expect(recalcSpy).toHaveBeenCalled();
+    });
+
+    it('should fall back to firstElementChild when matched host element has a 0x0 inline box', () => {
+      const childEl = {
+        getBoundingClientRect: vi.fn(() => ({
+          top: 120,
+          left: 80,
+          width: 400,
+          height: 180,
+          bottom: 300,
+          right: 480,
+          x: 80,
+          y: 120,
+          toJSON: () => ({}),
+        })),
+        scrollIntoView: vi.fn(),
+      } as unknown as Element;
+
+      const inlineHostEl = {
+        getBoundingClientRect: vi.fn(() => ({
+          top: 0,
+          left: 0,
+          width: 0,
+          height: 0,
+          bottom: 0,
+          right: 0,
+          x: 0,
+          y: 0,
+          toJSON: () => ({}),
+        })),
+        scrollIntoView: vi.fn(),
+        firstElementChild: childEl,
+      } as unknown as Element;
+
+      const originalQuerySelector = document.querySelector.bind(document);
+      vi.mocked(document.querySelector).mockImplementation((selector: string) => {
+        if (selector === '#step1') return inlineHostEl;
+        return originalQuerySelector(selector);
+      });
+
+      fixture.componentRef.setInput('show', true);
+      fixture.detectChanges();
+      vi.advanceTimersByTime(650);
+
+      expect(childEl.scrollIntoView).toHaveBeenCalledWith({
+        behavior: 'smooth',
+        block: 'center',
+      });
+      expect(inlineHostEl.scrollIntoView).not.toHaveBeenCalled();
+      expect(component['spotWidth']()).toBe(420);
+      expect(component['spotHeight']()).toBe(200);
+    });
+
+    it('should cancel pending start and transition timers when closed early', () => {
+      fixture.componentRef.setInput('show', true);
+      fixture.detectChanges();
+
+      // Close before the 200ms startTour timer fires
+      component['onClose']();
+      vi.advanceTimersByTime(1000);
+
+      expect(component['isActive']()).toBe(false);
     });
   });
 

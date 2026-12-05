@@ -1,11 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { vi } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import { HeaderComponent } from './header.component';
 import { Router } from '@angular/router';
 import { DemoService } from '../../services/demo.service';
 import { NotificationService, Notification } from '../../services/notification.service';
 import { ThemeService } from '../../services/theme.service';
 import { LanguageService } from '../../services/language.service';
+import { AuthService } from '../../services/auth.service';
+import { HybridStorageService } from '../../services/hybrid-storage.service';
 import { signal, computed, Component, NO_ERRORS_SCHEMA } from '@angular/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { LanguageSwitcherComponent } from '../../components/language-switcher/language-switcher.component';
@@ -101,6 +103,10 @@ describe('HeaderComponent', () => {
     currentLangSignal.set('en');
 
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('should create', () => {
@@ -201,8 +207,130 @@ describe('HeaderComponent', () => {
         behavior: 'smooth',
         block: 'center',
       });
+      expect(TestBed.inject(NotificationService).dismissNotification).not.toHaveBeenCalled();
 
       vi.useRealTimers();
+    });
+
+    it('should dismiss motivation notification upon navigation and scroll to predictions-section', async () => {
+      vi.useFakeTimers();
+      const notificationService = TestBed.inject(NotificationService);
+      const notification: Notification = {
+        id: 'water-motivation',
+        type: 'motivation',
+        category: 'water',
+        accent: 'saving',
+        titleKey: 'MOTIVATION.WATER.SAVING_TITLE',
+        messageKey: 'MOTIVATION.WATER.SAVING_1',
+        priority: 'low',
+        dismissible: true,
+        route: '/dashboard/water',
+        fragment: 'predictions-section',
+      };
+
+      const mockElement = document.createElement('section');
+      mockElement.scrollIntoView = () => undefined;
+      vi.spyOn(mockElement, 'scrollIntoView');
+      vi.spyOn(document, 'getElementById').mockReturnValue(mockElement);
+
+      component['navigateToNotification'](notification);
+      await Promise.resolve();
+
+      expect(router.navigate).toHaveBeenCalledWith(['/dashboard/water'], {
+        fragment: 'predictions-section',
+      });
+      expect(notificationService.dismissNotification).toHaveBeenCalledWith('water-motivation');
+
+      vi.advanceTimersByTime(100);
+      expect(document.getElementById).toHaveBeenCalledWith('predictions-section');
+      expect(mockElement.scrollIntoView).toHaveBeenCalledWith({
+        behavior: 'smooth',
+        block: 'center',
+      });
+
+      vi.useRealTimers();
+    });
+
+    it('should NOT dismiss motivation notification or scroll when navigation is cancelled by a guard', async () => {
+      vi.useFakeTimers();
+      const notificationService = TestBed.inject(NotificationService);
+      vi.mocked(router.navigate).mockResolvedValueOnce(false);
+      const getElementSpy = vi.spyOn(document, 'getElementById');
+      getElementSpy.mockClear();
+
+      const notification: Notification = {
+        id: 'heating-motivation',
+        type: 'motivation',
+        category: 'heating',
+        accent: 'spike',
+        titleKey: 'MOTIVATION.HEATING.SPIKE_TITLE',
+        messageKey: 'MOTIVATION.HEATING.SPIKE_1',
+        priority: 'medium',
+        dismissible: true,
+        route: '/dashboard/heating',
+        fragment: 'predictions-section',
+      };
+
+      component['navigateToNotification'](notification);
+      await Promise.resolve();
+      vi.advanceTimersByTime(500);
+
+      expect(notificationService.dismissNotification).not.toHaveBeenCalled();
+      expect(getElementSpy).not.toHaveBeenCalled();
+
+      vi.useRealTimers();
+    });
+
+    it('should retry scrolling until a deferred fragment element mounts and re-scroll if layout shifts', async () => {
+      vi.useFakeTimers();
+      const notification: Notification = {
+        id: 'electricity-motivation',
+        type: 'motivation',
+        category: 'electricity',
+        accent: 'saving',
+        titleKey: 'MOTIVATION.ELECTRICITY.SAVING_TITLE',
+        messageKey: 'MOTIVATION.ELECTRICITY.SAVING_1',
+        priority: 'low',
+        dismissible: true,
+        route: '/dashboard/electricity',
+        fragment: 'predictions-section',
+      };
+
+      const mockElement = document.createElement('section');
+      document.body.appendChild(mockElement);
+      let currentOffsetTop = 100;
+      Object.defineProperty(mockElement, 'offsetTop', {
+        get: () => currentOffsetTop,
+        configurable: true,
+      });
+      mockElement.scrollIntoView = () => undefined;
+      const scrollSpy = vi.spyOn(mockElement, 'scrollIntoView');
+
+      vi.spyOn(document, 'getElementById')
+        .mockReturnValueOnce(null)
+        .mockReturnValueOnce(null)
+        .mockReturnValue(mockElement);
+
+      try {
+        component['navigateToNotification'](notification);
+        await Promise.resolve();
+
+        // First two checks: deferred element not mounted yet
+        vi.advanceTimersByTime(200);
+        expect(scrollSpy).not.toHaveBeenCalled();
+
+        // Third check (300ms): element mounted -> scrolls immediately
+        vi.advanceTimersByTime(100);
+        expect(scrollSpy).toHaveBeenCalledTimes(1);
+
+        // Simulate deferred chart above the panel expanding and shifting offsetTop
+        currentOffsetTop = 620;
+        vi.advanceTimersByTime(350);
+        expect(scrollSpy).toHaveBeenCalledTimes(2);
+      } finally {
+        mockElement.remove();
+        vi.useRealTimers();
+      }
     });
 
     it('should not navigate if no route is provided', () => {
@@ -244,6 +372,142 @@ describe('HeaderComponent', () => {
       fixture.detectChanges();
 
       expect(component['isNotificationPanelOpen']()).toBe(true);
+    });
+
+    it('should render category icons, status icons, and semantic color classes in header dropdown', async () => {
+      TestBed.resetTestingModule();
+
+      const dismissSpy = vi.fn();
+      const navigateSpy = vi.fn().mockResolvedValue(true);
+      const templateNotifications = signal<Notification[]>([
+        {
+          id: 'water-motivation',
+          type: 'motivation',
+          category: 'water',
+          accent: 'saving',
+          titleKey: 'MOTIVATION.WATER.SAVING_TITLE',
+          messageKey: 'MOTIVATION.WATER.SAVING_1',
+          priority: 'low',
+          dismissible: true,
+          route: '/dashboard/water',
+          fragment: 'predictions-section',
+        },
+        {
+          id: 'electricity-motivation',
+          type: 'motivation',
+          category: 'electricity',
+          accent: 'spike',
+          titleKey: 'MOTIVATION.ELECTRICITY.SPIKE_TITLE',
+          messageKey: 'MOTIVATION.ELECTRICITY.SPIKE_1',
+          priority: 'medium',
+          dismissible: true,
+          route: '/dashboard/electricity',
+          fragment: 'predictions-section',
+        },
+        {
+          id: 'address-missing',
+          type: 'initial',
+          category: 'address',
+          accent: 'address',
+          titleKey: 'NOTIFICATIONS.ADDRESS_MISSING_TITLE',
+          messageKey: 'NOTIFICATIONS.ADDRESS_MISSING_MESSAGE',
+          priority: 'medium',
+          dismissible: true,
+          route: '/dashboard/settings',
+          fragment: 'address-section',
+        },
+      ]);
+
+      await TestBed.configureTestingModule({
+        imports: [HeaderComponent, NoopAnimationsModule],
+        providers: [
+          { provide: Router, useValue: { url: '/dashboard', navigate: navigateSpy } },
+          {
+            provide: DemoService,
+            useValue: {
+              isDemoMode: signal(false),
+              isLoading: signal(false),
+              activateDemo: vi.fn(),
+              deactivateDemo: vi.fn(),
+            },
+          },
+          {
+            provide: NotificationService,
+            useValue: {
+              dismissNotification: dismissSpy,
+              notifications: computed(() => templateNotifications()),
+            },
+          },
+          {
+            provide: ThemeService,
+            useValue: {
+              setTheme: vi.fn(),
+              currentTheme: signal<'light' | 'dark' | 'system'>('light'),
+              resolvedTheme: signal<'light' | 'dark'>('light'),
+            },
+          },
+          {
+            provide: LanguageService,
+            useValue: {
+              translate: (key: string) => key,
+              currentLang: signal<'en' | 'de'>('en'),
+            },
+          },
+          { provide: AuthService, useValue: { isAuthenticated: signal(false) } },
+          { provide: HybridStorageService, useValue: { hasUserContent: signal(true) } },
+        ],
+      })
+        .overrideComponent(HeaderComponent, {
+          remove: { imports: [LanguageSwitcherComponent, AuthButtonComponent] },
+          add: { imports: [MockLanguageSwitcherComponent, MockAuthButtonComponent] },
+        })
+        .compileComponents();
+
+      const templateFixture = TestBed.createComponent(HeaderComponent);
+      templateFixture.detectChanges();
+
+      const badge = templateFixture.nativeElement.querySelector('.notification-badge');
+      expect(badge?.textContent?.trim()).toBe('3');
+
+      const bellBtn = templateFixture.nativeElement.querySelector(
+        '.notification-bell',
+      ) as HTMLButtonElement;
+      bellBtn.click();
+      templateFixture.detectChanges();
+
+      const panelCount = templateFixture.nativeElement.querySelector('.notification-panel-count');
+      expect(panelCount?.textContent?.trim()).toBe('3');
+
+      const items = templateFixture.nativeElement.querySelectorAll('.notification-item');
+      expect(items).toHaveLength(3);
+
+      expect(items[0].classList.contains('notification-category--water')).toBe(true);
+      expect(items[0].classList.contains('notification-accent--saving')).toBe(true);
+      expect(items[0].querySelector('.notification-item-icon')).toBeTruthy();
+      expect(items[0].querySelector('.notification-status-icon')).toBeTruthy();
+      expect(items[0].querySelector('strong')?.textContent).toBe('MOTIVATION.WATER.SAVING_TITLE');
+
+      expect(items[1].classList.contains('notification-category--electricity')).toBe(true);
+      expect(items[1].classList.contains('notification-accent--spike')).toBe(true);
+      expect(items[1].querySelector('.notification-status-icon')).toBeTruthy();
+
+      expect(items[2].classList.contains('notification-category--address')).toBe(true);
+      expect(items[2].classList.contains('notification-accent--address')).toBe(true);
+      expect(items[2].querySelector('.notification-status-icon')).toBeNull();
+      const settingsActionBtn = items[2].querySelector('.action-link') as HTMLButtonElement;
+      expect(settingsActionBtn.getAttribute('aria-label')).toBe('NOTIFICATIONS.GO_TO_SETTINGS');
+
+      const dismissBtn = items[0].querySelector('.dismiss-btn') as HTMLButtonElement;
+      dismissBtn.click();
+      expect(dismissSpy).toHaveBeenCalledWith('water-motivation');
+
+      const actionBtn = items[1].querySelector('.action-link') as HTMLButtonElement;
+      actionBtn.click();
+      await Promise.resolve();
+      expect(navigateSpy).toHaveBeenCalledWith(['/dashboard/electricity'], {
+        fragment: 'predictions-section',
+      });
+      expect(dismissSpy).toHaveBeenCalledWith('electricity-motivation');
     });
   });
 });

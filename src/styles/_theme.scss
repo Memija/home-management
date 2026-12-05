@@ -8,6 +8,14 @@
   --theme-primary-contrast: #ffffff;
   --theme-primary-rgb: 0, 92, 191;
 
+  // Utility domain tokens (matching water, electricity, and heating trackers)
+  --water-color: #005cbf;
+  --water-color-rgb: 0, 92, 191;
+  --electricity-color: #a16207;
+  --electricity-color-rgb: 161, 98, 7;
+  --heating-color: #c2410c;
+  --heating-color-rgb: 194, 65, 12;
+
   // Background colors
   --bg-primary: #ffffff;
   --bg-secondary: #f8f9fa;
@@ -78,6 +86,14 @@
   --theme-primary: #38bdf8;
   --theme-primary-contrast: #0f172a;
   --theme-primary-rgb: 56, 189, 248;
+
+  // Utility domain tokens for dark mode
+  --water-color: #38bdf8;
+  --water-color-rgb: 56, 189, 248;
+  --electricity-color: #facc15;
+  --electricity-color-rgb: 250, 204, 21;
+  --heating-color: #fb923c;
+  --heating-color-rgb: 251, 146, 60;
 
   // Badge colors for dark mode
   --badge-default-bg: rgba(165, 180, 252, 0.15);

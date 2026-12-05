@@ -101,7 +101,7 @@
     </app-consumption-chart>
   }
 
-  @defer (on idle) {
+  @defer (on idle; when showDemoTour()) {
     <app-predictions-panel
       [prediction]="electricityPrediction()"
       type="electricity"
@@ -110,7 +110,7 @@
     ></app-predictions-panel>
   }
 
-  @defer (on viewport) {
+  @defer (on viewport; when showDemoTour()) {
     <app-detailed-records
       [records]="records()"
       [defaultSortOption]="'date-desc'"
@@ -159,7 +159,7 @@
     </div>
   }
 
-  @defer (on idle; when records().length === 0) {
+  @defer (on idle; when records().length === 0 || showDemoTour()) {
     <app-consumption-input
       [groups]="consumptionGroups()"
       [selectedDate]="selectedDate()"

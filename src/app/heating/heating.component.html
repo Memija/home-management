@@ -109,7 +109,7 @@
     </app-consumption-chart>
   }
 
-  @defer (on idle) {
+  @defer (on idle; when showDemoTour()) {
     <app-predictions-panel
       [prediction]="heatingPrediction()"
       type="heating"
@@ -119,7 +119,7 @@
     ></app-predictions-panel>
   }
 
-  @defer (on viewport) {
+  @defer (on viewport; when showDemoTour()) {
     <app-detailed-records
       [records]="records()"
       [calculateTotalFn]="calculateTotal"
@@ -183,7 +183,7 @@
     }
   }
 
-  @defer (on idle; when chartRecords().length === 0) {
+  @defer (on idle; when chartRecords().length === 0 || showDemoTour()) {
     <app-consumption-input
       [groups]="consumptionGroups()"
       [selectedDate]="selectedDate()"

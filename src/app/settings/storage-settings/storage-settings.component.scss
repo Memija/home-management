@@ -1,5 +1,9 @@
 @use 'variables' as *;
 
+:host {
+  display: block;
+}
+
 .storage-section {
   background: var(--card-bg);
   padding: 1.5rem;

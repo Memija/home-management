@@ -55,11 +55,7 @@ export class SettingsComponent {
   protected readonly showDemoTour = signal(false);
 
   protected openRelevantDemoGuide(): void {
-    if (this.demoService.isDemoMode()) {
-      this.showDemoTour.set(true);
-    } else {
-      this.showDemoWizard.set(true);
-    }
+    this.showDemoTour.set(true);
   }
 
   @ViewChild(FamilyComponent) familyComponent!: FamilyComponent;

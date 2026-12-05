@@ -1,6 +1,10 @@
 @use 'sass:color';
 @use 'variables' as *;
 
+:host {
+  display: block;
+}
+
 // Consumption Input - White card with gray reading groups
 
 .input-section {

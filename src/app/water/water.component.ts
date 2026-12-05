@@ -235,7 +235,7 @@ export class WaterComponent extends BaseConsumptionComponent<ConsumptionRecord> 
   protected readonly showDemoTour = signal(false);
 
   protected openRelevantDemoGuide(): void {
-    if (this.demoService.isDemoMode()) {
+    if (this.demoService.isDemoMode() || this.records().length > 0) {
       this.showDemoTour.set(true);
     } else {
       this.showDemoWizard.set(true);

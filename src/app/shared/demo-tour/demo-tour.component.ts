@@ -90,6 +90,8 @@ export class DemoTourComponent implements OnDestroy {
   private pendingTrailingRecalc = false;
   private readonly scrollHandler = () => this.scheduleRecalcPositions();
   private readonly resizeHandler = () => this.scheduleRecalcPositions();
+  private startTimer: ReturnType<typeof setTimeout> | null = null;
+  private transitionTimer: ReturnType<typeof setTimeout> | null = null;
   private positionTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
@@ -138,12 +140,16 @@ export class DemoTourComponent implements OnDestroy {
 
   private startTour(): void {
     if (!isPlatformBrowser(this.platformId)) return;
+    this.clearTimers();
     this.currentStep.set(0);
     window.addEventListener('scroll', this.scrollHandler, true);
     window.addEventListener('resize', this.resizeHandler);
 
     // Small delay to ensure DOM is rendered
-    setTimeout(() => this.gotoStep(0), 200);
+    this.startTimer = setTimeout(() => {
+      this.startTimer = null;
+      this.gotoStep(0);
+    }, 200);
   }
 
   private cleanup(): void {
@@ -155,13 +161,25 @@ export class DemoTourComponent implements OnDestroy {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
-    if (this.positionTimer) {
-      clearTimeout(this.positionTimer);
-      this.positionTimer = null;
-    }
+    this.clearTimers();
     if (isPlatformBrowser(this.platformId)) {
       window.removeEventListener('scroll', this.scrollHandler, true);
       window.removeEventListener('resize', this.resizeHandler);
+    }
+  }
+
+  private clearTimers(): void {
+    if (this.startTimer) {
+      clearTimeout(this.startTimer);
+      this.startTimer = null;
+    }
+    if (this.transitionTimer) {
+      clearTimeout(this.transitionTimer);
+      this.transitionTimer = null;
+    }
+    if (this.positionTimer) {
+      clearTimeout(this.positionTimer);
+      this.positionTimer = null;
     }
   }
 
@@ -188,8 +206,13 @@ export class DemoTourComponent implements OnDestroy {
     this.isTransitioning.set(true);
     const direction = index > this.currentStep() ? 1 : -1;
 
+    if (this.transitionTimer) {
+      clearTimeout(this.transitionTimer);
+    }
+
     // Fade tooltip out, then move spotlight
-    setTimeout(() => {
+    this.transitionTimer = setTimeout(() => {
+      this.transitionTimer = null;
       this.currentStep.set(index);
       this.gotoStep(index, direction);
     }, 200);
@@ -203,15 +226,16 @@ export class DemoTourComponent implements OnDestroy {
     }
 
     const step = stepsArr[index];
-    const el = document.querySelector(step.selector);
+    const matchedEl = document.querySelector(step.selector);
 
-    if (!el) {
+    if (!matchedEl) {
       // Skip missing elements in the current direction
       this.currentStep.set(index + direction);
       this.gotoStep(index + direction, direction);
       return;
     }
 
+    const el = this.resolveTargetElement(matchedEl);
     this.targetElement = el;
 
     // Scroll element into view
@@ -220,10 +244,23 @@ export class DemoTourComponent implements OnDestroy {
     // Wait for scroll to finish, then calculate positions
     if (this.positionTimer) clearTimeout(this.positionTimer);
     this.positionTimer = setTimeout(() => {
+      this.positionTimer = null;
       this.recalcPositions();
       this.isActive.set(true);
       this.isTransitioning.set(false);
     }, 450);
+  }
+
+  /**
+   * Falls back to the first rendered child when a matched Angular component host
+   * has inline display and reports a collapsed 0x0 bounding box.
+   */
+  private resolveTargetElement(el: Element): Element {
+    const rect = el.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0 && el.firstElementChild) {
+      return el.firstElementChild;
+    }
+    return el;
   }
 
   private recalcPositions(): void {

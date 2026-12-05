@@ -1,5 +1,9 @@
 @use 'variables' as *;
 
+:host {
+  display: block;
+}
+
 // Family Section - Modern Card Pattern
 .family-section {
   background: var(--card-bg);

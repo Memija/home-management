@@ -15,6 +15,7 @@ import { DynamicHeatingRecord } from '../models/records.model';
 import { HouseholdService } from '../services/household.service';
 import { NotificationService } from '../services/notification.service';
 import { PredictionService } from '../services/prediction.service';
+import { DemoService } from '../services/demo.service';
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 
 describe('HeatingComponent', () => {
@@ -33,6 +34,7 @@ describe('HeatingComponent', () => {
   let mockExcelSettingsService: Partial<ExcelSettingsService>;
   let mockNotificationService: { setConfirmedHeatingSpikes: ReturnType<typeof vi.fn> };
   let mockPredictionService: { predictHeating: ReturnType<typeof vi.fn> };
+  let mockDemoService: { isDemoMode: WritableSignal<boolean> };
 
   const createMockRecord = (
     overrides: Partial<DynamicHeatingRecord> = {},
@@ -165,6 +167,10 @@ describe('HeatingComponent', () => {
       predictHeating: vi.fn().mockReturnValue(null),
     };
 
+    mockDemoService = {
+      isDemoMode: signal(false),
+    };
+
     TestBed.configureTestingModule({
       providers: [
         { provide: HeatingDataService, useValue: mockDataService },
@@ -180,6 +186,7 @@ describe('HeatingComponent', () => {
         { provide: HouseholdService, useValue: mockHouseholdService },
         { provide: NotificationService, useValue: mockNotificationService },
         { provide: PredictionService, useValue: mockPredictionService },
+        { provide: DemoService, useValue: mockDemoService },
       ],
     });
 
@@ -531,6 +538,36 @@ describe('HeatingComponent', () => {
       expect(roomsWithData).toContain('room-1');
       expect(roomsWithData).toContain('room-2');
       expect(roomsWithData).toHaveLength(2);
+    });
+
+    it('should open demo wizard when empty and not in demo mode', () => {
+      mockDemoService.isDemoMode.set(false);
+      (mockDataService.records as WritableSignal<DynamicHeatingRecord[]>).set([]);
+
+      component['openRelevantDemoGuide']();
+
+      expect(component['showDemoWizard']()).toBe(true);
+      expect(component['showDemoTour']()).toBe(false);
+    });
+
+    it('should open interactive page tour when records exist outside demo mode', () => {
+      mockDemoService.isDemoMode.set(false);
+      (mockDataService.records as WritableSignal<DynamicHeatingRecord[]>).set([createMockRecord()]);
+
+      component['openRelevantDemoGuide']();
+
+      expect(component['showDemoTour']()).toBe(true);
+      expect(component['showDemoWizard']()).toBe(false);
+    });
+
+    it('should open interactive page tour when in demo mode even without records', () => {
+      mockDemoService.isDemoMode.set(true);
+      (mockDataService.records as WritableSignal<DynamicHeatingRecord[]>).set([]);
+
+      component['openRelevantDemoGuide']();
+
+      expect(component['showDemoTour']()).toBe(true);
+      expect(component['showDemoWizard']()).toBe(false);
     });
   });
 

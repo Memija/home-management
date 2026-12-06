@@ -19,6 +19,7 @@ export interface BuildChartDataParams {
   languageService: LanguageService;
   chartType: 'water' | 'home' | 'heating' | 'electricity';
   records: ChartDataPoint[];
+  fullRecords?: ChartDataPoint[];
   view: ChartView;
   mode: DisplayMode;
   ignoredSpikes: { date: string; roomId: string }[];
@@ -77,6 +78,7 @@ export function buildConsumptionChartData(
     languageService,
     chartType,
     records,
+    fullRecords,
     view,
     mode,
     ignoredSpikes,
@@ -162,6 +164,7 @@ export function buildConsumptionChartData(
     chartType,
     currentView: () => view,
     getData: () => records,
+    getFullData: () => fullRecords ?? records,
     prediction,
     predictionPeriod,
     showPredictions,

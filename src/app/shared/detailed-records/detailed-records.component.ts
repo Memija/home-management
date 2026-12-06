@@ -1,6 +1,7 @@
 import {
   Component,
   ChangeDetectionStrategy,
+  DestroyRef,
   input,
   output,
   signal,
@@ -11,6 +12,7 @@ import {
   TemplateRef,
   linkedSignal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import {
@@ -34,6 +36,8 @@ import { DatePickerComponent } from '../date-picker/date-picker.component';
 import { HelpModalComponent, HelpStep } from '../help-modal/help-modal.component';
 import { LanguageService } from '../../services/language.service';
 import { LocalStorageService } from '../../services/local-storage.service';
+import { STORAGE_SERVICE } from '../../services/storage.service';
+import { parseStoredBoolean, saveSyncedPreference } from '../../utils/storage-sync.utils';
 import {
   ConsumptionRecord,
   calculateWaterTotal,
@@ -89,6 +93,8 @@ export interface SortOptionConfig {
 export class DetailedRecordsComponent {
   private readonly languageService = inject(LanguageService);
   private readonly localStorageService = inject(LocalStorageService);
+  private readonly storageService = inject(STORAGE_SERVICE, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
   private readonly datePipe = inject(DatePipe);
 
   protected readonly EditIcon = Pencil;
@@ -168,11 +174,7 @@ export class DetailedRecordsComponent {
   protected readonly showHelpModal = signal(false);
   protected readonly isCollapsed = linkedSignal<string, boolean>({
     source: () => this.recordType(),
-    computation: (type) => {
-      const key = `detailed_records_for_${type}_are_collapsed`;
-      const stored = this.localStorageService.getPreference(key);
-      return stored !== null ? stored === 'true' : true;
-    },
+    computation: (type) => this.readCollapsedState(type),
   });
 
   constructor() {
@@ -192,6 +194,19 @@ export class DetailedRecordsComponent {
         endDate: this.endDate(),
       });
     });
+
+    this.storageService?.dataRefreshed$?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.isCollapsed.set(this.readCollapsedState(this.recordType()));
+    });
+  }
+
+  private getCollapsePreferenceKey(type: string): string {
+    return `detailed_records_for_${type}_are_collapsed`;
+  }
+
+  private readCollapsedState(type: string): boolean {
+    const stored = this.localStorageService.getPreference(this.getCollapsePreferenceKey(type));
+    return parseStoredBoolean(stored) ?? true;
   }
 
   protected currentLang = computed(() => this.languageService.currentLang());
@@ -365,8 +380,12 @@ export class DetailedRecordsComponent {
 
   protected toggleCollapse(): void {
     this.isCollapsed.update((v) => !v);
-    const key = `detailed_records_for_${this.recordType()}_are_collapsed`;
-    this.localStorageService.setPreference(key, String(this.isCollapsed()));
+    saveSyncedPreference(
+      this.getCollapsePreferenceKey(this.recordType()),
+      this.isCollapsed(),
+      this.localStorageService,
+      this.storageService,
+    );
   }
 
   protected resetFilters(): void {

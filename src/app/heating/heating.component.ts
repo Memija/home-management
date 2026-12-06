@@ -1,12 +1,14 @@
 import {
   Component,
   ChangeDetectionStrategy,
+  DestroyRef,
   OnInit,
   signal,
   computed,
   inject,
   effect,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../pipes/translate.pipe';
 import { DemoService } from '../services/demo.service';
@@ -67,6 +69,7 @@ import { secureRandom } from '../utils/crypto.utils';
 import { ConsumptionPreferencesService } from '../services/consumption-preferences.service';
 import { ChartCalculationService } from '../services/chart-calculation.service';
 import { LocalStorageService } from '../services/local-storage.service';
+import { STORAGE_SERVICE } from '../services/storage.service';
 import { HeatingRoomUtilsService } from '../services/heating-room-utils.service';
 import { LanguageService } from '../services/language.service';
 import { ExcelSettingsService } from '../services/excel-settings.service';
@@ -113,6 +116,8 @@ export class HeatingComponent
   private readonly preferencesService = inject(ConsumptionPreferencesService);
   private readonly chartCalculationService = inject(ChartCalculationService);
   private readonly localStorageService = inject(LocalStorageService);
+  private readonly storageService = inject(STORAGE_SERVICE, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
   private readonly roomUtilsService = inject(HeatingRoomUtilsService);
   private readonly languageService = inject(LanguageService);
   private readonly householdService = inject(HouseholdService);
@@ -272,16 +277,36 @@ export class HeatingComponent
     this.displayMode() === 'incremental' ? this.records() : this.adjustedRecords(),
   );
 
+  constructor() {
+    super();
+    this.storageService?.dataRefreshed$
+      ?.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.reloadStoredSpikes());
+  }
+
+  private reloadStoredSpikes(): void {
+    const confirmed = getStoredHeatingSpikes(this.localStorageService, 'confirmed');
+    const dismissed = getStoredHeatingSpikes(this.localStorageService, 'dismissed');
+    this.confirmedSpikes.set(confirmed);
+    this.dismissedSpikes.set(dismissed);
+    this.notificationService.setConfirmedHeatingSpikes(confirmed);
+  }
+
   protected confirmSpike(spike: HeatingSpikeEntry): void {
     const updated = [...this.confirmedSpikes(), { date: spike.date, roomId: spike.roomId }];
     this.confirmedSpikes.set(updated);
-    saveHeatingSpikes(this.localStorageService, 'confirmed', updated);
+    saveHeatingSpikes(this.localStorageService, 'confirmed', updated, this.storageService);
     this.notificationService.setConfirmedHeatingSpikes(updated);
   }
 
   protected dismissSpike(spike: HeatingSpikeEntry): void {
     this.dismissedSpikes.update((s) => [...s, { date: spike.date, roomId: spike.roomId }]);
-    saveHeatingSpikes(this.localStorageService, 'dismissed', this.dismissedSpikes());
+    saveHeatingSpikes(
+      this.localStorageService,
+      'dismissed',
+      this.dismissedSpikes(),
+      this.storageService,
+    );
   }
 
   private readonly chartRoomMeta = computed(() => {

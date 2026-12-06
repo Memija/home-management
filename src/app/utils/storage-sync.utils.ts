@@ -231,3 +231,41 @@ export function checkHasUserContent(): boolean {
   }
   return false;
 }
+
+export interface PreferenceWriter {
+  setPreference(key: string, value: string): void;
+}
+
+export interface SyncedStorageWriter {
+  save<T>(key: string, data: T): Promise<void>;
+}
+
+/**
+ * Parses a stored boolean preference string, accepting both raw `'true'`/`'false'`
+ * and JSON-serialized `'"true"'`/`'"false"'` values.
+ */
+export function parseStoredBoolean(raw: string | null): boolean | null {
+  if (raw === null) return null;
+  const normalized = raw.replace(/^"|"$/g, '');
+  if (normalized === 'true') return true;
+  if (normalized === 'false') return false;
+  return null;
+}
+
+/**
+ * Persists a preference through the synced StorageService when available (pushing to
+ * Firestore in cloud mode), falling back to LocalStorageService.setPreference otherwise.
+ */
+export function saveSyncedPreference<T>(
+  key: string,
+  value: T,
+  localStorageService: PreferenceWriter,
+  storageService?: SyncedStorageWriter | null,
+): void {
+  if (storageService) {
+    void storageService.save(key, value);
+    return;
+  }
+  const serialized = typeof value === 'string' ? value : JSON.stringify(value);
+  localStorageService.setPreference(key, serialized);
+}

@@ -1,7 +1,8 @@
 import { AppChartDataset } from '../../../models/records.model';
+import { ChartDataPoint } from '../../../models/consumption-chart.model';
 import { MultiPredictionResult } from '../../../models/prediction.models';
 import { LanguageService } from '../../../services/language.service';
-import { generatePredictionData } from './chart-prediction-series.utils';
+import { buildPastForecastSeries, generatePredictionData } from './chart-prediction-series.utils';
 import {
   WATER_CATEGORY_COLORS,
   PREDICTION_THEME_COLORS,
@@ -84,14 +85,13 @@ export function drawTotalPredictions(
   }
 
   if (deps.showPastForecast && pred.total.historicalPredictions) {
-    // historicalPredictions[0] is always null.
-    // historicalPredictions[i] is the prediction for the interval ending at records[i],
-    // which maps to labels[i-1]. So we slice from index 1 to align with labels.
-    const rawPast = pred.total.historicalPredictions.slice(1);
-    const pastData: (number | null)[] = rawPast.slice(0, labels.length);
-    while (pastData.length < labels.length) {
-      pastData.push(null);
-    }
+    const pastData = buildPastForecastSeries(
+      pred.total.historicalPredictions,
+      deps.getData(),
+      deps.getFullData?.(),
+      originalLabelsLength,
+      labels.length,
+    );
 
     datasets.push({
       label: deps.languageService.translate('CHART.PAST_FORECAST'),
@@ -129,6 +129,9 @@ export interface CategoryPastForecastDatasetOptions {
   color: string;
   shortLabel: string;
   historicalPredictions: (number | null)[];
+  displayedRecords: ChartDataPoint[];
+  fullRecords?: ChartDataPoint[];
+  originalLabelsLength: number;
   labelsLength: number;
   languageService: LanguageService;
   pastForecastLabel?: string;
@@ -197,15 +200,20 @@ export function pushCategoryPastForecastDataset(options: CategoryPastForecastDat
     color,
     shortLabel,
     historicalPredictions,
+    displayedRecords,
+    fullRecords,
+    originalLabelsLength,
     labelsLength,
     languageService,
     pastForecastLabel,
   } = options;
-  const rawPast = historicalPredictions.slice(1);
-  const pastData: (number | null)[] = rawPast.slice(0, labelsLength);
-  while (pastData.length < labelsLength) {
-    pastData.push(null);
-  }
+  const pastData = buildPastForecastSeries(
+    historicalPredictions,
+    displayedRecords,
+    fullRecords,
+    originalLabelsLength,
+    labelsLength,
+  );
 
   const resolvedPastForecastLabel =
     pastForecastLabel ?? languageService.translate('CHART.PAST_FORECAST');
@@ -276,6 +284,9 @@ export function processSubcategoryDataset(
       color,
       shortLabel,
       historicalPredictions: categoryPred.historicalPredictions,
+      displayedRecords: ctx.deps.getData(),
+      fullRecords: ctx.deps.getFullData?.(),
+      originalLabelsLength: ctx.originalLabelsLength,
       labelsLength: ctx.labels.length,
       languageService: ctx.deps.languageService,
       pastForecastLabel: ctx.pastForecastLabel,

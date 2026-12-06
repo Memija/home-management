@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -12,6 +13,7 @@ import {
   untracked,
   ViewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DOCUMENT } from '@angular/common';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration } from 'chart.js';
@@ -26,6 +28,7 @@ import { TranslatePipe } from '../../pipes/translate.pipe';
 import { LanguageService } from '../../services/language.service';
 import { ChartDataService, ChartView, DisplayMode } from '../../services/chart-data.service';
 import { LocalStorageService } from '../../services/local-storage.service';
+import { STORAGE_SERVICE } from '../../services/storage.service';
 import { ThemeService } from '../../services/theme.service';
 import { HelpModalComponent, HelpStep } from '../help-modal/help-modal.component';
 import { ChartControlsComponent } from './controls/chart-controls.component';
@@ -125,6 +128,8 @@ export class ConsumptionChartComponent implements OnInit, OnDestroy {
   private readonly languageService = inject(LanguageService);
   private readonly chartDataService = inject(ChartDataService);
   private readonly localStorageService = inject(LocalStorageService);
+  private readonly storageService = inject(STORAGE_SERVICE, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
   private readonly themeService = inject(ThemeService, { optional: true });
   private readonly document = inject(DOCUMENT, { optional: true });
 
@@ -202,6 +207,7 @@ export class ConsumptionChartComponent implements OnInit, OnDestroy {
       languageService: this.languageService,
       chartType: this.chartType(),
       records: this.windowedData(),
+      fullRecords: this.data(),
       view: this.currentView(),
       mode: this.displayMode(),
       ignoredSpikes: this.ignoredSpikes(),
@@ -270,19 +276,32 @@ export class ConsumptionChartComponent implements OnInit, OnDestroy {
       this.document.addEventListener('keydown', handler);
       onCleanup(() => this.document?.removeEventListener('keydown', handler));
     });
+
+    this.storageService?.dataRefreshed$?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.syncOverlayTogglesFromStorage();
+    });
   }
 
   ngOnInit(): void {
-    this.toggleState = new ChartToggleState(this.localStorageService, this.chartType());
-    this.showTrendline.set(this.toggleState.getTrendlineVisibility());
-    this.showAverageComparison.set(this.toggleState.getAverageComparisonVisibility());
-    this.showPredictions.set(this.toggleState.getPredictionsVisibility(this.currentView()));
-    this.showPastForecast.set(this.toggleState.getPastForecastVisibility(this.currentView()));
+    this.toggleState = new ChartToggleState(
+      this.localStorageService,
+      this.chartType(),
+      this.storageService ?? undefined,
+    );
+    this.syncOverlayTogglesFromStorage();
     this.userTimeRange.set(this.toggleState.getStoredTimeRange());
     this.granularity.set(this.toggleState.getGranularity());
     document.addEventListener('fullscreenchange', this.onFullscreenChange);
     document.addEventListener('webkitfullscreenchange', this.onFullscreenChange);
     ensureZoomPluginLoaded(() => this.chart?.update('none'));
+  }
+
+  private syncOverlayTogglesFromStorage(): void {
+    if (!this.toggleState) return;
+    this.showTrendline.set(this.toggleState.getTrendlineVisibility());
+    this.showAverageComparison.set(this.toggleState.getAverageComparisonVisibility());
+    this.showPredictions.set(this.toggleState.getPredictionsVisibility(this.currentView()));
+    this.showPastForecast.set(this.toggleState.getPastForecastVisibility(this.currentView()));
   }
 
   protected clearMobileScrub(): void {

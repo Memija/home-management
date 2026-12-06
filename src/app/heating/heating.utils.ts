@@ -1,6 +1,7 @@
 import { LocalStorageService } from '../services/local-storage.service';
 import { HeatingRoomConfig } from '../services/heating-rooms.service';
 import { DynamicHeatingRecord } from '../models/records.model';
+import { saveSyncedPreference, SyncedStorageWriter } from '../utils/storage-sync.utils';
 
 export interface HeatingSpikeEntry {
   date: string;
@@ -41,14 +42,16 @@ export function getStoredHeatingSpikes(
 }
 
 /**
- * Persists confirmed or dismissed heating spike entries to LocalStorageService.
+ * Persists confirmed or dismissed heating spike entries through StorageService
+ * (syncing to Firestore in cloud mode), falling back to LocalStorageService.
  */
 export function saveHeatingSpikes(
   localStorageService: LocalStorageService,
   type: 'confirmed' | 'dismissed',
   spikes: HeatingSpikeEntry[],
+  storageService?: SyncedStorageWriter | null,
 ): void {
-  localStorageService.setPreference(`heating_${type}_spikes`, JSON.stringify(spikes));
+  saveSyncedPreference(`heating_${type}_spikes`, spikes, localStorageService, storageService);
 }
 
 /**

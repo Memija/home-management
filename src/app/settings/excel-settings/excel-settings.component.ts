@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   inject,
   computed,
   signal,
@@ -9,6 +10,7 @@ import {
   HostListener,
   WritableSignal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ExcelSettingsService } from '../../services/excel-settings.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
@@ -26,6 +28,8 @@ import {
 } from 'lucide-angular';
 import { LanguageService } from '../../services/language.service';
 import { LocalStorageService } from '../../services/local-storage.service';
+import { STORAGE_SERVICE } from '../../services/storage.service';
+import { parseStoredBoolean, saveSyncedPreference } from '../../utils/storage-sync.utils';
 import { FileStorageService } from '../../services/file-storage.service';
 import { HelpModalComponent, HelpStep } from '../../shared/help-modal/help-modal.component';
 import { ConfirmationModalComponent } from '../../shared/confirmation-modal/confirmation-modal.component';
@@ -56,6 +60,8 @@ import { ExcelMappingCardComponent } from './excel-mapping-card/excel-mapping-ca
 })
 export class ExcelSettingsComponent {
   private readonly localStorageService = inject(LocalStorageService);
+  private readonly storageService = inject(STORAGE_SERVICE, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
   private readonly fileStorage = inject(FileStorageService);
   private readonly cdr = inject(ChangeDetectorRef);
   protected readonly validationService = inject(ExcelValidationService);
@@ -258,13 +264,22 @@ export class ExcelSettingsComponent {
     });
 
     // Load collapsed state from localStorage
+    this.loadPreviewCollapsedState(true);
+
+    this.storageService?.dataRefreshed$?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.loadPreviewCollapsedState(false);
+    });
+  }
+
+  private loadPreviewCollapsedState(writeDefaultIfMissing: boolean): void {
     const savedCollapsedState = this.localStorageService.getPreference(
       'excel_preview_is_collapsed',
     );
-    if (savedCollapsedState !== null) {
-      this.isPreviewCollapsed.set(savedCollapsedState === 'true');
-    } else {
-      // If no preference saved, save default (false)
+    const parsed = parseStoredBoolean(savedCollapsedState);
+    if (parsed !== null) {
+      this.isPreviewCollapsed.set(parsed);
+    } else if (writeDefaultIfMissing) {
+      // If no preference saved, save default locally without triggering a cloud write
       this.localStorageService.setPreference('excel_preview_is_collapsed', 'false');
     }
   }
@@ -288,10 +303,11 @@ export class ExcelSettingsComponent {
 
   protected togglePreview() {
     this.isPreviewCollapsed.update((val) => !val);
-    // Save to localStorage
-    this.localStorageService.setPreference(
+    saveSyncedPreference(
       'excel_preview_is_collapsed',
-      this.isPreviewCollapsed().toString(),
+      this.isPreviewCollapsed(),
+      this.localStorageService,
+      this.storageService,
     );
   }
 

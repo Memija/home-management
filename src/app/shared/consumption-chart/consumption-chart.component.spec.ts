@@ -3,6 +3,7 @@ import { ConsumptionChartComponent, ChartView, DisplayMode } from './consumption
 import { LanguageService } from '../../services/language.service';
 import { ChartDataService } from '../../services/chart-data.service';
 import { LocalStorageService } from '../../services/local-storage.service';
+import { STORAGE_SERVICE } from '../../services/storage.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { HelpModalComponent } from '../help-modal/help-modal.component';
 import { BaseChartDirective } from 'ng2-charts';
@@ -18,6 +19,7 @@ import {
   WritableSignal,
 } from '@angular/core';
 import { vi, afterEach, describe, it, expect, beforeEach } from 'vitest';
+import { Subject } from 'rxjs';
 import { ConsumptionRecord } from '../../models/records.model';
 import { generateSmartLabels } from './utils/chart-labels.utils';
 
@@ -75,6 +77,11 @@ describe('ConsumptionChartComponent', () => {
     setPreference: ReturnType<typeof vi.fn>;
     removePreference: ReturnType<typeof vi.fn>;
   };
+  let dataRefreshedSubject: Subject<void>;
+  let storageServiceMock: {
+    save: ReturnType<typeof vi.fn>;
+    dataRefreshed$: ReturnType<Subject<void>['asObservable']>;
+  };
 
   beforeEach(async () => {
     languageServiceMock = {
@@ -103,6 +110,12 @@ describe('ConsumptionChartComponent', () => {
       removePreference: vi.fn(),
     };
 
+    dataRefreshedSubject = new Subject<void>();
+    storageServiceMock = {
+      save: vi.fn().mockResolvedValue(undefined),
+      dataRefreshed$: dataRefreshedSubject.asObservable(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [ConsumptionChartComponent],
     })
@@ -113,6 +126,7 @@ describe('ConsumptionChartComponent', () => {
       .overrideProvider(LanguageService, { useValue: languageServiceMock })
       .overrideProvider(ChartDataService, { useValue: chartDataServiceMock })
       .overrideProvider(LocalStorageService, { useValue: localStorageServiceMock })
+      .overrideProvider(STORAGE_SERVICE, { useValue: storageServiceMock })
       .compileComponents();
 
     fixture = TestBed.createComponent(ConsumptionChartComponent);
@@ -230,25 +244,22 @@ describe('ConsumptionChartComponent', () => {
       expect(component['showTrendline']()).toBe(true);
     });
 
-    it('should persist trendline visibility to localStorage', () => {
+    it('should persist trendline visibility via synced storage service', () => {
       initWithDefaults();
       component['showTrendline'].set(true);
 
       component['toggleTrendline']();
-      expect(localStorageServiceMock.setPreference).toHaveBeenCalledWith(
-        'water_chart_trendline_visible',
-        'false',
-      );
+      expect(storageServiceMock.save).toHaveBeenCalledWith('water_chart_trendline_visible', false);
     });
 
-    it('should use chartType in localStorage key', () => {
+    it('should use chartType in synced trendline storage key', () => {
       initWithDefaults({ chartType: 'heating' });
       component['showTrendline'].set(true);
 
       component['toggleTrendline']();
-      expect(localStorageServiceMock.setPreference).toHaveBeenCalledWith(
+      expect(storageServiceMock.save).toHaveBeenCalledWith(
         'heating_chart_trendline_visible',
-        'false',
+        false,
       );
     });
 
@@ -276,15 +287,12 @@ describe('ConsumptionChartComponent', () => {
       expect(component['showAverageComparison']()).toBe(false);
     });
 
-    it('should persist average comparison visibility to localStorage', () => {
+    it('should persist average comparison visibility via synced storage service', () => {
       initWithDefaults();
       component['showAverageComparison'].set(true);
 
       component['toggleAverageComparison']();
-      expect(localStorageServiceMock.setPreference).toHaveBeenCalledWith(
-        'water_chart_average_visible',
-        'false',
-      );
+      expect(storageServiceMock.save).toHaveBeenCalledWith('water_chart_average_visible', false);
     });
 
     it.each([
@@ -823,6 +831,67 @@ describe('ConsumptionChartComponent', () => {
       expect(setActiveElements).toHaveBeenCalledWith([]);
       expect(tooltipSetActive).toHaveBeenCalledWith([], { x: 0, y: 0 });
       expect(update).toHaveBeenCalledWith('none');
+    });
+  });
+
+  describe('Cloud Sync for Overlay Toggles', () => {
+    it('should persist Show Past Forecast and Show Predictions toggles via STORAGE_SERVICE', () => {
+      initWithDefaults({
+        chartType: 'electricity',
+        currentView: 'total',
+        displayMode: 'incremental',
+      });
+
+      component['togglePastForecast']();
+      expect(component['showPastForecast']()).toBe(true);
+      expect(storageServiceMock.save).toHaveBeenCalledWith(
+        'electricity_total_show_past_forecast',
+        true,
+      );
+
+      component['togglePastForecast']();
+      expect(component['showPastForecast']()).toBe(false);
+      expect(storageServiceMock.save).toHaveBeenCalledWith(
+        'electricity_total_show_past_forecast',
+        false,
+      );
+
+      component['togglePredictions']();
+      expect(component['showPredictions']()).toBe(false);
+      expect(storageServiceMock.save).toHaveBeenCalledWith(
+        'electricity_total_show_predictions',
+        false,
+      );
+    });
+
+    it('should reload overlay toggle states when STORAGE_SERVICE emits dataRefreshed$', () => {
+      const prefs = new Map<string, string>([
+        ['water_total_show_past_forecast', 'true'],
+        ['water_total_show_predictions', 'true'],
+        ['water_chart_trendline_visible', 'true'],
+        ['water_chart_average_visible', 'true'],
+      ]);
+      localStorageServiceMock.getPreference.mockImplementation(
+        (key: string) => prefs.get(key) ?? null,
+      );
+
+      initWithDefaults({ chartType: 'water', currentView: 'total', displayMode: 'incremental' });
+      expect(component['showPastForecast']()).toBe(true);
+      expect(component['showPredictions']()).toBe(true);
+      expect(component['showTrendline']()).toBe(true);
+      expect(component['showAverageComparison']()).toBe(true);
+
+      // Simulate cloud pull updating localStorage and notifying subscribers
+      prefs.set('water_total_show_past_forecast', 'false');
+      prefs.set('water_total_show_predictions', 'false');
+      prefs.set('water_chart_trendline_visible', 'false');
+      prefs.set('water_chart_average_visible', 'false');
+      dataRefreshedSubject.next();
+
+      expect(component['showPastForecast']()).toBe(false);
+      expect(component['showPredictions']()).toBe(false);
+      expect(component['showTrendline']()).toBe(false);
+      expect(component['showAverageComparison']()).toBe(false);
     });
   });
 });

@@ -56,7 +56,7 @@ describe('heating.utils', () => {
   });
 
   describe('saveHeatingSpikes', () => {
-    it('should serialize spikes to LocalStorageService under the correct key', () => {
+    it('should serialize spikes to LocalStorageService under the correct key when StorageService is omitted', () => {
       const storage = {
         setPreference: vi.fn(),
       } as unknown as LocalStorageService;
@@ -68,6 +68,21 @@ describe('heating.utils', () => {
         'heating_dismissed_spikes',
         JSON.stringify(spikes),
       );
+    });
+
+    it('should persist spikes via StorageService when provided so they sync to cloud', () => {
+      const localStorage = {
+        setPreference: vi.fn(),
+      } as unknown as LocalStorageService;
+      const storageService = {
+        save: vi.fn().mockResolvedValue(undefined),
+      };
+      const spikes = [{ date: '2024-02-01', roomId: 'bedroom' }];
+
+      saveHeatingSpikes(localStorage, 'confirmed', spikes, storageService);
+
+      expect(storageService.save).toHaveBeenCalledWith('heating_confirmed_spikes', spikes);
+      expect(localStorage.setPreference).not.toHaveBeenCalled();
     });
   });
 

@@ -1,168 +1,48 @@
 import { DOCUMENT, registerLocaleData } from '@angular/common';
-import { Injectable, signal, inject, ApplicationRef, computed } from '@angular/core';
+import { Injectable, DestroyRef, signal, inject, computed } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { STORAGE_SERVICE } from './storage.service';
+import {
+  ALL_FACT_KEYS,
+  FACT_KEY_LOADERS,
+  FactKey,
+  LANGUAGE_LOADERS,
+  LANGUAGE_LOCALES,
+  LOCALE_LOADERS,
+  Language,
+  SUPPORTED_LANGUAGES,
+} from '../i18n/language-loaders';
+import {
+  DateFormatOptions,
+  capitalize,
+  formatLocalizedDate,
+  getUrlPathLanguage,
+  interpolateTranslationParams,
+  readStoredLanguage,
+  resolveInitialLanguage,
+  resolveTranslationKey,
+  syncDocumentLocale,
+} from '../utils/language.utils';
 
-export type Language = 'en' | 'de' | 'bs' | 'sr' | 'id' | 'pl';
+export { SUPPORTED_LANGUAGES };
+export type { Language, FactKey };
 
-/** All supported languages - update this when adding a new language */
-export const SUPPORTED_LANGUAGES: readonly Language[] = [
-  'id',
-  'bs',
-  'de',
-  'en',
-  'pl',
-  'sr',
-] as const;
-
+/** Preference key for user's preferred language in StorageService / Firestore user_settings */
+const LANGUAGE_PREF_KEY = 'preferred_language';
 /** Storage key for user's preferred language (hm = homemanagement) */
-const LANGUAGE_STORAGE_KEY = 'hm_preferred_language';
-
-/** BCP 47 locale mappings per language */
-const LANGUAGE_LOCALES: Record<Language, string | string[]> = {
-  de: 'de-DE',
-  bs: ['bs-Latn-BA', 'hr-HR', 'sr-Latn-RS'],
-  sr: 'sr-RS',
-  id: 'id-ID',
-  pl: 'pl-PL',
-  en: 'en-US',
-};
-
-/** Languages that use a dot / period after day numbers and abbreviated dates */
-const DOT_LANGUAGES: readonly Language[] = ['de', 'bs', 'sr', 'pl'] as const;
-const DOT_LANGUAGES_SET = new Set<Language>(DOT_LANGUAGES);
-
-/** Translation keys for days of the week matching Date.getDay() (0 = Sunday) */
-const DAYS_OF_WEEK = [
-  'SUNDAY',
-  'MONDAY',
-  'TUESDAY',
-  'WEDNESDAY',
-  'THURSDAY',
-  'FRIDAY',
-  'SATURDAY',
-] as const;
-
-/** Translation keys for months of the year matching Date.getMonth() (0 = January) */
-const MONTHS_OF_YEAR = [
-  'JANUARY',
-  'FEBRUARY',
-  'MARCH',
-  'APRIL',
-  'MAY',
-  'JUNE',
-  'JULY',
-  'AUGUST',
-  'SEPTEMBER',
-  'OCTOBER',
-  'NOVEMBER',
-  'DECEMBER',
-] as const;
-
-/** Dynamic loaders for each supported language (core UI strings without bulky country trivia) */
-const LANGUAGE_LOADERS: Record<Language, () => Promise<Record<string, unknown>>> = {
-  en: () => import('../i18n/core/en'),
-  de: () => import('../i18n/core/de'),
-  bs: () => import('../i18n/core/bs'),
-  sr: () => import('../i18n/core/sr'),
-  id: () => import('../i18n/core/id'),
-  pl: () => import('../i18n/core/pl'),
-};
-
-export type FactKey =
-  'WATER_FACTS' | 'COUNTRY_FACTS' | 'ELECTRICITY_COUNTRY_FACTS' | 'HEATING_COUNTRY_FACTS';
-
-const ALL_FACT_KEYS: readonly FactKey[] = [
-  'WATER_FACTS',
-  'COUNTRY_FACTS',
-  'ELECTRICITY_COUNTRY_FACTS',
-  'HEATING_COUNTRY_FACTS',
-] as const;
-
-/** Dynamic loaders for country/utility trivia facts per language and domain (lazy-loaded on demand) */
-const FACT_KEY_LOADERS: Record<Language, Record<FactKey, () => Promise<unknown>>> = {
-  en: {
-    WATER_FACTS: () => import('../i18n/modules/en/water-facts').then((m) => m.waterFacts),
-    COUNTRY_FACTS: () =>
-      import('../i18n/modules/en/country-facts/index').then((m) => m.countryFacts),
-    ELECTRICITY_COUNTRY_FACTS: () =>
-      import('../i18n/modules/en/electricity-country-facts/index').then(
-        (m) => m.electricityCountryFacts,
-      ),
-    HEATING_COUNTRY_FACTS: () =>
-      import('../i18n/modules/en/heating-country-facts/index').then((m) => m.heatingCountryFacts),
-  },
-  de: {
-    WATER_FACTS: () => import('../i18n/modules/de/water-facts').then((m) => m.waterFacts),
-    COUNTRY_FACTS: () =>
-      import('../i18n/modules/de/country-facts/index').then((m) => m.countryFacts),
-    ELECTRICITY_COUNTRY_FACTS: () =>
-      import('../i18n/modules/de/electricity-country-facts/index').then(
-        (m) => m.electricityCountryFacts,
-      ),
-    HEATING_COUNTRY_FACTS: () =>
-      import('../i18n/modules/de/heating-country-facts/index').then((m) => m.heatingCountryFacts),
-  },
-  bs: {
-    WATER_FACTS: () => import('../i18n/modules/bs/water-facts').then((m) => m.waterFacts),
-    COUNTRY_FACTS: () =>
-      import('../i18n/modules/bs/country-facts/index').then((m) => m.countryFacts),
-    ELECTRICITY_COUNTRY_FACTS: () =>
-      import('../i18n/modules/bs/electricity-country-facts/index').then(
-        (m) => m.electricityCountryFacts,
-      ),
-    HEATING_COUNTRY_FACTS: () =>
-      import('../i18n/modules/bs/heating-country-facts/index').then((m) => m.heatingCountryFacts),
-  },
-  sr: {
-    WATER_FACTS: () => import('../i18n/modules/sr/water-facts').then((m) => m.waterFacts),
-    COUNTRY_FACTS: () =>
-      import('../i18n/modules/sr/country-facts/index').then((m) => m.countryFacts),
-    ELECTRICITY_COUNTRY_FACTS: () =>
-      import('../i18n/modules/sr/electricity-country-facts/index').then(
-        (m) => m.electricityCountryFacts,
-      ),
-    HEATING_COUNTRY_FACTS: () =>
-      import('../i18n/modules/sr/heating-country-facts/index').then((m) => m.heatingCountryFacts),
-  },
-  id: {
-    WATER_FACTS: () => import('../i18n/modules/id/water-facts').then((m) => m.waterFacts),
-    COUNTRY_FACTS: () =>
-      import('../i18n/modules/id/country-facts/index').then((m) => m.countryFacts),
-    ELECTRICITY_COUNTRY_FACTS: () =>
-      import('../i18n/modules/id/electricity-country-facts/index').then(
-        (m) => m.electricityCountryFacts,
-      ),
-    HEATING_COUNTRY_FACTS: () =>
-      import('../i18n/modules/id/heating-country-facts/index').then((m) => m.heatingCountryFacts),
-  },
-  pl: {
-    WATER_FACTS: () => import('../i18n/modules/pl/water-facts').then((m) => m.waterFacts),
-    COUNTRY_FACTS: () =>
-      import('../i18n/modules/pl/country-facts/index').then((m) => m.countryFacts),
-    ELECTRICITY_COUNTRY_FACTS: () =>
-      import('../i18n/modules/pl/electricity-country-facts/index').then(
-        (m) => m.electricityCountryFacts,
-      ),
-    HEATING_COUNTRY_FACTS: () =>
-      import('../i18n/modules/pl/heating-country-facts/index').then((m) => m.heatingCountryFacts),
-  },
-};
-
-/** Dynamic Angular locale loaders so non-active locales are not bundled in main.ts */
-const LOCALE_LOADERS: Partial<Record<Language, () => Promise<{ default: unknown }>>> = {
-  de: () => import('@angular/common/locales/de'),
-  bs: () => import('@angular/common/locales/bs'),
-  sr: () => import('@angular/common/locales/sr'),
-  id: () => import('@angular/common/locales/id'),
-  pl: () => import('@angular/common/locales/pl'),
-};
+const LANGUAGE_STORAGE_KEY = `hm_${LANGUAGE_PREF_KEY}`;
 
 @Injectable({
   providedIn: 'root',
 })
 export class LanguageService {
-  private readonly appRef = inject(ApplicationRef);
   private readonly document = inject(DOCUMENT);
-  readonly currentLang = signal<Language>(this.getStoredLanguage());
+  private readonly storageService = inject(STORAGE_SERVICE, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly currentLang = signal<Language>(
+    resolveInitialLanguage(this.document, LANGUAGE_STORAGE_KEY),
+  );
   readonly currentLocale = computed(() => this.getLocale(this.currentLang()));
   readonly isLoading = signal<boolean>(false);
 
@@ -194,69 +74,44 @@ export class LanguageService {
 
   constructor() {
     const initialLang = this.currentLang();
-    this.syncDocumentLocale(initialLang);
+    syncDocumentLocale(this.document, this.getLocale(initialLang));
     // Start loading initial language immediately without waiting an extra microtask
     this.ready = this.loadLanguage(initialLang);
+
+    this.storageService?.dataRefreshed$
+      ?.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.syncLanguageFromStorage());
   }
 
-  private getStoredLanguage(): Language {
-    // 1. Check URL path prefix (e.g. /de, /bs, /sr, /id, /pl) so localized routes
-    // prerender on the server and hydrate in the browser in the matching language.
-    const pathname = this.document?.location?.pathname ?? '';
-    const pathSegment = pathname.split('/').find(Boolean) as Language | undefined;
-    if (pathSegment && (SUPPORTED_LANGUAGES as readonly string[]).includes(pathSegment)) {
-      return pathSegment;
+  private syncLanguageFromStorage(): void {
+    // Keep explicit localized landing URLs (e.g. /de, /bs) pinned to the route language
+    if (getUrlPathLanguage(this.document)) {
+      return;
     }
-
-    if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
-      // 2. Check local storage (explicit user preference)
-      const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY) as Language | null;
-      if (stored && (SUPPORTED_LANGUAGES as readonly string[]).includes(stored)) {
-        return stored;
-      }
-
-      // 3. Check browser language (sr-RS, sr-Cyrl, etc)
-      const browserLang =
-        typeof navigator !== 'undefined' && navigator?.language ? navigator.language : '';
-      const matchedLang = SUPPORTED_LANGUAGES.find((lang) => browserLang.startsWith(lang));
-      if (matchedLang) {
-        return matchedLang;
-      }
+    const stored = readStoredLanguage(LANGUAGE_STORAGE_KEY);
+    if (stored && stored !== this.currentLang()) {
+      void this.applyLanguage(stored, false);
     }
-    // 4. Default to English
-    return 'en';
   }
 
-  async setLanguage(lang: Language) {
+  async setLanguage(lang: Language): Promise<void> {
+    await this.applyLanguage(lang, true);
+  }
+
+  private async applyLanguage(lang: Language, persist: boolean): Promise<void> {
     if (lang === this.currentLang()) return;
 
     await this.loadLanguage(lang);
     this.currentLang.set(lang);
 
-    if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
-      localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
+    if (persist) {
+      if (this.storageService) {
+        void this.storageService.save(LANGUAGE_PREF_KEY, lang);
+      } else if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
+      }
     }
-    this.syncDocumentLocale(lang);
-  }
-
-  private syncDocumentLocale(lang: Language): void {
-    if (!this.document?.documentElement) {
-      return;
-    }
-    const locale = this.getLocale(lang);
-    const localeStr = Array.isArray(locale) ? locale[0] : locale;
-    this.document.documentElement.lang = localeStr;
-
-    if (!this.document.head) {
-      return;
-    }
-    let meta = this.document.head.querySelector('meta[http-equiv="Content-Language"]');
-    if (!meta) {
-      meta = this.document.createElement('meta');
-      meta.setAttribute('http-equiv', 'Content-Language');
-      this.document.head.appendChild(meta);
-    }
-    meta.setAttribute('content', localeStr);
+    syncDocumentLocale(this.document, this.getLocale(lang));
   }
 
   /**
@@ -269,77 +124,22 @@ export class LanguageService {
 
   /** Capitalizes the first letter of a string */
   capitalize(value: string): string {
-    if (!value) return value;
-    return value.charAt(0).toUpperCase() + value.slice(1);
+    return capitalize(value);
   }
 
   /**
    * Formats a date using translated day and month names.
    * Ensures consistency across browsers and handles environments with incomplete locale data.
    */
-  formatDate(
-    date: Date,
-    options: {
-      weekday?: 'long' | 'short';
-      month?: 'long' | 'short';
-      day?: 'numeric';
-      year?: 'numeric';
-    } = {},
-  ): string {
-    const lang = this.currentLang();
-    const locale = this.currentLocale();
-
-    // If not using weekday or month names, use native locale formatting for numbers/order
-    if (!options.weekday && !options.month) {
-      const localeKey = Array.isArray(locale) ? locale.join(',') : locale;
-      const cacheKey = `${localeKey}:${options.day ?? ''}:${options.year ?? ''}`;
-      let formatter = this.dateTimeFormatCache.get(cacheKey);
-      if (!formatter) {
-        formatter = new Intl.DateTimeFormat(locale, options);
-        this.dateTimeFormatCache.set(cacheKey, formatter);
-      }
-      return formatter.format(date);
-    }
-
-    let result = '';
-    const needsDot = DOT_LANGUAGES_SET.has(lang);
-
-    if (options.weekday) {
-      result += this.formatWeekday(date, options.weekday, needsDot);
-    }
-    if (options.day === 'numeric') {
-      result += this.formatDay(date, needsDot);
-    }
-    if (options.month) {
-      result += this.formatMonth(date, options.month, needsDot);
-    }
-    if (options.year === 'numeric') {
-      result += date.getFullYear();
-    }
-
-    return result.trim();
-  }
-
-  private formatWeekday(date: Date, weekday: 'long' | 'short', needsDot: boolean): string {
-    const dayName = this.translate(`DAYS.${DAYS_OF_WEEK[date.getDay()]}`);
-    if (weekday === 'long') {
-      return `${this.capitalize(dayName)}, `;
-    }
-    const dot = needsDot ? '.' : '';
-    return `${this.capitalize(dayName.substring(0, 3))}${dot}, `;
-  }
-
-  private formatDay(date: Date, needsDot: boolean): string {
-    return `${date.getDate()}${needsDot ? '. ' : ' '}`;
-  }
-
-  private formatMonth(date: Date, month: 'long' | 'short', needsDot: boolean): string {
-    const monthName = this.translate(`MONTHS.${MONTHS_OF_YEAR[date.getMonth()]}`);
-    if (month === 'long') {
-      return `${monthName} `;
-    }
-    const dot = needsDot ? '.' : '';
-    return `${monthName.substring(0, 3)}${dot} `;
+  formatDate(date: Date, options: DateFormatOptions = {}): string {
+    return formatLocalizedDate(
+      date,
+      options,
+      this.currentLang(),
+      this.currentLocale(),
+      (key) => this.translate(key),
+      this.dateTimeFormatCache,
+    );
   }
 
   private hasCoreTranslations(dict: Record<string, unknown> | undefined): boolean {
@@ -354,7 +154,7 @@ export class LanguageService {
     return false;
   }
 
-  private async loadLanguage(lang: Language) {
+  private async loadLanguage(lang: Language): Promise<void> {
     // If already loaded (check a non-facts key usually present), skip
     if (this.hasCoreTranslations(this.translations[lang])) {
       return;
@@ -397,26 +197,16 @@ export class LanguageService {
     this.translationChanged();
     this.factsChanged();
     const dict = this.translations[lang] ?? {};
-    if (factKey) {
-      const cacheId = `${lang}:${factKey}`;
-      if (
-        !dict[factKey] &&
-        !this.factsLoaded.has(cacheId) &&
-        !this.factsLoading.has(cacheId) &&
-        FACT_KEY_LOADERS[lang]?.[factKey]
-      ) {
-        void this.loadFacts(lang, factKey);
-      }
-    } else if (
-      ALL_FACT_KEYS.some(
-        (key) =>
-          !dict[key] &&
-          !this.factsLoaded.has(`${lang}:${key}`) &&
-          !this.factsLoading.has(`${lang}:${key}`),
-      ) &&
-      FACT_KEY_LOADERS[lang]
-    ) {
-      void this.loadFacts(lang);
+    const keysToCheck = factKey ? [factKey] : ALL_FACT_KEYS;
+    const needsLoad = keysToCheck.some(
+      (key) =>
+        !dict[key] &&
+        !this.factsLoaded.has(`${lang}:${key}`) &&
+        !this.factsLoading.has(`${lang}:${key}`) &&
+        Boolean(FACT_KEY_LOADERS[lang]?.[key]),
+    );
+    if (needsLoad) {
+      void this.loadFacts(lang, factKey);
     }
     return dict;
   }
@@ -448,24 +238,7 @@ export class LanguageService {
       const entries = await Promise.all(
         keysToLoad.map(async (key) => [key, await langLoaders[key]()] as const),
       );
-      const prevDict = this.translations[lang];
-      const wasCoreLoaded = this.hasCoreTranslations(prevDict);
-      const prevLookupCache = prevDict ? this.lookupCache.get(prevDict) : undefined;
-      const merged = {
-        ...prevDict,
-        ...Object.fromEntries(entries),
-      };
-      this.translations[lang] = merged;
-      if (wasCoreLoaded) {
-        this.coreLoaded.add(merged);
-      }
-      if (prevLookupCache) {
-        this.lookupCache.set(merged, prevLookupCache);
-      }
-      for (const key of keysToLoad) {
-        this.factsLoaded.add(`${lang}:${key}`);
-      }
-      this.factsChanged.update((v) => v + 1);
+      this.mergeFactEntries(lang, entries, keysToLoad);
     } catch (error) {
       console.error(`Failed to load facts for ${lang}:`, error);
     } finally {
@@ -475,22 +248,36 @@ export class LanguageService {
     }
   }
 
+  private mergeFactEntries(
+    lang: Language,
+    entries: readonly (readonly [FactKey, unknown])[],
+    keysToLoad: readonly FactKey[],
+  ): void {
+    const prevDict = this.translations[lang];
+    const wasCoreLoaded = this.hasCoreTranslations(prevDict);
+    const prevLookupCache = prevDict ? this.lookupCache.get(prevDict) : undefined;
+    const merged = {
+      ...prevDict,
+      ...Object.fromEntries(entries),
+    };
+    this.translations[lang] = merged;
+    if (wasCoreLoaded) {
+      this.coreLoaded.add(merged);
+    }
+    if (prevLookupCache) {
+      this.lookupCache.set(merged, prevLookupCache);
+    }
+    for (const key of keysToLoad) {
+      this.factsLoaded.add(`${lang}:${key}`);
+    }
+    this.factsChanged.update((v) => v + 1);
+  }
+
   translate(key: string, params?: Record<string, string | number>): string {
     // Depend on the signal to trigger updates when translations load
     this.translationChanged();
-
-    let translation = this.translateForLanguage(key, this.currentLang());
-
-    // Replace parameters in the translation if provided
-    if (params) {
-      for (const param in params) {
-        if (Object.hasOwn(params, param)) {
-          translation = translation.replace(`{{${param}}}`, String(params[param]));
-        }
-      }
-    }
-
-    return translation;
+    const translation = this.translateForLanguage(key, this.currentLang());
+    return interpolateTranslationParams(translation, params);
   }
 
   /**
@@ -502,31 +289,19 @@ export class LanguageService {
     if (!langDict) return key;
 
     let dictCache = this.lookupCache.get(langDict);
-    if (dictCache) {
-      const cached = dictCache.get(key);
-      if (cached !== undefined) {
-        return cached;
-      }
+    const cached = dictCache?.get(key);
+    if (cached !== undefined) {
+      return cached;
     }
 
-    const keys = key.split('.');
-    let value: unknown = langDict;
-
-    for (const k of keys) {
-      if (value && typeof value === 'object') {
-        value = (value as Record<string, unknown>)[k];
-      } else {
-        return key;
-      }
-    }
-
-    if (typeof value === 'string') {
+    const resolved = resolveTranslationKey(langDict, key);
+    if (resolved !== null) {
       if (!dictCache) {
         dictCache = new Map<string, string>();
         this.lookupCache.set(langDict, dictCache);
       }
-      dictCache.set(key, value);
-      return value;
+      dictCache.set(key, resolved);
+      return resolved;
     }
 
     return key;

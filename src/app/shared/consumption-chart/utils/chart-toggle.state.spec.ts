@@ -175,4 +175,32 @@ describe('ChartToggleState', () => {
       );
     });
   });
+
+  describe('cloud-synced persistence via StorageService', () => {
+    it('should persist overlay toggles via StorageService.save with boolean values when provided', () => {
+      const local = makeStorage();
+      const syncedStorage = { save: vi.fn().mockResolvedValue(undefined) };
+      const state = new ChartToggleState(local, 'water', syncedStorage);
+
+      state.saveTrendlineVisibility(false);
+      state.saveAverageComparisonVisibility(true);
+      state.savePredictionsVisibility('total', false);
+      state.savePastForecastVisibility('total', false);
+
+      expect(syncedStorage.save).toHaveBeenCalledWith('water_chart_trendline_visible', false);
+      expect(syncedStorage.save).toHaveBeenCalledWith('water_chart_average_visible', true);
+      expect(syncedStorage.save).toHaveBeenCalledWith('water_total_show_predictions', false);
+      expect(syncedStorage.save).toHaveBeenCalledWith('water_total_show_past_forecast', false);
+      expect(local.setPreference).not.toHaveBeenCalled();
+    });
+
+    it('should parse legacy JSON-quoted boolean strings when reading preferences', () => {
+      expect(
+        new ChartToggleState(makeStorage('"true"'), 'water').getPastForecastVisibility('total'),
+      ).toBe(true);
+      expect(
+        new ChartToggleState(makeStorage('"false"'), 'water').getPastForecastVisibility('total'),
+      ).toBe(false);
+    });
+  });
 });

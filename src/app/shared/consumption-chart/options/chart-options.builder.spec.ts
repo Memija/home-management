@@ -213,9 +213,11 @@ describe('legend filter', () => {
 describe('legend click handler', () => {
   const TRANSLATIONS = {
     'CHART.CONSUMPTION_PREDICTION': 'Prediction',
+    'CHART.PAST_FORECAST': 'Past Forecast',
     'CHART.TRENDLINE': 'Trendline',
     'CHART.COUNTRY_AVERAGE': 'Average',
     'CHART.TOTAL_WEEKLY_CONSUMPTION': 'Weekly Total View',
+    'CHART.INCREMENTAL_CONSUMPTION': 'Daily Average Consumption',
     'PREDICTIONS.MIN': 'Min',
     'PREDICTIONS.MAX': 'Max',
   };
@@ -276,46 +278,60 @@ describe('legend click handler', () => {
     });
   });
 
-  describe('trendline/average sync — total view', () => {
-    it('should toggle standalone trendline and average datasets when total series is clicked', () => {
+  describe('independent legend toggling & hidden trendline extension sync', () => {
+    it('should toggle only the clicked total series without affecting trendline or average overlays', () => {
       const handler = getHandler();
       const datasets = [
         { label: 'Weekly Total View' },
         { label: 'Trendline' },
+        { label: 'Trendline', isPredictionExtension: true },
         { label: 'Average' },
-        { label: 'Kitchen Warm' },
       ];
       const chart = makeChart(datasets);
       chart.isDatasetVisible.mockReturnValue(true);
 
       handler?.({}, { datasetIndex: 0 }, { chart });
 
-      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
-      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(2, false);
-      expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(3, expect.anything());
+      expect(chart.setDatasetVisibility).toHaveBeenCalledTimes(1);
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(0, false);
     });
-  });
 
-  describe('trendline/average sync — category view', () => {
-    it('should toggle category trendline when category series is clicked', () => {
+    it('should toggle only Daily Average Consumption when total incremental series is clicked', () => {
       const handler = getHandler();
       const datasets = [
-        { label: 'Kitchen Total' },
-        { label: 'Kitchen Trendline' },
-        { label: 'Kitchen Average' },
-        { label: 'Bathroom Trendline' },
+        { label: 'Daily Average Consumption' },
+        { label: 'Trendline' },
+        { label: 'Trendline', isPredictionExtension: true },
+        { label: 'Average' },
+        { label: 'Prediction' },
       ];
       const chart = makeChart(datasets);
       chart.isDatasetVisible.mockReturnValue(true);
 
       handler?.({}, { datasetIndex: 0 }, { chart });
 
-      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
-      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(2, false);
-      expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(3, expect.anything());
+      expect(chart.setDatasetVisibility).toHaveBeenCalledTimes(1);
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(0, false);
     });
 
-    it('should not sync related datasets when a trendline itself is clicked', () => {
+    it('should toggle only the clicked category series without hiding its trendline or average', () => {
+      const handler = getHandler();
+      const datasets = [
+        { label: 'Living Room (Daily Average Consumption)', categoryId: 'room-1' },
+        { label: 'Living Room Trendline', trendlineFor: 'room-1' },
+        { label: 'Living Room Trendline', isPredictionExtension: true, trendlineFor: 'room-1' },
+        { label: 'Kitchen Average' },
+      ];
+      const chart = makeChart(datasets);
+      chart.isDatasetVisible.mockReturnValue(true);
+
+      handler?.({}, { datasetIndex: 0 }, { chart });
+
+      expect(chart.setDatasetVisibility).toHaveBeenCalledTimes(1);
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(0, false);
+    });
+
+    it('should not toggle parent data series when a trendline itself is clicked', () => {
       const handler = getHandler();
       const datasets = [{ label: 'Kitchen Total' }, { label: 'Kitchen Trendline' }];
       const chart = makeChart(datasets);
@@ -326,86 +342,87 @@ describe('legend click handler', () => {
       expect(chart.setDatasetVisibility).toHaveBeenCalledTimes(1);
       expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
     });
-  });
-});
 
-// ─── Suffix stripping in syncRelatedDatasets ──────────────────────────────────
+    it('should hide and show the future trendline extension when total trendline is toggled', () => {
+      const handler = getHandler();
+      const datasets = [
+        { label: 'Daily Average Consumption' },
+        { label: 'Trendline' },
+        { label: 'Trendline', isPredictionExtension: true },
+        { label: 'Kitchen Trendline', isPredictionExtension: true, trendlineFor: 'kitchen' },
+      ];
+      const chart = makeChart(datasets);
+      chart.isDatasetVisible.mockReturnValue(true);
 
-describe('category suffix stripping (syncRelatedDatasets)', () => {
-  const TRANSLATIONS = {
-    'CHART.CONSUMPTION_PREDICTION': 'Prediction',
-    'CHART.TRENDLINE': 'Trendline',
-    'CHART.COUNTRY_AVERAGE': 'Average',
-    'CHART.TOTAL_WEEKLY_CONSUMPTION': 'Total weekly consumption',
-    'PREDICTIONS.MIN': 'Min',
-    'PREDICTIONS.MAX': 'Max',
-  };
+      handler?.({}, { datasetIndex: 1 }, { chart });
 
-  const clickAndCapture = (clickedLabel: string, allDatasets: { label: string }[]) => {
-    const langService = makeLangService(TRANSLATIONS);
-    const options = buildChartOptions({
-      languageService: langService,
-      chartType: 'water',
-      getData: () => [],
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(2, false);
+      expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(0, expect.anything());
+      expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(3, expect.anything());
+
+      chart.setDatasetVisibility.mockClear();
+      chart.isDatasetVisible.mockReturnValue(false);
+
+      handler?.({}, { datasetIndex: 1 }, { chart });
+
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, true);
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(2, true);
     });
-    const handler = (options?.plugins as CustomChartPluginOptions)?.legend?.onClick;
 
-    const chart = makeChart(allDatasets);
-    chart.isDatasetVisible.mockReturnValue(true);
+    it('should hide only the matching category future trendline extension when a category trendline is deselected', () => {
+      const handler = getHandler();
+      const datasets = [
+        { label: 'Kitchen Warm (Daily Average Consumption)', categoryId: 'kitchenWarm' },
+        { label: 'Kitchen Warm Trendline', trendlineFor: 'kitchenWarm' },
+        {
+          label: 'Kitchen Warm Trendline',
+          isPredictionExtension: true,
+          trendlineFor: 'kitchenWarm',
+        },
+        { label: 'Bathroom Warm Trendline', trendlineFor: 'bathroomWarm' },
+        {
+          label: 'Bathroom Warm Trendline',
+          isPredictionExtension: true,
+          trendlineFor: 'bathroomWarm',
+        },
+      ];
+      const chart = makeChart(datasets);
+      chart.isDatasetVisible.mockReturnValue(true);
 
-    const clickedIndex = allDatasets.findIndex((d) => d.label === clickedLabel);
-    handler?.({}, { datasetIndex: clickedIndex }, { chart });
-    return chart;
-  };
+      handler?.({}, { datasetIndex: 1 }, { chart });
 
-  it('should strip " Total" suffix and sync trendline', () => {
-    const chart = clickAndCapture('Kitchen Total', [
-      { label: 'Kitchen Total' },
-      { label: 'Kitchen Trendline' },
-      { label: 'Bathroom Trendline' },
-    ]);
-    expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
-    expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(2, expect.anything());
-  });
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(2, false);
+      expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(0, expect.anything());
+      expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(3, expect.anything());
+      expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(4, expect.anything());
+    });
 
-  it('should strip " Gesamt" suffix and sync trendline', () => {
-    const chart = clickAndCapture('Küche Gesamt', [
-      { label: 'Küche Gesamt' },
-      { label: 'Küche Trendline' },
-      { label: 'Bad Trendline' },
-    ]);
-    expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
-    expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(2, expect.anything());
-  });
+    it('should not toggle category trendline when clicking a category prediction line', () => {
+      const handler = getHandler();
+      const datasets = [
+        { label: 'Kitchen Warm - Prediction', categoryId: 'kitchenWarm' },
+        { label: 'Min', categoryId: 'kitchenWarm' },
+        { label: 'Max', categoryId: 'kitchenWarm' },
+        { label: 'Kitchen Warm Trendline', trendlineFor: 'kitchenWarm' },
+        {
+          label: 'Kitchen Warm Trendline',
+          isPredictionExtension: true,
+          trendlineFor: 'kitchenWarm',
+        },
+      ];
+      const chart = makeChart(datasets);
+      chart.isDatasetVisible.mockReturnValue(true);
 
-  it('should use the full label as category for " Warm" detailed-view datasets', () => {
-    const chart = clickAndCapture('Kitchen Warm', [
-      { label: 'Kitchen Warm' },
-      { label: 'Kitchen Warm Trendline' },
-      { label: 'Bathroom Warm Trendline' },
-    ]);
-    expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
-    expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(2, expect.anything());
-  });
+      handler?.({}, { datasetIndex: 0 }, { chart });
 
-  it('should use the full label as category for " Kalt" detailed-view datasets', () => {
-    const chart = clickAndCapture('Kitchen Kalt', [
-      { label: 'Kitchen Kalt' },
-      { label: 'Kitchen Kalt Trendline' },
-      { label: 'Bathroom Kalt Trendline' },
-    ]);
-    expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
-    expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(2, expect.anything());
-  });
-
-  it('should use the full label as category for " Cold" detailed-view datasets', () => {
-    const chart = clickAndCapture('Kitchen Cold', [
-      { label: 'Kitchen Cold' },
-      { label: 'Kitchen Cold Trendline' },
-      { label: 'Bathroom Cold Trendline' },
-    ]);
-    expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
-    expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(2, expect.anything());
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(0, false);
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(2, false);
+      expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(3, expect.anything());
+      expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(4, expect.anything());
+    });
   });
 });
 

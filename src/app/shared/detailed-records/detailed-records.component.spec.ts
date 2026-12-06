@@ -6,6 +6,8 @@ import {
 } from './detailed-records.component';
 import { LanguageService } from '../../services/language.service';
 import { LocalStorageService } from '../../services/local-storage.service';
+import { STORAGE_SERVICE } from '../../services/storage.service';
+import { Subject } from 'rxjs';
 import { Component, Pipe, PipeTransform, signal, Input, Output, EventEmitter } from '@angular/core';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { DatePickerComponent } from '../date-picker/date-picker.component';
@@ -73,6 +75,11 @@ describe('DetailedRecordsComponent', () => {
     getPreference: ReturnType<typeof vi.fn>;
     setPreference: ReturnType<typeof vi.fn>;
   };
+  let dataRefreshedSubject: Subject<void>;
+  let storageServiceMock: {
+    save: ReturnType<typeof vi.fn>;
+    dataRefreshed$: ReturnType<Subject<void>['asObservable']>;
+  };
 
   beforeEach(async () => {
     languageServiceMock = {
@@ -88,6 +95,12 @@ describe('DetailedRecordsComponent', () => {
       setPreference: vi.fn(),
     };
 
+    dataRefreshedSubject = new Subject<void>();
+    storageServiceMock = {
+      save: vi.fn().mockResolvedValue(undefined),
+      dataRefreshed$: dataRefreshedSubject.asObservable(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [DetailedRecordsComponent],
     })
@@ -97,6 +110,7 @@ describe('DetailedRecordsComponent', () => {
       })
       .overrideProvider(LanguageService, { useValue: languageServiceMock })
       .overrideProvider(LocalStorageService, { useValue: localStorageServiceMock })
+      .overrideProvider(STORAGE_SERVICE, { useValue: storageServiceMock })
       .compileComponents();
 
     fixture = TestBed.createComponent(DetailedRecordsComponent);
@@ -208,17 +222,36 @@ describe('DetailedRecordsComponent', () => {
       expect(component['isCollapsed']()).toBe(true);
     });
 
-    it('should persist collapse state to localStorage on toggle', () => {
+    it('should persist collapse state via StorageService on toggle', () => {
       localStorageServiceMock.getPreference.mockReturnValue('true');
       fixture.componentRef.setInput('records', [makeRecord('2024-01-15')]);
       fixture.componentRef.setInput('recordType', 'heating');
       fixture.detectChanges();
 
       component['toggleCollapse']();
-      expect(localStorageServiceMock.setPreference).toHaveBeenCalledWith(
+      expect(storageServiceMock.save).toHaveBeenCalledWith(
         'detailed_records_for_heating_are_collapsed',
-        'false',
+        false,
       );
+    });
+
+    it('should restore JSON-quoted collapse state from storage', () => {
+      localStorageServiceMock.getPreference.mockReturnValue('"false"');
+      fixture.componentRef.setInput('records', []);
+      fixture.detectChanges();
+      expect(component['isCollapsed']()).toBe(false);
+    });
+
+    it('should update collapse state on dataRefreshed$', () => {
+      localStorageServiceMock.getPreference.mockReturnValue('true');
+      fixture.componentRef.setInput('records', []);
+      fixture.componentRef.setInput('recordType', 'water');
+      fixture.detectChanges();
+      expect(component['isCollapsed']()).toBe(true);
+
+      localStorageServiceMock.getPreference.mockReturnValue('false');
+      dataRefreshedSubject.next();
+      expect(component['isCollapsed']()).toBe(false);
     });
 
     it('should render record totals and reading details in collapsed preview state', () => {

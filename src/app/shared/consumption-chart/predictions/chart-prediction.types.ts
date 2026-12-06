@@ -10,6 +10,7 @@ export interface PredictionBuilderDeps {
   chartType: 'water' | 'home' | 'heating' | 'electricity';
   currentView: () => string;
   getData: () => ChartDataPoint[];
+  getFullData?: () => ChartDataPoint[];
   prediction: MultiPredictionResult | null;
   predictionPeriod: PredictionPeriod;
   showPredictions: boolean;

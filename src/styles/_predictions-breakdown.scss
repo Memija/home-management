@@ -136,12 +136,86 @@
   }
 }
 
+// ── Popover viewport containment ──────────────────────────────────────────────
+
+// On desktop & landscape mobile (> 768px), anchor right-edge popovers inward so
+// they never clip off the right edge of narrower viewports.
+@media (min-width: 769px) {
+  .predictions-section {
+    .confidence-badge:last-child,
+    .daily-avg,
+    .auto-correction-notice,
+    .category-item {
+      .info-tooltip-container .info-tooltip {
+        left: auto;
+        right: 0;
+        transform: none;
+        text-align: left;
+
+        &::after {
+          left: auto;
+          right: 5px;
+          transform: none;
+        }
+      }
+    }
+  }
+}
+
+// On touch devices, prevent sticky :hover from leaving a dismissed popover open.
+@media (hover: none) {
+  .predictions-section .info-tooltip-container:hover:not(.open) .info-tooltip {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
 // ── Responsive ────────────────────────────────────────────────────────────────
 
 @media (max-width: 768px) {
   .predictions-section {
     padding: 1.75rem 1.25rem 1.25rem;
     margin: 1.5rem auto;
+
+    // Anchor popovers to their row/card container so they always fit inside the
+    // mobile viewport regardless of which edge the info icon sits near.
+    .predictions-header,
+    .trend-row,
+    .auto-correction-notice,
+    .category-item {
+      position: relative;
+    }
+
+    .info-tooltip-container {
+      position: static;
+
+      .info-tooltip {
+        left: 0;
+        right: 0;
+        width: auto;
+        max-width: 100%;
+        transform: none;
+        margin-bottom: 0;
+        text-align: left;
+
+        &::after {
+          display: none;
+        }
+      }
+    }
+
+    .predictions-header .info-tooltip-container .info-tooltip,
+    .daily-avg .info-tooltip-container .info-tooltip,
+    .auto-correction-notice .info-tooltip-container .info-tooltip {
+      top: calc(100% + 8px);
+      bottom: auto;
+    }
+
+    .trend-indicator .info-tooltip-container .info-tooltip,
+    .category-item .info-tooltip-container .info-tooltip {
+      bottom: calc(100% + 8px);
+      top: auto;
+    }
   }
 
   .predictions-header {

@@ -5,6 +5,7 @@
   position: relative;
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   cursor: help;
 
   .info-icon {
@@ -30,12 +31,15 @@
     border-radius: 8px;
     font-size: 0.75rem;
     font-weight: 400;
+    line-height: 1.45;
     white-space: normal;
+    overflow-wrap: break-word;
     width: 220px;
     text-align: center;
     z-index: 100;
     margin-bottom: 8px;
     box-shadow: var(--shadow-lg);
+    pointer-events: none;
     transition:
       opacity 0.2s,
       visibility 0.2s;
@@ -52,8 +56,26 @@
     }
   }
 
-  &:hover .info-tooltip {
+  &:hover .info-tooltip,
+  &:focus-visible .info-tooltip,
+  &.open .info-tooltip {
     visibility: visible;
     opacity: 1;
+  }
+}
+
+button.info-tooltip-container {
+  background: transparent;
+  border: none;
+  padding: 4px;
+  margin: -4px;
+  font: inherit;
+  color: inherit;
+  line-height: 1;
+  border-radius: 4px;
+
+  &:focus-visible {
+    outline: 2px solid var(--theme-primary, $primary);
+    outline-offset: 1px;
   }
 }

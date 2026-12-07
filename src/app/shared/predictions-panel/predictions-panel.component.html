@@ -24,19 +24,23 @@
             }
           }
         </span>
-        <span class="info-tooltip-container">
-          <lucide-icon [img]="InfoIcon" size="14" class="info-icon"></lucide-icon>
-          <span class="info-tooltip">{{ 'PREDICTIONS.CONFIDENCE_INFO' | translate }}</span>
-        </span>
+        <ng-container
+          *ngTemplateOutlet="
+            infoTooltip;
+            context: { id: 'confidence', textKey: 'PREDICTIONS.CONFIDENCE_INFO' }
+          "
+        ></ng-container>
       </div>
       @if (pred.accuracyPercentage) {
         <div [class]="'confidence-badge accuracy-badge ' + accuracyClass()">
           <lucide-icon [img]="TargetIcon" [size]="14"></lucide-icon>
           <span>{{ 'PREDICTIONS.ACCURACY' | translate }}: {{ pred.accuracyPercentage }}%</span>
-          <span class="info-tooltip-container">
-            <lucide-icon [img]="InfoIcon" size="14" class="info-icon"></lucide-icon>
-            <span class="info-tooltip">{{ 'PREDICTIONS.ACCURACY_INFO' | translate }}</span>
-          </span>
+          <ng-container
+            *ngTemplateOutlet="
+              infoTooltip;
+              context: { id: 'accuracy', textKey: 'PREDICTIONS.ACCURACY_INFO' }
+            "
+          ></ng-container>
         </div>
       }
     </div>
@@ -61,10 +65,12 @@
         @if (pred.trendPercentage !== undefined) {
           <span class="trend-percent">{{ pred.trendPercentage }}%</span>
         }
-        <span class="info-tooltip-container">
-          <lucide-icon [img]="InfoIcon" size="14" class="info-icon"></lucide-icon>
-          <span class="info-tooltip">{{ 'PREDICTIONS.TREND_INFO' | translate }}</span>
-        </span>
+        <ng-container
+          *ngTemplateOutlet="
+            infoTooltip;
+            context: { id: 'trend', textKey: 'PREDICTIONS.TREND_INFO' }
+          "
+        ></ng-container>
       </div>
 
       <div class="daily-avg">
@@ -73,10 +79,12 @@
           >{{ 'PREDICTIONS.DAILY_AVERAGE' | translate }}:
           <strong>{{ pred.averageDaily }} {{ pred.unit }}</strong></span
         >
-        <span class="info-tooltip-container">
-          <lucide-icon [img]="InfoIcon" size="14" class="info-icon"></lucide-icon>
-          <span class="info-tooltip">{{ 'PREDICTIONS.AVERAGE_DAILY_INFO' | translate }}</span>
-        </span>
+        <ng-container
+          *ngTemplateOutlet="
+            infoTooltip;
+            context: { id: 'daily-avg', textKey: 'PREDICTIONS.AVERAGE_DAILY_INFO' }
+          "
+        ></ng-container>
       </div>
     </div>
 
@@ -84,10 +92,12 @@
       <div class="auto-correction-notice">
         <lucide-icon [img]="RefreshCcwIcon" [size]="14"></lucide-icon>
         <span>{{ 'PREDICTIONS.AUTO_CORRECTED' | translate: corrParams }}</span>
-        <span class="info-tooltip-container">
-          <lucide-icon [img]="InfoIcon" size="14" class="info-icon"></lucide-icon>
-          <span class="info-tooltip">{{ 'PREDICTIONS.AUTO_CORRECTED_INFO' | translate }}</span>
-        </span>
+        <ng-container
+          *ngTemplateOutlet="
+            infoTooltip;
+            context: { id: 'auto-corrected', textKey: 'PREDICTIONS.AUTO_CORRECTED_INFO' }
+          "
+        ></ng-container>
       </div>
     }
 
@@ -236,10 +246,12 @@
                       <lucide-icon [img]="MinusIcon" [size]="14"></lucide-icon>
                     }
                   }
-                  <span class="info-tooltip-container">
-                    <lucide-icon [img]="InfoIcon" size="14" class="info-icon"></lucide-icon>
-                    <span class="info-tooltip">{{ 'PREDICTIONS.TREND_INFO' | translate }}</span>
-                  </span>
+                  <ng-container
+                    *ngTemplateOutlet="
+                      infoTooltip;
+                      context: { id: 'category-' + cat.key, textKey: 'PREDICTIONS.TREND_INFO' }
+                    "
+                  ></ng-container>
                 </span>
               </div>
             </div>
@@ -258,3 +270,17 @@
     </div>
   }
 </section>
+
+<ng-template #infoTooltip let-id="id" let-textKey="textKey">
+  <button
+    type="button"
+    class="info-tooltip-container"
+    [class.open]="isTooltipOpen(id)"
+    [attr.aria-label]="textKey | translate"
+    [attr.aria-expanded]="isTooltipOpen(id)"
+    (click)="toggleTooltip(id, $event)"
+  >
+    <lucide-icon [img]="InfoIcon" size="14" class="info-icon" aria-hidden="true"></lucide-icon>
+    <span class="info-tooltip" role="tooltip">{{ textKey | translate }}</span>
+  </button>
+</ng-template>

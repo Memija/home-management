@@ -546,4 +546,87 @@ describe('PredictionsPanelComponent', () => {
       expect(trendPercent.nativeElement.textContent).toContain('15%');
     });
   });
+
+  // -------------------------------------------------------------------------
+  // Info popovers (accessibility & tap-to-toggle)
+  // -------------------------------------------------------------------------
+
+  describe('Info Popovers', () => {
+    beforeEach(() => {
+      setComponentInput(
+        component,
+        'prediction',
+        buildMultiPrediction(
+          { accuracyPercentage: 85, appliedCorrection: 1.08 },
+          { kitchen: buildPrediction({ trend: 'rising' }) },
+        ),
+      );
+      fixture.detectChanges();
+    });
+
+    it('should render accessible button triggers for all info popovers', () => {
+      const buttons = fixture.debugElement.queryAll(By.css('button.info-tooltip-container'));
+      // confidence, accuracy, trend, daily-avg, auto-corrected, category-kitchen
+      expect(buttons).toHaveLength(6);
+
+      for (const btn of buttons) {
+        const el = btn.nativeElement as HTMLButtonElement;
+        expect(el.type).toBe('button');
+        expect(el.getAttribute('aria-label')).toBeTruthy();
+        expect(el.getAttribute('aria-expanded')).toBe('false');
+        expect(el.querySelector('.info-tooltip[role="tooltip"]')).toBeTruthy();
+      }
+    });
+
+    it('should toggle a popover open and closed on click', () => {
+      const buttons = fixture.debugElement.queryAll(By.css('button.info-tooltip-container'));
+      const confidenceBtn = buttons[0].nativeElement as HTMLButtonElement;
+
+      confidenceBtn.click();
+      fixture.detectChanges();
+      expect(confidenceBtn.classList.contains('open')).toBe(true);
+      expect(confidenceBtn.getAttribute('aria-expanded')).toBe('true');
+
+      confidenceBtn.click();
+      fixture.detectChanges();
+      expect(confidenceBtn.classList.contains('open')).toBe(false);
+      expect(confidenceBtn.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('should switch the active popover when another info button is clicked', () => {
+      const buttons = fixture.debugElement.queryAll(By.css('button.info-tooltip-container'));
+      const confidenceBtn = buttons[0].nativeElement as HTMLButtonElement;
+      const accuracyBtn = buttons[1].nativeElement as HTMLButtonElement;
+
+      confidenceBtn.click();
+      fixture.detectChanges();
+      expect(confidenceBtn.classList.contains('open')).toBe(true);
+
+      accuracyBtn.click();
+      fixture.detectChanges();
+      expect(confidenceBtn.classList.contains('open')).toBe(false);
+      expect(accuracyBtn.classList.contains('open')).toBe(true);
+    });
+
+    it('should close the active popover on outside click and Escape key', () => {
+      const buttons = fixture.debugElement.queryAll(By.css('button.info-tooltip-container'));
+      const noticeBtn = buttons[4].nativeElement as HTMLButtonElement;
+
+      noticeBtn.click();
+      fixture.detectChanges();
+      expect(noticeBtn.classList.contains('open')).toBe(true);
+
+      document.body.click();
+      fixture.detectChanges();
+      expect(noticeBtn.classList.contains('open')).toBe(false);
+
+      noticeBtn.click();
+      fixture.detectChanges();
+      expect(noticeBtn.classList.contains('open')).toBe(true);
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      fixture.detectChanges();
+      expect(noticeBtn.classList.contains('open')).toBe(false);
+    });
+  });
 });

@@ -382,7 +382,7 @@ We warmly welcome contributions from the community!
 This project is licensed under the **Prosperity Public License 3.0.0**.
 
 - **✅ Non-Commercial Use**: Completely free and open for personal, educational, and non-profit use.
-- **⚠️ Commercial Use**: Includes a **30-day trial period**. Subsequent commercial use requires a dedicated license.
-- **💡 Revenue Exemption**: Commercial licenses are only required for organizations or individuals whose gross annual revenue exceeds **$50,000 USD**.
+- **⚠️ Commercial Use**: Includes a **30-day trial period**. Any subsequent commercial use requires a separate written Commercial License Agreement.
+- **🤝 Custom Licensing**: Commercial terms and pricing are negotiated individually on a case-by-case basis depending on your use case and requirements.
 
 For complete license terms, see [LICENSE.md](./LICENSE.md) and [COMMERCIAL.md](./COMMERCIAL.md).

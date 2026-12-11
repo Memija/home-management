@@ -15,8 +15,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DOCUMENT } from '@angular/common';
-import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration } from 'chart.js';
+import { ChartCanvasDirective } from './directives/chart-canvas.directive';
 import {
   CircleQuestionMark,
   LucideAngularModule,
@@ -55,7 +55,6 @@ import {
 import {
   clearChartActiveElements,
   ensureChartPluginsRegistered,
-  ensureZoomPluginLoaded,
 } from './utils/chart-registration.utils';
 import {
   computeActiveChartOverlays,
@@ -73,7 +72,7 @@ const orEmptyArray = <T>(val: T[] | null | undefined): T[] => val || [];
   selector: 'app-consumption-chart',
   standalone: true,
   imports: [
-    BaseChartDirective,
+    ChartCanvasDirective,
     TranslatePipe,
     LucideAngularModule,
     HelpModalComponent,
@@ -85,7 +84,7 @@ const orEmptyArray = <T>(val: T[] | null | undefined): T[] => val || [];
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConsumptionChartComponent implements OnInit, OnDestroy {
-  @ViewChild(BaseChartDirective) chart?: BaseChartDirective;
+  @ViewChild(ChartCanvasDirective) chart?: ChartCanvasDirective;
   @ViewChild('chartWrapper') chartWrapperRef?: ElementRef<HTMLDivElement>;
 
   readonly data = input<ChartDataPoint[], ChartDataPoint[] | null | undefined>([], {
@@ -293,7 +292,6 @@ export class ConsumptionChartComponent implements OnInit, OnDestroy {
     this.granularity.set(this.toggleState.getGranularity());
     document.addEventListener('fullscreenchange', this.onFullscreenChange);
     document.addEventListener('webkitfullscreenchange', this.onFullscreenChange);
-    ensureZoomPluginLoaded(() => this.chart?.update('none'));
   }
 
   private syncOverlayTogglesFromStorage(): void {

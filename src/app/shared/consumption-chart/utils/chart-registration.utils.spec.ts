@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { BaseChartDirective } from 'ng2-charts';
+import { ChartCanvasDirective } from '../directives/chart-canvas.directive';
 import { clearChartActiveElements, ensureChartPluginsRegistered } from './chart-registration.utils';
 
 describe('chart-registration.utils', () => {
@@ -21,7 +21,7 @@ describe('chart-registration.utils', () => {
         tooltip: { setActiveElements: tooltipSetActive },
         update,
       },
-    } as unknown as BaseChartDirective);
+    } as unknown as ChartCanvasDirective);
 
     expect(setActiveElements).toHaveBeenCalledWith([]);
     expect(tooltipSetActive).toHaveBeenCalledWith([], { x: 0, y: 0 });

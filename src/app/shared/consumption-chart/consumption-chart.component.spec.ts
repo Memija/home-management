@@ -6,7 +6,7 @@ import { LocalStorageService } from '../../services/local-storage.service';
 import { STORAGE_SERVICE } from '../../services/storage.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { HelpModalComponent } from '../help-modal/help-modal.component';
-import { BaseChartDirective } from 'ng2-charts';
+import { ChartCanvasDirective } from './directives/chart-canvas.directive';
 import {
   Pipe,
   PipeTransform,
@@ -120,7 +120,7 @@ describe('ConsumptionChartComponent', () => {
       imports: [ConsumptionChartComponent],
     })
       .overrideComponent(ConsumptionChartComponent, {
-        remove: { imports: [TranslatePipe, HelpModalComponent, BaseChartDirective] },
+        remove: { imports: [TranslatePipe, HelpModalComponent, ChartCanvasDirective] },
         add: { imports: [MockTranslatePipe, MockHelpModalComponent, MockBaseChartDirective] },
       })
       .overrideProvider(LanguageService, { useValue: languageServiceMock })
@@ -390,7 +390,7 @@ describe('ConsumptionChartComponent', () => {
     it('should call chart resetZoom when chart is available', () => {
       initWithDefaults();
       const mockChart = { config: { type: 'bar' }, chart: { resetZoom: vi.fn() } };
-      component['chart'] = mockChart as unknown as BaseChartDirective;
+      component['chart'] = mockChart as unknown as ChartCanvasDirective;
 
       component['resetZoom']();
       expect(mockChart.chart.resetZoom).toHaveBeenCalled();
@@ -405,7 +405,7 @@ describe('ConsumptionChartComponent', () => {
 
     it('should not throw when chart.chart is undefined', () => {
       initWithDefaults();
-      component['chart'] = {} as unknown as BaseChartDirective;
+      component['chart'] = {} as unknown as ChartCanvasDirective;
 
       expect(() => component['resetZoom']()).not.toThrow();
     });
@@ -651,7 +651,7 @@ describe('ConsumptionChartComponent', () => {
       }) as unknown as typeof window.setTimeout);
 
       const mockChart = { update: vi.fn() };
-      component['chart'] = mockChart as unknown as BaseChartDirective;
+      component['chart'] = mockChart as unknown as ChartCanvasDirective;
 
       expect(component['isControlsHidden']()).toBe(false);
 
@@ -817,7 +817,7 @@ describe('ConsumptionChartComponent', () => {
           tooltip: { setActiveElements: tooltipSetActive },
           update,
         },
-      } as unknown as BaseChartDirective;
+      } as unknown as ChartCanvasDirective;
 
       component['activeMobileReadout'].set({
         dateText: 'Feb 15, 2026',

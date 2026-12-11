@@ -3,27 +3,20 @@ import { PdfService } from './pdf.service';
 import { LanguageService } from './language.service';
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 
-// Define mocks at top level for vi.mock hoisting
-// Using var to ensure visibility if hoisted, though lazy import should be fine
 const mockJsPDFConstructor = vi.fn();
 const mockAutoTable = vi.fn();
 
-vi.mock('jspdf', () => ({
-  jsPDF: class {
-    constructor(...args: unknown[]) {
-      return mockJsPDFConstructor(...args);
-    }
-  },
-}));
-
-vi.mock('jspdf-autotable', () => ({
-  default: mockAutoTable,
-}));
+class MockPdfDocument {
+  constructor(...args: unknown[]) {
+    return mockJsPDFConstructor(...args);
+  }
+}
 
 interface MockDoc {
   addImage: import('vitest').Mock;
   setFontSize: import('vitest').Mock;
   setFont: import('vitest').Mock;
+  registerFont: import('vitest').Mock;
   setTextColor: import('vitest').Mock;
   text: import('vitest').Mock;
   save: import('vitest').Mock;
@@ -88,6 +81,7 @@ describe('PdfService', () => {
       addImage: vi.fn(),
       setFontSize: vi.fn(),
       setFont: vi.fn(),
+      registerFont: vi.fn(),
       setTextColor: vi.fn(),
       text: vi.fn(),
       save: vi.fn(),
@@ -107,6 +101,10 @@ describe('PdfService', () => {
       providers: [PdfService, { provide: LanguageService, useValue: mockLanguageService }],
     });
     service = TestBed.inject(PdfService);
+    (service as unknown as { pdfLibsPromise: Promise<unknown> }).pdfLibsPromise = Promise.resolve({
+      PdfDocument: MockPdfDocument,
+      renderPdfTable: mockAutoTable,
+    });
 
     // Spy on console.warn to suppress expected warnings
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -234,6 +232,26 @@ describe('PdfService', () => {
           typeof args[0] === 'string' && (args[0] as string).startsWith('Erstellt am'),
       );
       expect(generatedText).toBeDefined();
+    });
+
+    it('should register loaded Unicode TrueType fonts on the PDF document when available', async () => {
+      const mockRegular = { id: 'regular' };
+      const mockBold = { id: 'bold' };
+      const loadPdfFontPair = vi.fn().mockResolvedValue({ regular: mockRegular, bold: mockBold });
+      (service as unknown as { pdfLibsPromise: Promise<unknown> }).pdfLibsPromise = Promise.resolve(
+        {
+          PdfDocument: MockPdfDocument,
+          renderPdfTable: mockAutoTable,
+          loadPdfFontPair,
+        },
+      );
+      mockLanguageService.currentLang.mockReturnValue('sr');
+
+      await service.exportWaterToPdf([], 'sr-water.pdf');
+
+      expect(loadPdfFontPair).toHaveBeenCalledWith('sr', expect.any(String));
+      expect(mockDoc.registerFont).toHaveBeenCalledWith('regular', mockRegular);
+      expect(mockDoc.registerFont).toHaveBeenCalledWith('bold', mockBold);
     });
 
     it('should handle image loading error gracefully', async () => {
@@ -560,6 +578,26 @@ describe('PdfService', () => {
       expect(options.headStyles.fillColor).toEqual([255, 193, 7]);
       expect(options.headStyles.textColor).toBe(0); // Black text on amber
       expect(options.theme).toBe('striped');
+    });
+
+    it('should register loaded Unicode TrueType fonts on the PDF document when available', async () => {
+      const mockRegular = { id: 'regular' };
+      const mockBold = { id: 'bold' };
+      const loadPdfFontPair = vi.fn().mockResolvedValue({ regular: mockRegular, bold: mockBold });
+      (service as unknown as { pdfLibsPromise: Promise<unknown> }).pdfLibsPromise = Promise.resolve(
+        {
+          PdfDocument: MockPdfDocument,
+          renderPdfTable: mockAutoTable,
+          loadPdfFontPair,
+        },
+      );
+      mockLanguageService.currentLang.mockReturnValue('sr');
+
+      await service.exportWaterToPdf([], 'sr-water.pdf');
+
+      expect(loadPdfFontPair).toHaveBeenCalledWith('sr', expect.any(String));
+      expect(mockDoc.registerFont).toHaveBeenCalledWith('regular', mockRegular);
+      expect(mockDoc.registerFont).toHaveBeenCalledWith('bold', mockBold);
     });
 
     it('should handle image loading error gracefully', async () => {

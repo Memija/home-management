@@ -19,26 +19,31 @@ import {
 
 /**
  * Service for generating PDF exports of consumption records.
- * Uses dynamic loading of jsPDF to minimize initial bundle size.
+ * Dynamically loads the zero-dependency PDF writer to minimize initial bundle size.
  */
 @Injectable({ providedIn: 'root' })
 export class PdfService {
   private readonly languageService = inject(LanguageService);
   private pdfLibsPromise: Promise<{
-    jsPDF: (typeof import('jspdf'))['jsPDF'];
-    autoTable: (typeof import('jspdf-autotable'))['default'];
+    PdfDocument: (typeof import('../utils/pdf-document'))['PdfDocument'];
+    renderPdfTable: (typeof import('../utils/pdf-table'))['renderPdfTable'];
+    loadPdfFontPair?: (typeof import('../utils/pdf-font-loader'))['loadPdfFontPair'];
   }> | null = null;
 
   private getPdfLibs(): Promise<{
-    jsPDF: (typeof import('jspdf'))['jsPDF'];
-    autoTable: (typeof import('jspdf-autotable'))['default'];
+    PdfDocument: (typeof import('../utils/pdf-document'))['PdfDocument'];
+    renderPdfTable: (typeof import('../utils/pdf-table'))['renderPdfTable'];
+    loadPdfFontPair?: (typeof import('../utils/pdf-font-loader'))['loadPdfFontPair'];
   }> {
-    this.pdfLibsPromise ??= Promise.all([import('jspdf'), import('jspdf-autotable')]).then(
-      ([{ jsPDF }, autoTableModule]) => ({
-        jsPDF,
-        autoTable: autoTableModule.default,
-      }),
-    );
+    this.pdfLibsPromise ??= Promise.all([
+      import('../utils/pdf-document'),
+      import('../utils/pdf-table'),
+      import('../utils/pdf-font-loader'),
+    ]).then(([{ PdfDocument }, { renderPdfTable }, { loadPdfFontPair }]) => ({
+      PdfDocument,
+      renderPdfTable,
+      loadPdfFontPair,
+    }));
     return this.pdfLibsPromise;
   }
 
@@ -51,32 +56,47 @@ export class PdfService {
   }
 
   /**
-   * Create a landscape jsPDF document and render the report header
+   * Create a landscape PDF document and render the report header
    */
   private async createDocumentWithHeader(
     titleKey: string,
     themeColor: [number, number, number],
+    sampleText?: string,
   ): Promise<{
-    doc: import('jspdf').jsPDF;
-    autoTable: (typeof import('jspdf-autotable'))['default'];
+    doc: import('../utils/pdf-document').PdfWriter;
+    autoTable: (typeof import('../utils/pdf-table'))['renderPdfTable'];
   }> {
     const logoPromise = loadImageAsBase64('/assets/logo-128.png');
     logoPromise.catch(() => undefined);
-    const { jsPDF, autoTable } = await this.getPdfLibs();
-    const doc = new jsPDF('landscape');
+    const { PdfDocument, renderPdfTable, loadPdfFontPair } = await this.getPdfLibs();
+    const doc = new PdfDocument('landscape');
+
+    const title = this.languageService.translate(titleKey);
+    const appName = this.languageService.translate('FOOTER.APP_NAME');
+    const fontSample = [appName, title, sampleText ?? ''].join(' ');
+    const fonts = loadPdfFontPair
+      ? await loadPdfFontPair(this.languageService.currentLang(), fontSample)
+      : null;
+
+    if (fonts) {
+      doc.registerFont?.('regular', fonts.regular);
+      if (fonts.bold) {
+        doc.registerFont?.('bold', fonts.bold);
+      }
+    }
 
     const generatedOn = this.languageService.translate('PDF.GENERATED_ON');
     const generatedText = `${generatedOn}: ${new Date().toLocaleDateString(this.languageService.currentLocale())}`;
 
     await renderPdfReportHeader(doc, {
-      appName: this.languageService.translate('FOOTER.APP_NAME'),
-      title: this.languageService.translate(titleKey),
+      appName,
+      title,
       generatedText,
       themeColor,
       logoPromise,
     });
 
-    return { doc, autoTable };
+    return { doc, autoTable: renderPdfTable };
   }
 
   /**
@@ -148,7 +168,11 @@ export class PdfService {
     roomNames: string[],
     filename = 'heating-consumption.pdf',
   ): Promise<void> {
-    const { doc, autoTable } = await this.createDocumentWithHeader('HEATING.TITLE', [245, 124, 0]);
+    const { doc, autoTable } = await this.createDocumentWithHeader(
+      'HEATING.TITLE',
+      [245, 124, 0],
+      roomNames.join(' '),
+    );
     const sortedRecords = sortRecordsByDateAsc(records);
 
     const headers = [

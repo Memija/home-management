@@ -1,4 +1,6 @@
 import { ConsumptionRecord, parseSafeDate } from '../models/records.model';
+import type { PdfWriter } from './pdf-document';
+import { decodeImagePixelsFromCanvas, registerDecodedImageForDataUrl } from './pdf-encoding';
 
 const imageBase64Cache = new WeakMap<typeof Image, Map<string, Promise<string>>>();
 
@@ -27,7 +29,12 @@ export function loadImageAsBase64(url: string): Promise<string> {
       const ctx = canvas.getContext('2d');
       if (ctx) {
         ctx.drawImage(img, 0, 0);
-        resolve(canvas.toDataURL('image/png'));
+        const dataUrl = canvas.toDataURL('image/png');
+        const decoded = decodeImagePixelsFromCanvas(canvas);
+        if (decoded) {
+          registerDecodedImageForDataUrl(dataUrl, decoded);
+        }
+        resolve(dataUrl);
       } else {
         urlCache?.delete(url);
         reject(new Error('Could not get canvas context'));
@@ -74,7 +81,7 @@ export function sortRecordsByDateAsc<T extends { date: Date }>(records: T[]): T[
  * Render the standard PDF header (logo, app name, report title, and generated date)
  */
 export async function renderPdfReportHeader(
-  doc: import('jspdf').jsPDF,
+  doc: PdfWriter,
   options: {
     appName: string;
     title: string;
@@ -110,7 +117,7 @@ export async function renderPdfReportHeader(
 /**
  * Render centered `i / N` page numbers across all pages of a jsPDF document
  */
-export function renderPdfPageNumbers(doc: import('jspdf').jsPDF): void {
+export function renderPdfPageNumbers(doc: PdfWriter): void {
   const pageCount = doc.getNumberOfPages();
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i);
@@ -188,7 +195,7 @@ export function drawHeatingYearSeparator(
     section: string;
     row: { index: number };
     column: { index: number };
-    doc: import('jspdf').jsPDF;
+    doc: PdfWriter;
     cell: { y: number };
   },
   sortedRecords: { date: Date }[],

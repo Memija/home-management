@@ -1,4 +1,4 @@
-import type { jsPDF } from 'jspdf';
+import type { PdfWriter } from './pdf-document';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConsumptionRecord } from '../models/records.model';
 import {
@@ -13,7 +13,7 @@ import {
 } from './pdf.utils';
 
 interface MockPdfSpies {
-  doc: jsPDF;
+  doc: PdfWriter;
   addImage: ReturnType<typeof vi.fn>;
   setFontSize: ReturnType<typeof vi.fn>;
   setFont: ReturnType<typeof vi.fn>;
@@ -45,7 +45,7 @@ function createMockPdfDoc(pageCount = 1, width = 297, height = 210): MockPdfSpie
 
   return {
     ...spies,
-    doc: spies as unknown as jsPDF,
+    doc: spies as unknown as PdfWriter,
   };
 }
 

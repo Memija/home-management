@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { AuthService } from './auth.service';
-import { Auth } from '@angular/fire/auth';
 import { PLATFORM_ID } from '@angular/core';
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 
@@ -117,11 +116,7 @@ describe('AuthService', () => {
   const setupTestBed = (platformId = 'browser') => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [
-        AuthService,
-        { provide: Auth, useValue: authMock },
-        { provide: PLATFORM_ID, useValue: platformId },
-      ],
+      providers: [AuthService, { provide: PLATFORM_ID, useValue: platformId }],
     });
     service = TestBed.inject(AuthService);
   };

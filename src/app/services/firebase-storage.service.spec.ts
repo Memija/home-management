@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { FirebaseStorageService } from './firebase-storage.service';
-import { Firestore } from '@angular/fire/firestore';
 import { AuthService } from './auth.service';
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { PLATFORM_ID } from '@angular/core';
@@ -57,7 +56,6 @@ describe('FirebaseStorageService', () => {
     TestBed.configureTestingModule({
       providers: [
         FirebaseStorageService,
-        { provide: Firestore, useValue: firestoreMock },
         { provide: AuthService, useValue: authServiceMock },
         { provide: PLATFORM_ID, useValue: 'browser' },
       ],
@@ -106,7 +104,6 @@ describe('FirebaseStorageService', () => {
       TestBed.configureTestingModule({
         providers: [
           FirebaseStorageService,
-          { provide: Firestore, useValue: firestoreMock },
           { provide: AuthService, useValue: authServiceMock },
           { provide: PLATFORM_ID, useValue: 'server' },
         ],

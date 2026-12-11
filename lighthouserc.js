@@ -9,7 +9,6 @@ if (!chromePath) {
   }
 }
 
-/** @type {import('@lhci/cli').LhciConfig} */
 module.exports = {
   ci: {
     collect: {

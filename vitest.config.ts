@@ -8,7 +8,11 @@ function inlineAngularTemplates() {
     name: 'inline-angular-templates',
     enforce: 'pre' as const,
     transform(code: string, id: string) {
-      if (id.endsWith('.ts') && !id.endsWith('.spec.ts') && code.includes('@Component')) {
+      if (
+        id.endsWith('.ts') &&
+        !id.endsWith('.spec.ts') &&
+        (code.includes('@Component') || code.includes('@Directive'))
+      ) {
         let newCode = code;
 
         // Inline templateUrl
@@ -89,14 +93,6 @@ export default defineConfig({
       reporter: ['lcov', 'text-summary'],
       reportsDirectory: './coverage/home-management',
     },
-    reporters: ['default', 'vitest-sonar-reporter'],
-    outputFile: {
-      'vitest-sonar-reporter': './coverage/home-management/sonar-report.xml',
-    },
-  },
-  resolve: {
-    alias: {
-      '@angular/animations': './node_modules/@angular/animations/fesm2022/animations.mjs',
-    },
+    reporters: ['default'],
   },
 });

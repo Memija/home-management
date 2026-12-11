@@ -5,6 +5,7 @@ import {
   crosshairGuidePlugin,
   registerChartPlugins,
 } from './chart-plugins';
+import { chartZoomPanPlugin } from './chart-zoom-pan.plugin';
 import { Chart } from 'chart.js';
 import { DynamicHeatingRecord } from '../../../models/records.model';
 
@@ -678,7 +679,8 @@ describe('Chart Plugins', () => {
       expect(registerSpy).toHaveBeenCalledWith(summerSunPlugin);
       expect(registerSpy).toHaveBeenCalledWith(newYearMarkerPlugin);
       expect(registerSpy).toHaveBeenCalledWith(crosshairGuidePlugin);
-      expect(registerSpy).toHaveBeenCalledTimes(3);
+      expect(registerSpy).toHaveBeenCalledWith(chartZoomPanPlugin);
+      expect(registerSpy).toHaveBeenCalledTimes(4);
 
       registerSpy.mockRestore();
     });

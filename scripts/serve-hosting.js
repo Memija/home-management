@@ -1,156 +1,242 @@
 /**
  * Serves the production build the same way Firebase Hosting does in production.
  *
- * Uses superstatic (the engine behind `firebase serve` / the Hosting emulator) with the
- * `hosting` section of firebase.json, so cleanUrls, trailingSlash, rewrites (SPA fallback
- * to index.csr.html, prerendered pages) and response headers (CSP, caching, ...) all match
- * what users receive. Lighthouse CI audits this server instead of the Express SSR server,
- * which is never deployed.
+ * Pure Node.js implementation (zero third-party dependencies) of the `hosting`
+ * section of firebase.json: cleanUrls, trailingSlash redirects, static files,
+ * rewrites, response headers, and gzip/brotli compression.
  *
  * Usage: node scripts/serve-hosting.js   (PORT defaults to 4000)
  */
-const fs = require('fs');
-const path = require('path');
-const { minimatch } = require('minimatch');
-const superstaticPatterns = require('superstatic/lib/utils/patterns');
-const superstaticServer = require('superstatic').server;
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const zlib = require('node:zlib');
+const {
+  DEFAULT_CONFIG_PATH,
+  toUrlGlob,
+  globToRegExp,
+  matchesRule,
+  collectMatchingHeaders,
+  normalizeHeaderRules,
+  createHeadersMiddleware,
+  stripJsonComments,
+  loadHostingConfig,
+} = require('./hosting-rules.js');
 
 const DEFAULT_PORT = 4000;
-const DEFAULT_CONFIG_PATH = path.resolve(process.cwd(), 'firebase.json');
 const READY_MESSAGE = 'Firebase Hosting emulation listening on';
+const MIN_COMPRESS_BYTES = 1024;
 
-/**
- * Converts a firebase.json `source` glob to an absolute URL glob ("**" -> "/**").
- * Always uses forward slashes: superstatic's `glob-slasher` relies on `path.join`,
- * which produces backslashes on Windows and breaks glob matching.
- * @param {string} source - Glob or URL path
- * @returns {string} Forward-slashed absolute URL glob
- */
-function toUrlGlob(source) {
-  const normalized = source.replace(/\\/g, '/');
-  const negated = normalized.startsWith('!');
-  const slashed = path.posix.join('/', negated ? normalized.slice(1) : normalized);
-  return negated ? `!${slashed}` : slashed;
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.htm': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.wasm': 'application/wasm',
+  '.map': 'application/json; charset=utf-8',
+  '.traineddata': 'application/octet-stream',
+};
+
+const COMPRESSIBLE_RE =
+  /^(?:text\/|application\/(?:javascript|json|xml|manifest\+json|wasm)|image\/svg\+xml)/i;
+
+function resolveSafeFile(publicDir, urlPath) {
+  const relative = urlPath.replace(/^\/+/, '');
+  const fullPath = path.resolve(publicDir, relative);
+  if (fullPath !== publicDir && !fullPath.startsWith(publicDir + path.sep)) {
+    return null;
+  }
+  try {
+    return fs.statSync(fullPath).isFile() ? fullPath : null;
+  } catch {
+    return null;
+  }
 }
 
-/**
- * Evaluates whether a redirect, rewrite, or header rule matches a request path.
- * Replaces superstatic's built-in `configMatcher` so that:
- * 1. Windows backslashes from `glob-slasher` are normalized to forward slashes.
- * 2. `minimatch@10` is used instead of superstatic's nested `minimatch@6`, which
- *    crashes on `{a,b}` brace globs when `brace-expansion@5` is installed.
- * @param {string} urlPath - Request URL pathname
- * @param {{ glob?: string, source?: string, regex?: string }} rule - Hosting rule
- * @returns {boolean} True when the rule applies to `urlPath`
- */
-function matchesRule(urlPath, rule) {
-  const cleanPath = toUrlGlob(urlPath);
-  const glob = rule.glob || rule.source;
-  if (glob) {
-    return minimatch(cleanPath, toUrlGlob(glob));
+function resolveStaticAsset(publicDir, pathname, cleanUrls) {
+  if (pathname === '/' || pathname.endsWith('/')) {
+    return resolveSafeFile(publicDir, path.posix.join(pathname, 'index.html'));
   }
-  if (rule.regex) {
-    return superstaticPatterns.createRaw(rule.regex).test(cleanPath);
+
+  const exact = resolveSafeFile(publicDir, pathname);
+  if (exact) return exact;
+
+  if (cleanUrls) {
+    const withHtml = resolveSafeFile(publicDir, `${pathname}.html`);
+    if (withHtml) return withHtml;
+  }
+
+  return resolveSafeFile(publicDir, path.posix.join(pathname, 'index.html'));
+}
+
+function compressBody(rawBody, contentType, acceptEncoding) {
+  if (rawBody.length < MIN_COMPRESS_BYTES || !COMPRESSIBLE_RE.test(contentType)) {
+    return { body: rawBody, encoding: null };
+  }
+  if (/\bbr\b/i.test(acceptEncoding)) {
+    return { body: zlib.brotliCompressSync(rawBody), encoding: 'br' };
+  }
+  if (/\bgzip\b/i.test(acceptEncoding)) {
+    return { body: zlib.gzipSync(rawBody), encoding: 'gzip' };
+  }
+  return { body: rawBody, encoding: null };
+}
+
+function sendFileResponse({ req, res, filePath, statusCode, headerRules, pathname }) {
+  const rawBody = fs.readFileSync(filePath);
+  const defaultType =
+    MIME_TYPES[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
+
+  res.setHeader('Content-Type', defaultType);
+  for (const { key, value } of collectMatchingHeaders(pathname, headerRules)) {
+    res.setHeader(key, value);
+  }
+
+  const effectiveType = String(res.getHeader('Content-Type') || defaultType);
+  const { body, encoding } = compressBody(
+    rawBody,
+    effectiveType,
+    String(req.headers['accept-encoding'] || ''),
+  );
+  if (encoding) {
+    res.setHeader('Content-Encoding', encoding);
+    res.setHeader('Vary', 'Accept-Encoding');
+  }
+
+  res.setHeader('Content-Length', body.length);
+  res.writeHead(statusCode);
+  res.end(req.method === 'HEAD' ? undefined : body);
+}
+
+function sendTextStatus(res, statusCode, message) {
+  res.writeHead(statusCode, { 'Content-Type': 'text/plain; charset=utf-8' });
+  res.end(message);
+}
+
+function tryHandleRedirect(res, pathname, search, redirects, trailingSlash) {
+  for (const redirect of redirects) {
+    if (matchesRule(pathname, redirect) && redirect.destination) {
+      res.writeHead(redirect.type || 301, { Location: redirect.destination });
+      res.end();
+      return true;
+    }
+  }
+  if (trailingSlash === false && pathname.length > 1 && pathname.endsWith('/')) {
+    res.writeHead(301, { Location: pathname.replace(/\/+$/, '') + search });
+    res.end();
+    return true;
   }
   return false;
 }
 
-superstaticPatterns.configMatcher = matchesRule;
-
-/**
- * Creates middleware applying firebase.json `headers` rules to matching responses.
- * Headers are set right before the response head is written so they override
- * defaults (e.g. Content-Type), mirroring Firebase Hosting.
- * @param {{ source?: string, regex?: string, headers?: { key: string, value: string }[] }[]} rules
- * @returns {(req: import('http').IncomingMessage, res: import('http').ServerResponse, next: () => void) => void}
- */
-function createHeadersMiddleware(rules = []) {
-  const normalizedRules = rules.map((rule) => ({
-    ...rule,
-    source: rule.source ? toUrlGlob(rule.source) : undefined,
-  }));
-
-  return (req, res, next) => {
-    const pathname = new URL(req.url ?? '/', 'http://localhost').pathname;
-    const headers = normalizedRules
-      .filter((rule) => matchesRule(pathname, rule))
-      .flatMap((rule) => rule.headers ?? []);
-
-    if (headers.length > 0) {
-      const writeHead = res.writeHead;
-      res.writeHead = function (...args) {
-        headers.forEach(({ key, value }) => this.setHeader(key, value));
-        return writeHead.apply(this, args);
-      };
+function tryHandleRewrite({ req, res, pathname, rewrites, publicDir, cleanUrls, headerRules }) {
+  for (const rewrite of rewrites) {
+    if (!matchesRule(pathname, rewrite) || !rewrite.destination) continue;
+    const isNotFound = path.posix.basename(rewrite.destination) === '404.html';
+    const destFile = resolveStaticAsset(publicDir, rewrite.destination, cleanUrls);
+    if (destFile) {
+      sendFileResponse({
+        req,
+        res,
+        filePath: destFile,
+        statusCode: isNotFound ? 404 : 200,
+        headerRules,
+        pathname,
+      });
+      return true;
     }
-    next();
+    if (isNotFound) {
+      sendTextStatus(res, 404, 'Not Found');
+      return true;
+    }
+  }
+  return false;
+}
+
+function buildHostingContext(hosting, publicDir) {
+  return {
+    publicDir,
+    cleanUrls: Boolean(hosting.cleanUrls),
+    trailingSlash: hosting.trailingSlash,
+    redirects: Array.isArray(hosting.redirects) ? hosting.redirects : [],
+    rewrites: Array.isArray(hosting.rewrites) ? hosting.rewrites : [],
+    headerRules: normalizeHeaderRules(hosting.headers),
   };
 }
 
-/**
- * Removes `//` and `/* *\/` comments from JSONC text (firebase.json allows comments)
- * while leaving string contents such as URLs untouched.
- * @param {string} text - JSON text that may contain comments
- * @returns {string} Plain JSON text
- */
-function stripJsonComments(text) {
-  let result = '';
-  let inString = false;
-  let i = 0;
-
-  while (i < text.length) {
-    const char = text[i];
-    const next = text[i + 1];
-
-    if (inString) {
-      result += char;
-      if (char === '\\') {
-        result += next ?? '';
-        i += 2;
-        continue;
-      }
-      inString = char !== '"';
-      i++;
-    } else if (char === '"') {
-      inString = true;
-      result += char;
-      i++;
-    } else if (char === '/' && next === '/') {
-      while (i < text.length && text[i] !== '\n') i++;
-    } else if (char === '/' && next === '*') {
-      const end = text.indexOf('*/', i + 2);
-      i = end === -1 ? text.length : end + 2;
-    } else {
-      result += char;
-      i++;
-    }
+function decodeRequestPath(rawUrl) {
+  const parsedUrl = new URL(rawUrl ?? '/', 'http://localhost');
+  try {
+    return { pathname: decodeURIComponent(parsedUrl.pathname), search: parsedUrl.search };
+  } catch {
+    return null;
   }
-
-  return result;
 }
 
-/**
- * Reads the single-site `hosting` configuration from firebase.json.
- * @param {string} [configPath] - Path to firebase.json
- * @returns {Record<string, unknown>} Hosting configuration
- */
-function loadHostingConfig(configPath = DEFAULT_CONFIG_PATH) {
-  const raw = fs.readFileSync(configPath, 'utf8');
-  const { hosting } = JSON.parse(stripJsonComments(raw));
-
-  if (!hosting || Array.isArray(hosting) || typeof hosting.public !== 'string') {
-    throw new Error(`Expected a single "hosting" entry with a "public" directory in ${configPath}`);
+function sendNotFoundResponse(req, res, ctx, pathname) {
+  const notFoundFile = resolveSafeFile(ctx.publicDir, '/404.html');
+  if (notFoundFile) {
+    sendFileResponse({
+      req,
+      res,
+      filePath: notFoundFile,
+      statusCode: 404,
+      headerRules: ctx.headerRules,
+      pathname,
+    });
+    return;
   }
-  return hosting;
+  sendTextStatus(res, 404, 'Not Found');
+}
+
+function handleHostingRequest(req, res, ctx) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    return sendTextStatus(res, 405, 'Method Not Allowed');
+  }
+  const target = decodeRequestPath(req.url);
+  if (!target) return sendTextStatus(res, 400, 'Bad Request');
+
+  const { pathname, search } = target;
+  if (tryHandleRedirect(res, pathname, search, ctx.redirects, ctx.trailingSlash)) return;
+
+  const staticFile = resolveStaticAsset(ctx.publicDir, pathname, ctx.cleanUrls);
+  if (staticFile) {
+    return sendFileResponse({
+      req,
+      res,
+      filePath: staticFile,
+      statusCode: 200,
+      headerRules: ctx.headerRules,
+      pathname,
+    });
+  }
+
+  if (tryHandleRewrite({ req, res, pathname, ...ctx })) return;
+  sendNotFoundResponse(req, res, ctx, pathname);
+}
+
+function createHostingRequestHandler(hosting, publicDir) {
+  const ctx = buildHostingContext(hosting, publicDir);
+  return (req, res) => handleHostingRequest(req, res, ctx);
 }
 
 /**
  * Starts a local server that mirrors Firebase Hosting for the given config.
- * @param {object} [options]
- * @param {number} [options.port] - Port to listen on (0 picks a free port)
- * @param {string} [options.configPath] - Path to firebase.json
- * @param {string} [options.cwd] - Directory the hosting `public` path is relative to
- * @returns {Promise<import('http').Server>} The listening server
  */
 function startHostingServer({
   port = DEFAULT_PORT,
@@ -166,27 +252,13 @@ function startHostingServer({
     );
   }
 
-  const app = superstaticServer({
-    port,
-    hostname: 'localhost',
-    cwd,
-    config: hosting,
-    compression: true,
-    // superstatic's default stack, with the header step replaced by the cross-platform one
-    stack: [
-      'protect',
-      'redirects',
-      createHeadersMiddleware(hosting.headers),
-      'env',
-      'files',
-      'rewrites',
-      'missing',
-    ],
-  });
-
+  const server = http.createServer(createHostingRequestHandler(hosting, publicDir));
   return new Promise((resolve, reject) => {
-    const server = app.listen(() => resolve(server));
     server.once('error', reject);
+    server.listen(port, 'localhost', () => {
+      server.off('error', reject);
+      resolve(server);
+    });
   });
 }
 
@@ -205,6 +277,7 @@ if (require.main === module) {
 module.exports = {
   stripJsonComments,
   toUrlGlob,
+  globToRegExp,
   matchesRule,
   createHeadersMiddleware,
   loadHostingConfig,

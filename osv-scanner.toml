@@ -1,22 +1,6 @@
 # OSV-Scanner Configuration
 # https://google.github.io/osv-scanner/configuration/
 
-# extract-zip: Transitive dev dependency of @lhci/cli (Lighthouse CI)
-# Unmaintained upstream; no patched npm release available; used solely for local/CI browser extraction.
-[[IgnoredVulns]]
-id = "CVE-2026-56876"
-reason = "Dev-only dependency in @lhci/cli for Lighthouse audits; no upstream npm patch available; not bundled in production."
-
-[[IgnoredVulns]]
-id = "CVE-2026-19693"
-reason = "Dev-only dependency in @lhci/cli for Lighthouse audits; no upstream npm patch available; not bundled in production."
-
-# uuid: Transitive dev dependency in sockjs and @lhci/cli
-# Vulnerability only affects v3/v5/v6 when custom buffer is passed with offset; dev tools only invoke uuid.v4().
-[[IgnoredVulns]]
-id = "CVE-2026-41907"
-reason = "Dev-only dependency in sockjs and @lhci/cli; vulnerable buffer APIs are never invoked (only uuid.v4 is called)."
-
 # xlsx (SheetJS): False positive
 # Package is loaded directly from official vendor CDN release (https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz)
 # which includes upstream security patches for prototype pollution and ReDoS.
@@ -27,4 +11,3 @@ reason = "False positive: project uses official vendor release xlsx 0.20.3 conta
 [[IgnoredVulns]]
 id = "CVE-2023-30533"
 reason = "False positive: project uses official vendor release xlsx 0.20.3 containing upstream patches."
-

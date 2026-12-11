@@ -228,11 +228,11 @@ Navigate to **Water**, **Electricity**, or **Heating** from the dashboard:
 
    Open your browser at `http://localhost:4200/`. The app reloads automatically on code changes.
 
-4. **Run Server-Side Rendering (SSR) locally:**
+4. **Preview the production static & prerendered build locally:**
 
    ```bash
    npm run build
-   npm run serve:ssr
+   npm run serve:hosting
    ```
 
 ---
@@ -244,8 +244,7 @@ Navigate to **Water**, **Electricity**, or **Heating** from the dashboard:
 | **Development**  | `npm start`                                   | Launches local development server                                               |
 |                  | `npm run start:contact-api`                   | Runs local `/api/contact` Cloudflare Worker dev server on port `8787`           |
 |                  | `npm run watch`                               | Builds application in watch mode for development                                |
-|                  | `npm run build`                               | Builds SSR/SSG application bundle, client fallback, and `sitemap.xml`           |
-|                  | `npm run serve:ssr`                           | Serves SSR production build with Node Express server                            |
+|                  | `npm run build`                               | Builds static prerendered bundle, client fallback, and `sitemap.xml`            |
 |                  | `npm run serve:hosting`                       | Serves production build locally via Firebase Hosting emulation                  |
 |                  | `npm run config:generate`                     | Generates Firebase runtime configuration from environment variables             |
 | **Code Quality** | `npm run lint`                                | Lints TypeScript and HTML via `angular-eslint` & `eslint`                       |

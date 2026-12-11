@@ -88,7 +88,7 @@
         (clearScrub)="clearMobileScrub()"
       />
       <div class="chart-container">
-        <canvas baseChart [data]="chartData()" [options]="chartOptions()" type="line"> </canvas>
+        <canvas appBaseChart [data]="chartData()" [options]="chartOptions()" type="line"> </canvas>
       </div>
       <p class="zoom-hint">
         <span class="zoom-hint-desktop">{{ 'CHART.ZOOM_HINT' | translate }}</span>

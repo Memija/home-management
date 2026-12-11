@@ -5,6 +5,7 @@ import path from 'path';
 import {
   stripJsonComments,
   toUrlGlob,
+  matchesRule,
   loadHostingConfig,
   startHostingServer,
 } from './serve-hosting.js';
@@ -19,6 +20,24 @@ describe('serve-hosting', () => {
 
     it('should keep negation in front of the slashed glob', () => {
       expect(toUrlGlob('!**/*.html')).toBe('!/**/*.html');
+    });
+  });
+
+  describe('matchesRule', () => {
+    it('should match firebase.json extglob, brace, dotfile, and negation patterns', () => {
+      expect(matchesRule('/main.js', { source: '**/*.@(js|css)' })).toBe(true);
+      expect(matchesRule('/assets/app.css', { source: '**/*.@(js|css)' })).toBe(true);
+      expect(matchesRule('/about', { source: '**/*.@(js|css)' })).toBe(false);
+      expect(matchesRule('/secret.env', { source: '**/*.{env,json,yml}' })).toBe(true);
+      expect(matchesRule('/dir/config.yml', { source: '**/*.{env,json,yml}' })).toBe(true);
+      expect(matchesRule('/.env', { source: '**/.*' })).toBe(true);
+      expect(matchesRule('/sub/.htaccess', { source: '**/.*' })).toBe(true);
+      expect(matchesRule('/de', { source: '/@(bs|de|id|pl|sr)' })).toBe(true);
+      expect(matchesRule('/fr', { source: '/@(bs|de|id|pl|sr)' })).toBe(false);
+      expect(matchesRule('/dashboard/water', { source: '/dashboard/**' })).toBe(true);
+      expect(matchesRule('/dashboard', { source: '/dashboard/**' })).toBe(false);
+      expect(matchesRule('/index.html', { source: '!**/*.html' })).toBe(false);
+      expect(matchesRule('/main.js', { source: '!**/*.html' })).toBe(true);
     });
   });
 
@@ -142,6 +161,11 @@ describe('serve-hosting', () => {
     it('should let configured headers override default response headers', async () => {
       const response = await fetch(`${baseUrl}/about`);
       expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    });
+
+    it('should return 404 for sensitive file patterns rewritten to /404.html', async () => {
+      const response = await fetch(`${baseUrl}/secrets.env`);
+      expect(response.status).toBe(404);
     });
 
     it('should reject when the build output is missing', async () => {

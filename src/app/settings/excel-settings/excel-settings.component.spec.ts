@@ -1,5 +1,3 @@
-import 'zone.js';
-import 'zone.js/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ExcelSettingsComponent } from './excel-settings.component';
 import { ExcelSettingsService, ExcelSettings } from '../../services/excel-settings.service';

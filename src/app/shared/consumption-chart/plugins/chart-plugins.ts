@@ -1,4 +1,5 @@
 import { Chart } from 'chart.js';
+import { chartZoomPanPlugin } from './chart-zoom-pan.plugin';
 import {
   AppChartDataset,
   DynamicHeatingRecord,
@@ -467,4 +468,5 @@ export function registerChartPlugins(): void {
   Chart.register(summerSunPlugin);
   Chart.register(newYearMarkerPlugin);
   Chart.register(crosshairGuidePlugin);
+  Chart.register(chartZoomPanPlugin);
 }

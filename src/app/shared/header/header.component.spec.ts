@@ -9,7 +9,6 @@ import { LanguageService } from '../../services/language.service';
 import { AuthService } from '../../services/auth.service';
 import { HybridStorageService } from '../../services/hybrid-storage.service';
 import { signal, computed, Component, NO_ERRORS_SCHEMA } from '@angular/core';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { LanguageSwitcherComponent } from '../../components/language-switcher/language-switcher.component';
 import { AuthButtonComponent } from '../../components/auth-button/auth-button.component';
 
@@ -73,7 +72,7 @@ describe('HeaderComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [HeaderComponent, NoopAnimationsModule],
+      imports: [HeaderComponent],
       schemas: [NO_ERRORS_SCHEMA],
       providers: [
         { provide: Router, useValue: routerSpy },
@@ -419,7 +418,7 @@ describe('HeaderComponent', () => {
       ]);
 
       await TestBed.configureTestingModule({
-        imports: [HeaderComponent, NoopAnimationsModule],
+        imports: [HeaderComponent],
         providers: [
           { provide: Router, useValue: { url: '/dashboard', navigate: navigateSpy } },
           {

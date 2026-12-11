@@ -340,7 +340,7 @@ function runAll() {
     { name: 'NPM Audit', cmd: 'npm audit --audit-level=critical' },
     {
       name: 'CycloneDX SBOM',
-      cmd: 'npx --no-install cyclonedx-npm --ignore-npm-errors --output-file cyclonedx.sbom.json',
+      cmd: 'node scripts/generate-sbom.js --output-file cyclonedx.sbom.json',
     },
     { name: 'Trivy Scan', tool: 'trivy' },
     { name: 'OSV Scanner', tool: 'osv' },

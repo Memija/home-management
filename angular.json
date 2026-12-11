@@ -42,24 +42,11 @@
             ],
             "styles": ["src/styles.scss"],
             "server": "src/main.server.ts",
-            "outputMode": "server",
-            "ssr": {
-              "entry": "src/server.ts"
-            },
+            "outputMode": "static",
             "stylePreprocessorOptions": {
               "includePaths": ["src/styles"]
             },
             "allowedCommonJsDependencies": [
-              "jspdf",
-              "jspdf-autotable",
-              "html2canvas",
-              "canvg",
-              "dompurify",
-              "fflate",
-              "rgbcolor",
-              "raf",
-              "core-js",
-              "hammerjs",
               "@grpc/grpc-js",
               "@grpc/proto-loader",
               "tesseract.js",

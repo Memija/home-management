@@ -1098,5 +1098,27 @@ describe('DetailedRecordsComponent', () => {
       await harness.clickDeleteRecord(0);
       expect(deleteSpy).toHaveBeenCalledWith(records[0]);
     });
+
+    it('should render accessible reset filters button when filter is active and clear filters on click', async () => {
+      const records = [
+        makeWaterRecord('2025-01-15', 10, 20, 15, 25),
+        makeWaterRecord('2026-02-15', 12, 22, 16, 26),
+      ];
+      fixture.componentRef.setInput('records', records);
+
+      expect(await harness.hasResetFiltersButton()).toBe(false);
+
+      component['searchYear'].set(2026);
+      fixture.detectChanges();
+
+      expect(await harness.hasResetFiltersButton()).toBe(true);
+      expect(await harness.getResetFiltersAriaLabel()).toBe('HOME.RESET_FILTERS');
+      expect(await harness.getRecordCount()).toBe(1);
+
+      await harness.clickResetFilters();
+
+      expect(await harness.hasResetFiltersButton()).toBe(false);
+      expect(await harness.getRecordCount()).toBe(2);
+    });
   });
 });

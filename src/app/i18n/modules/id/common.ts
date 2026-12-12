@@ -48,10 +48,11 @@ export const common = {
   FOOTER: {
     APP_NAME: 'Manajemen Rumah',
     SUPPORT_PROJECT: 'Dukung Proyek Ini',
+    BENCHMARKS: 'Tolok Ukur Negara',
     CHANGELOG: 'Riwayat Perubahan',
     RELEASE_PLAN: 'Fitur Mendatang',
     CONTRIBUTE: 'Berkontribusi',
-    PRIVACY_POLICY: 'Kebijakan Privasi',
+    PRIVACY_POLICY: 'Privasi & Ketentuan Hukum',
     VERSION: 'Versi {{version}}',
   },
   CHANGELOG: {
@@ -111,6 +112,9 @@ export const common = {
     FEATURE_13_TITLE: 'Perencana Keluarga & Sekolah',
     FEATURE_13_DESC:
       'Atur jadwal keluarga, jadwal pelajaran sekolah, dan rutinitas rumah tangga yang berulang di satu tempat. Tetapkan jadwal untuk anggota keluarga guna mempermudah koordinasi harian.',
+    FEATURE_14_TITLE: 'Buku Harian Rumah & Keluarga',
+    FEATURE_14_DESC:
+      'Simpan jurnal kronologis terpadu untuk seluruh rumah tangga Anda. Abadikan momen keluarga sehari-hari dan liburan, tulis catatan pribadi untuk masing-masing anggota keluarga, serta catat perbaikan rumah, renovasi, atau servis peralatan dalam satu lini masa yang mudah dicari.',
     CTA_TEXT:
       'Dukungan Anda membantu kami membangun fitur-fitur ini lebih cepat. Terima kasih telah menjadi bagian dari komunitas kami!',
     BACK_TO_HOME: 'Kembali ke Beranda',
@@ -395,7 +399,12 @@ export const common = {
     NOT_ENOUGH_DATA: 'Tambahkan minimal 4 pembacaan untuk membuka prediksi pintar',
   },
   PDF: {
+    DATE: 'Tanggal',
     GENERATED_ON: 'Dibuat pada',
     DIFFERENCE: 'Selisih',
+    PERIOD: 'Periode',
+    READINGS: 'Pembacaan',
+    TOTAL_CONSUMPTION: 'Total Konsumsi',
+    UNIT_LITERS: 'L',
   },
 };

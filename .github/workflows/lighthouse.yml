@@ -34,11 +34,11 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci --legacy-peer-deps
+        run: npm ci
 
       - name: Build Project
         run: npm run build
@@ -103,11 +103,11 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci --legacy-peer-deps
+        run: npm ci
 
       - name: Download Build Artifact
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
@@ -172,11 +172,11 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci --legacy-peer-deps
+        run: npm ci
 
       - name: Download Build Artifact
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
@@ -184,9 +184,9 @@ jobs:
           name: lighthouse-dist-artifact
           path: dist/home-management/
 
-      - name: Start Express SSR Server
+      - name: Start Firebase Hosting Emulation Server
         run: |
-          node dist/home-management/server/server.mjs &
+          node scripts/serve-hosting.js &
           node -e '
             const start = Date.now();
             async function wait() {
@@ -194,13 +194,13 @@ jobs:
                 try {
                   const res = await fetch("http://localhost:4000/");
                   if (res.ok) {
-                    console.log("SSR server is ready on http://localhost:4000");
+                    console.log("Hosting server is ready on http://localhost:4000");
                     process.exit(0);
                   }
                 } catch {}
                 await new Promise(r => setTimeout(r, 500));
               }
-              console.error("SSR server timed out after 30s");
+              console.error("Hosting server timed out after 30s");
               process.exit(1);
             }
             wait();

@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { FirebaseStorageService } from './firebase-storage.service';
-import { Firestore } from '@angular/fire/firestore';
 import { AuthService } from './auth.service';
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { PLATFORM_ID } from '@angular/core';
@@ -13,6 +12,12 @@ const mockDeleteDoc = vi.fn();
 const mockCollection = vi.fn();
 const mockGetDocs = vi.fn();
 const mockDeleteField = vi.fn();
+const mockBatchDelete = vi.fn();
+const mockBatchCommit = vi.fn().mockResolvedValue(undefined);
+const mockWriteBatch = vi.fn().mockReturnValue({
+  delete: mockBatchDelete,
+  commit: mockBatchCommit,
+});
 
 let globalFirestoreMock: Record<string, unknown> = {};
 
@@ -26,6 +31,7 @@ vi.mock('firebase/firestore', () => ({
   collection: (...args: unknown[]) => mockCollection(...args),
   getDocs: (...args: unknown[]) => mockGetDocs(...args),
   deleteField: () => mockDeleteField(),
+  writeBatch: (...args: unknown[]) => mockWriteBatch(...args),
 }));
 
 vi.mock('firebase/app', () => ({
@@ -50,7 +56,6 @@ describe('FirebaseStorageService', () => {
     TestBed.configureTestingModule({
       providers: [
         FirebaseStorageService,
-        { provide: Firestore, useValue: firestoreMock },
         { provide: AuthService, useValue: authServiceMock },
         { provide: PLATFORM_ID, useValue: 'browser' },
       ],
@@ -60,6 +65,11 @@ describe('FirebaseStorageService', () => {
 
     // Reset mocks
     vi.clearAllMocks();
+    mockBatchCommit.mockResolvedValue(undefined);
+    mockWriteBatch.mockReturnValue({
+      delete: mockBatchDelete,
+      commit: mockBatchCommit,
+    });
   });
 
   afterEach(() => {
@@ -94,7 +104,6 @@ describe('FirebaseStorageService', () => {
       TestBed.configureTestingModule({
         providers: [
           FirebaseStorageService,
-          { provide: Firestore, useValue: firestoreMock },
           { provide: AuthService, useValue: authServiceMock },
           { provide: PLATFORM_ID, useValue: 'server' },
         ],
@@ -261,8 +270,10 @@ describe('FirebaseStorageService', () => {
 
       await service.deleteAllUserData();
 
-      expect(mockDeleteDoc).toHaveBeenCalledWith('ref1');
-      expect(mockDeleteDoc).toHaveBeenCalledWith('ref2');
+      expect(mockWriteBatch).toHaveBeenCalledWith(firestoreMock);
+      expect(mockBatchDelete).toHaveBeenCalledWith('ref1');
+      expect(mockBatchDelete).toHaveBeenCalledWith('ref2');
+      expect(mockBatchCommit).toHaveBeenCalled();
     });
   });
   describe('Sync Metadata', () => {

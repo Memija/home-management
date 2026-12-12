@@ -1,5 +1,3 @@
-import 'zone.js';
-import 'zone.js/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ExcelSettingsComponent } from './excel-settings.component';
 import { ExcelSettingsService, ExcelSettings } from '../../services/excel-settings.service';
@@ -7,6 +5,8 @@ import { ExcelValidationService } from '../../services/excel-validation.service'
 import { ExcelImportService, ImportError } from '../../services/excel-import.service';
 import { LanguageService } from '../../services/language.service';
 import { LocalStorageService } from '../../services/local-storage.service';
+import { STORAGE_SERVICE } from '../../services/storage.service';
+import { Subject } from 'rxjs';
 import { FileStorageService } from '../../services/file-storage.service';
 import { HeatingRoomsService } from '../../services/heating-rooms.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
@@ -132,6 +132,11 @@ describe('ExcelSettingsComponent', () => {
     getPreference: ReturnType<typeof vi.fn>;
     setPreference: ReturnType<typeof vi.fn>;
   };
+  let dataRefreshedSubject: Subject<void>;
+  let storageServiceMock: {
+    save: ReturnType<typeof vi.fn>;
+    dataRefreshed$: ReturnType<Subject<void>['asObservable']>;
+  };
   let fileStorageServiceMock: {
     exportData: ReturnType<typeof vi.fn>;
     importFromFile: ReturnType<typeof vi.fn>;
@@ -179,6 +184,12 @@ describe('ExcelSettingsComponent', () => {
       setPreference: vi.fn(),
     };
 
+    dataRefreshedSubject = new Subject<void>();
+    storageServiceMock = {
+      save: vi.fn().mockResolvedValue(undefined),
+      dataRefreshed$: dataRefreshedSubject.asObservable(),
+    };
+
     fileStorageServiceMock = {
       exportData: vi.fn().mockResolvedValue(undefined),
       importFromFile: vi.fn().mockResolvedValue(makeSettings()),
@@ -216,6 +227,7 @@ describe('ExcelSettingsComponent', () => {
       .overrideProvider(ExcelImportService, { useValue: importServiceMock })
       .overrideProvider(LanguageService, { useValue: languageServiceMock })
       .overrideProvider(LocalStorageService, { useValue: localStorageServiceMock })
+      .overrideProvider(STORAGE_SERVICE, { useValue: storageServiceMock })
       .overrideProvider(FileStorageService, { useValue: fileStorageServiceMock })
       .overrideProvider(HeatingRoomsService, { useValue: heatingRoomsServiceMock })
       .compileComponents();
@@ -321,17 +333,28 @@ describe('ExcelSettingsComponent', () => {
       expect(component['isPreviewCollapsed']()).toBe(false);
     });
 
-    it('should save default collapsed state to localStorage when no preference exists', () => {
+    it('should save default collapsed state locally without pushing to cloud when no preference exists', () => {
       expect(localStorageServiceMock.setPreference).toHaveBeenCalledWith(
         'excel_preview_is_collapsed',
         'false',
       );
+      expect(storageServiceMock.save).not.toHaveBeenCalled();
     });
 
     it('should load collapsed state as true from localStorage', async () => {
       localStorageServiceMock.getPreference.mockReturnValue('true');
 
       // Re-create component to test constructor logic
+      const newFixture = TestBed.createComponent(ExcelSettingsComponent);
+      const newComponent = newFixture.componentInstance;
+      newFixture.detectChanges();
+
+      expect(newComponent['isPreviewCollapsed']()).toBe(true);
+    });
+
+    it('should load JSON-quoted collapsed state from localStorage', async () => {
+      localStorageServiceMock.getPreference.mockReturnValue('"true"');
+
       const newFixture = TestBed.createComponent(ExcelSettingsComponent);
       const newComponent = newFixture.componentInstance;
       newFixture.detectChanges();
@@ -347,6 +370,15 @@ describe('ExcelSettingsComponent', () => {
       newFixture.detectChanges();
 
       expect(newComponent['isPreviewCollapsed']()).toBe(false);
+    });
+
+    it('should reload collapsed state when dataRefreshed$ emits', () => {
+      expect(component['isPreviewCollapsed']()).toBe(false);
+
+      localStorageServiceMock.getPreference.mockReturnValue('true');
+      dataRefreshedSubject.next();
+
+      expect(component['isPreviewCollapsed']()).toBe(true);
     });
   });
 
@@ -365,21 +397,15 @@ describe('ExcelSettingsComponent', () => {
       expect(component['isPreviewCollapsed']()).toBe(false);
     });
 
-    it('should save collapsed state to localStorage', () => {
+    it('should persist collapsed state via StorageService', () => {
       component['togglePreview']();
-      expect(localStorageServiceMock.setPreference).toHaveBeenCalledWith(
-        'excel_preview_is_collapsed',
-        'true',
-      );
+      expect(storageServiceMock.save).toHaveBeenCalledWith('excel_preview_is_collapsed', true);
     });
 
-    it('should save expanded state to localStorage', () => {
+    it('should persist expanded state via StorageService', () => {
       component['isPreviewCollapsed'].set(true);
       component['togglePreview']();
-      expect(localStorageServiceMock.setPreference).toHaveBeenCalledWith(
-        'excel_preview_is_collapsed',
-        'false',
-      );
+      expect(storageServiceMock.save).toHaveBeenCalledWith('excel_preview_is_collapsed', false);
     });
   });
 

@@ -278,6 +278,23 @@ describe('PredictionService', () => {
       expect(result).not.toBeNull();
       expect(result!.total.trendPercentage).toBeGreaterThanOrEqual(0);
     });
+
+    it('should exclude confirmed room spikes when ignoredSpikes is provided and isolate cache entries', () => {
+      const records: DynamicHeatingRecord[] = [
+        { date: new Date('2026-01-01T12:00:00Z'), rooms: { living: 100, spare: 0 } },
+        { date: new Date('2026-01-11T12:00:00Z'), rooms: { living: 200, spare: 0 } },
+        { date: new Date('2026-01-21T12:00:00Z'), rooms: { living: 300, spare: 0 } },
+        { date: new Date('2026-01-31T12:00:00Z'), rooms: { living: 400, spare: 500 } },
+        { date: new Date('2026-02-10T12:00:00Z'), rooms: { living: 500, spare: 500 } },
+      ];
+
+      const unadjusted = service.predictHeating(records);
+      const adjusted = service.predictHeating(records, [{ date: '2026-01-31', roomId: 'spare' }]);
+
+      expect(unadjusted?.total.trend).toBe('rising');
+      expect(adjusted?.total.trend).toBe('stable');
+      expect(adjusted?.total.trendPercentage).toBe(0);
+    });
   });
 
   // --- Confidence scoring ---

@@ -1,6 +1,10 @@
 @use 'sass:color';
 @use 'variables' as *;
 
+:host {
+  display: block;
+}
+
 // Address Section - Uses unified white card pattern
 .section {
   background: var(--card-bg);

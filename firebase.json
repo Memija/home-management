@@ -143,7 +143,7 @@
         ]
       },
       {
-        "source": "**/*.@(png|jpg|jpeg|gif|svg|webp|ico|woff|woff2)",
+        "source": "**/*.@(png|jpg|jpeg|gif|svg|webp|ico|woff|woff2|ttf)",
         "headers": [
           {
             "key": "Cache-Control",
@@ -156,7 +156,7 @@
         ]
       },
       {
-        "source": "@(manifest.webmanifest|robots.txt|sitemap.xml)",
+        "source": "@(manifest.webmanifest|robots.txt|sitemap.xml|llms.txt|llms-full.txt)",
         "headers": [
           {
             "key": "Cache-Control",
@@ -193,6 +193,45 @@
             "value": "same-origin"
           }
         ]
+      },
+      {
+        "source": "/dashboard",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          },
+          {
+            "key": "Cross-Origin-Resource-Policy",
+            "value": "same-origin"
+          }
+        ]
+      },
+      {
+        "source": "/dashboard/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          },
+          {
+            "key": "Cross-Origin-Resource-Policy",
+            "value": "same-origin"
+          }
+        ]
+      },
+      {
+        "source": "/@(bs|de|id|pl|sr)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          },
+          {
+            "key": "Cross-Origin-Resource-Policy",
+            "value": "same-origin"
+          }
+        ]
       }
     ],
     "rewrites": [
@@ -210,10 +249,11 @@
       },
       {
         "source": "**",
-        "destination": "/index.html"
+        "destination": "/index.csr.html"
       }
     ],
-    "cleanUrls": true
+    "cleanUrls": true,
+    "trailingSlash": false
   },
   "firestore": {
     "rules": "firestore.rules"

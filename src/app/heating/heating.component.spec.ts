@@ -8,11 +8,16 @@ import { HeatingFactsService } from '../services/heating-facts.service';
 import { ConsumptionPreferencesService } from '../services/consumption-preferences.service';
 import { ChartCalculationService } from '../services/chart-calculation.service';
 import { LocalStorageService } from '../services/local-storage.service';
+import { STORAGE_SERVICE } from '../services/storage.service';
+import { Subject } from 'rxjs';
 import { HeatingRoomUtilsService } from '../services/heating-room-utils.service';
 import { LanguageService } from '../services/language.service';
 import { ExcelSettingsService } from '../services/excel-settings.service';
 import { DynamicHeatingRecord } from '../models/records.model';
 import { HouseholdService } from '../services/household.service';
+import { NotificationService } from '../services/notification.service';
+import { PredictionService } from '../services/prediction.service';
+import { DemoService } from '../services/demo.service';
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 
 describe('HeatingComponent', () => {
@@ -26,9 +31,17 @@ describe('HeatingComponent', () => {
   let mockPreferencesService: Partial<ConsumptionPreferencesService>;
   let mockChartCalculationService: Partial<ChartCalculationService>;
   let mockLocalStorageService: Partial<LocalStorageService>;
+  let dataRefreshedSubject: Subject<void>;
+  let mockStorageService: {
+    save: ReturnType<typeof vi.fn>;
+    dataRefreshed$: ReturnType<Subject<void>['asObservable']>;
+  };
   let mockRoomUtilsService: Partial<HeatingRoomUtilsService>;
   let mockLanguageService: Partial<LanguageService>;
   let mockExcelSettingsService: Partial<ExcelSettingsService>;
+  let mockNotificationService: { setConfirmedHeatingSpikes: ReturnType<typeof vi.fn> };
+  let mockPredictionService: { predictHeating: ReturnType<typeof vi.fn> };
+  let mockDemoService: { isDemoMode: WritableSignal<boolean> };
 
   const createMockRecord = (
     overrides: Partial<DynamicHeatingRecord> = {},
@@ -61,6 +74,10 @@ describe('HeatingComponent', () => {
       errorDetails: signal(''),
       errorInstructions: signal<string[]>([]),
       errorType: signal<'error' | 'warning'>('error'),
+      showDeleteModal: signal(false),
+      recordToDelete: signal<DynamicHeatingRecord | null>(null),
+      showDeleteAllModal: signal(false),
+      recordsToDelete: signal<DynamicHeatingRecord[]>([]),
       loadData: vi.fn(),
       importData: vi.fn(),
       confirmImport: vi.fn(),
@@ -74,6 +91,19 @@ describe('HeatingComponent', () => {
       saveRecord: vi.fn(),
       deleteRecord: vi.fn(),
       deleteRecords: vi.fn(),
+      confirmDelete: vi.fn(() => {
+        const rec = mockDataService.recordToDelete?.();
+        if (rec) {
+          void mockDataService.deleteRecord?.(rec);
+        }
+        mockDataService.showDeleteModal?.set(false);
+        mockDataService.recordToDelete?.set(null);
+      }),
+      confirmDeleteAll: vi.fn(() => {
+        void mockDataService.deleteRecords?.(mockDataService.recordsToDelete?.() ?? []);
+        mockDataService.showDeleteAllModal?.set(false);
+        mockDataService.recordsToDelete?.set([]);
+      }),
     } as never;
 
     mockFormService = {
@@ -118,6 +148,12 @@ describe('HeatingComponent', () => {
       setPreference: vi.fn(),
     } as never;
 
+    dataRefreshedSubject = new Subject<void>();
+    mockStorageService = {
+      save: vi.fn().mockResolvedValue(undefined),
+      dataRefreshed$: dataRefreshedSubject.asObservable(),
+    };
+
     mockRoomUtilsService = {
       getRoomIcon: vi.fn().mockReturnValue('sofa'),
       getRoomColor: vi.fn().mockReturnValue('#000000'),
@@ -136,6 +172,18 @@ describe('HeatingComponent', () => {
       address: signal({ country: 'DE' }),
     } as never;
 
+    mockNotificationService = {
+      setConfirmedHeatingSpikes: vi.fn(),
+    };
+
+    mockPredictionService = {
+      predictHeating: vi.fn().mockReturnValue(null),
+    };
+
+    mockDemoService = {
+      isDemoMode: signal(false),
+    };
+
     TestBed.configureTestingModule({
       providers: [
         { provide: HeatingDataService, useValue: mockDataService },
@@ -145,10 +193,14 @@ describe('HeatingComponent', () => {
         { provide: ConsumptionPreferencesService, useValue: mockPreferencesService },
         { provide: ChartCalculationService, useValue: mockChartCalculationService },
         { provide: LocalStorageService, useValue: mockLocalStorageService },
+        { provide: STORAGE_SERVICE, useValue: mockStorageService },
         { provide: HeatingRoomUtilsService, useValue: mockRoomUtilsService },
         { provide: LanguageService, useValue: mockLanguageService },
         { provide: ExcelSettingsService, useValue: mockExcelSettingsService },
         { provide: HouseholdService, useValue: mockHouseholdService },
+        { provide: NotificationService, useValue: mockNotificationService },
+        { provide: PredictionService, useValue: mockPredictionService },
+        { provide: DemoService, useValue: mockDemoService },
       ],
     });
 
@@ -289,27 +341,56 @@ describe('HeatingComponent', () => {
       expect(component['unconfirmedSpikeRoomName']()).toBe('Custom Room');
     });
 
-    it('should dismiss spike and save to local storage', () => {
+    it('should dismiss spike and persist via StorageService', () => {
       component['dismissSpike']({ date: '2025-01-01', roomId: 'r1' });
       expect(component['dismissedSpikes']()).toContainEqual({
         date: '2025-01-01',
         roomId: 'r1',
       });
-      expect(mockLocalStorageService.setPreference).toHaveBeenCalledWith(
-        'heating_dismissed_spikes',
-        JSON.stringify([{ date: '2025-01-01', roomId: 'r1' }]),
-      );
+      expect(mockStorageService.save).toHaveBeenCalledWith('heating_dismissed_spikes', [
+        { date: '2025-01-01', roomId: 'r1' },
+      ]);
     });
 
-    it('should confirm spike and save to local storage', () => {
+    it('should confirm spike, persist via StorageService, sync NotificationService, and pass spikes to heatingPrediction', () => {
+      const records = [createMockRecord()];
+      (mockDataService.records as WritableSignal<DynamicHeatingRecord[]>).set(records);
+
       component['confirmSpike']({ date: '2025-01-01', roomId: 'r1' });
       expect(component['confirmedSpikes']()).toContainEqual({
         date: '2025-01-01',
         roomId: 'r1',
       });
-      expect(mockLocalStorageService.setPreference).toHaveBeenCalledWith(
-        'heating_confirmed_spikes',
-        JSON.stringify([{ date: '2025-01-01', roomId: 'r1' }]),
+      expect(mockStorageService.save).toHaveBeenCalledWith('heating_confirmed_spikes', [
+        { date: '2025-01-01', roomId: 'r1' },
+      ]);
+      expect(mockNotificationService.setConfirmedHeatingSpikes).toHaveBeenCalledWith([
+        { date: '2025-01-01', roomId: 'r1' },
+      ]);
+
+      component['heatingPrediction']();
+      expect(mockPredictionService.predictHeating).toHaveBeenCalledWith(records, [
+        { date: '2025-01-01', roomId: 'r1' },
+      ]);
+    });
+
+    it('should reload confirmed and dismissed spikes from storage on dataRefreshed$', () => {
+      const syncedConfirmed = [{ date: '2025-02-01', roomId: 'room-1' }];
+      const syncedDismissed = [{ date: '2025-03-01', roomId: 'room-2' }];
+      (mockLocalStorageService.getPreference as import('vitest').Mock).mockImplementation(
+        (key: string) => {
+          if (key === 'heating_confirmed_spikes') return JSON.stringify(syncedConfirmed);
+          if (key === 'heating_dismissed_spikes') return JSON.stringify(syncedDismissed);
+          return null;
+        },
+      );
+
+      dataRefreshedSubject.next();
+
+      expect(component['confirmedSpikes']()).toEqual(syncedConfirmed);
+      expect(component['dismissedSpikes']()).toEqual(syncedDismissed);
+      expect(mockNotificationService.setConfirmedHeatingSpikes).toHaveBeenCalledWith(
+        syncedConfirmed,
       );
     });
   });
@@ -489,6 +570,36 @@ describe('HeatingComponent', () => {
       expect(roomsWithData).toContain('room-1');
       expect(roomsWithData).toContain('room-2');
       expect(roomsWithData).toHaveLength(2);
+    });
+
+    it('should open demo wizard when empty and not in demo mode', () => {
+      mockDemoService.isDemoMode.set(false);
+      (mockDataService.records as WritableSignal<DynamicHeatingRecord[]>).set([]);
+
+      component['openRelevantDemoGuide']();
+
+      expect(component['showDemoWizard']()).toBe(true);
+      expect(component['showDemoTour']()).toBe(false);
+    });
+
+    it('should open interactive page tour when records exist outside demo mode', () => {
+      mockDemoService.isDemoMode.set(false);
+      (mockDataService.records as WritableSignal<DynamicHeatingRecord[]>).set([createMockRecord()]);
+
+      component['openRelevantDemoGuide']();
+
+      expect(component['showDemoTour']()).toBe(true);
+      expect(component['showDemoWizard']()).toBe(false);
+    });
+
+    it('should open interactive page tour when in demo mode even without records', () => {
+      mockDemoService.isDemoMode.set(true);
+      (mockDataService.records as WritableSignal<DynamicHeatingRecord[]>).set([]);
+
+      component['openRelevantDemoGuide']();
+
+      expect(component['showDemoTour']()).toBe(true);
+      expect(component['showDemoWizard']()).toBe(false);
     });
   });
 

@@ -1,9 +1,12 @@
 import { TestBed } from '@angular/core/testing';
+import { Subject } from 'rxjs';
 import { LanguageService } from './language.service';
+import { STORAGE_SERVICE } from './storage.service';
 import { describe, it, expect, beforeEach, vi, afterEach, afterAll } from 'vitest';
 import { ApplicationRef } from '@angular/core';
 
 describe('LanguageService', () => {
+  const originalLocalStorage = window.localStorage;
   let service: LanguageService;
   let mockLocalStorage: {
     getItem: ReturnType<typeof vi.fn>;
@@ -11,6 +14,11 @@ describe('LanguageService', () => {
     removeItem: ReturnType<typeof vi.fn>;
   };
   let mockApplicationRef: Record<string, unknown>;
+  let dataRefreshedSubject: Subject<void>;
+  let mockStorageService: {
+    save: ReturnType<typeof vi.fn>;
+    dataRefreshed$: ReturnType<Subject<void>['asObservable']>;
+  };
 
   beforeEach(() => {
     // Mock localStorage
@@ -23,6 +31,7 @@ describe('LanguageService', () => {
     Object.defineProperty(window, 'localStorage', {
       value: mockLocalStorage,
       writable: true,
+      configurable: true,
     });
 
     Object.defineProperty(window, 'navigator', {
@@ -35,6 +44,11 @@ describe('LanguageService', () => {
     document.documentElement.lang = '';
 
     mockApplicationRef = {};
+    dataRefreshedSubject = new Subject<void>();
+    mockStorageService = {
+      save: vi.fn().mockResolvedValue(undefined),
+      dataRefreshed$: dataRefreshedSubject.asObservable(),
+    };
 
     vi.spyOn(
       LanguageService.prototype as unknown as { loadLanguage: (lang: string) => Promise<void> },
@@ -42,7 +56,11 @@ describe('LanguageService', () => {
     ).mockResolvedValue(undefined);
 
     TestBed.configureTestingModule({
-      providers: [LanguageService, { provide: ApplicationRef, useValue: mockApplicationRef }],
+      providers: [
+        LanguageService,
+        { provide: ApplicationRef, useValue: mockApplicationRef },
+        { provide: STORAGE_SERVICE, useValue: mockStorageService },
+      ],
     });
   });
 
@@ -51,6 +69,11 @@ describe('LanguageService', () => {
   });
 
   afterAll(() => {
+    Object.defineProperty(window, 'localStorage', {
+      value: originalLocalStorage,
+      writable: true,
+      configurable: true,
+    });
     Object.defineProperty(window, 'navigator', {
       value: { userAgent: 'node.js', language: 'en-US' },
       writable: true,
@@ -94,7 +117,11 @@ describe('LanguageService', () => {
     for (const { browser, expected } of testCases) {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
-        providers: [LanguageService, { provide: ApplicationRef, useValue: mockApplicationRef }],
+        providers: [
+          LanguageService,
+          { provide: ApplicationRef, useValue: mockApplicationRef },
+          { provide: STORAGE_SERVICE, useValue: mockStorageService },
+        ],
       });
       Object.defineProperty(window, 'navigator', {
         value: { language: browser, userAgent: 'node.js' },
@@ -112,7 +139,13 @@ describe('LanguageService', () => {
     expect(service.currentLang()).toBe('en');
   });
 
-  it('should set language and update storage and document', async () => {
+  it('should load JSON-quoted language from local storage', () => {
+    mockLocalStorage.getItem.mockReturnValue('"de"');
+    service = TestBed.inject(LanguageService);
+    expect(service.currentLang()).toBe('de');
+  });
+
+  it('should set language and persist via StorageService and update document', async () => {
     service = TestBed.inject(LanguageService);
 
     // Mock loadLanguage to avoid actual import
@@ -124,8 +157,57 @@ describe('LanguageService', () => {
     await service.setLanguage('de');
 
     expect(service.currentLang()).toBe('de');
-    expect(mockLocalStorage.setItem).toHaveBeenCalledWith('hm_preferred_language', 'de');
+    expect(mockStorageService.save).toHaveBeenCalledWith('preferred_language', 'de');
     expect(document.documentElement.lang).toBe('de-DE');
+  });
+
+  it('should fall back to localStorage.setItem when StorageService is unavailable', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        LanguageService,
+        { provide: ApplicationRef, useValue: mockApplicationRef },
+        { provide: STORAGE_SERVICE, useValue: null },
+      ],
+    });
+    const fallbackService = TestBed.inject(LanguageService);
+
+    await fallbackService.setLanguage('pl');
+
+    expect(fallbackService.currentLang()).toBe('pl');
+    expect(mockLocalStorage.setItem).toHaveBeenCalledWith('hm_preferred_language', 'pl');
+  });
+
+  it('should sync language on dataRefreshed$ without re-saving to cloud', async () => {
+    mockLocalStorage.getItem.mockReturnValue(null);
+    service = TestBed.inject(LanguageService);
+    expect(service.currentLang()).toBe('en');
+
+    mockLocalStorage.getItem.mockReturnValue('de');
+    dataRefreshedSubject.next();
+    await Promise.resolve();
+
+    expect(service.currentLang()).toBe('de');
+    expect(document.documentElement.lang).toBe('de-DE');
+    expect(mockStorageService.save).not.toHaveBeenCalled();
+  });
+
+  it('should keep URL route language on dataRefreshed$ for localized landing paths', async () => {
+    window.history.pushState({}, '', '/de');
+    try {
+      mockLocalStorage.getItem.mockReturnValue('en');
+      service = TestBed.inject(LanguageService);
+      expect(service.currentLang()).toBe('de');
+
+      mockLocalStorage.getItem.mockReturnValue('pl');
+      dataRefreshedSubject.next();
+      await Promise.resolve();
+
+      expect(service.currentLang()).toBe('de');
+      expect(mockStorageService.save).not.toHaveBeenCalled();
+    } finally {
+      window.history.pushState({}, '', '/');
+    }
   });
 
   it('should create meta tag if not exists', async () => {
@@ -157,6 +239,7 @@ describe('LanguageService', () => {
     service = TestBed.inject(LanguageService);
     // Initial is en
     await service.setLanguage('en');
+    expect(mockStorageService.save).not.toHaveBeenCalled();
     expect(mockLocalStorage.setItem).not.toHaveBeenCalled();
   });
 
@@ -269,9 +352,9 @@ describe('LanguageService', () => {
     });
 
     it('should use native formatting if no weekday or month specified', () => {
-      const spy = vi.spyOn(date, 'toLocaleDateString');
-      service.formatDate(date, { day: 'numeric', year: 'numeric' });
-      expect(spy).toHaveBeenCalled();
+      const options = { day: 'numeric', year: 'numeric' } as const;
+      const result = service.formatDate(date, options);
+      expect(result).toBe(new Intl.DateTimeFormat(service.currentLocale(), options).format(date));
     });
 
     it('should format full date in English', () => {
@@ -361,6 +444,24 @@ describe('LanguageService', () => {
       await loadMethod('nonexistent' as unknown as import('./language.service').Language);
 
       expect(consoleSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('loadFacts', () => {
+    it('should update factsVersion without bumping translationVersion or clearing lookup cache', async () => {
+      service = TestBed.inject(LanguageService);
+      service['translations']['en'] = { GREETING: 'Hello' };
+      expect(service.translate('GREETING')).toBe('Hello');
+
+      const initialTranslationVersion = service.translationVersion();
+      const initialFactsVersion = service.factsVersion();
+
+      await service.loadFacts('en', 'COUNTRY_FACTS');
+
+      expect(service.factsVersion()).toBe(initialFactsVersion + 1);
+      expect(service.translationVersion()).toBe(initialTranslationVersion);
+      expect(service.translate('GREETING')).toBe('Hello');
+      expect(service.getTranslations('en', 'COUNTRY_FACTS')['COUNTRY_FACTS']).toBeTruthy();
     });
   });
 });

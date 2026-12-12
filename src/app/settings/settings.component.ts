@@ -6,7 +6,6 @@ import {
   ChangeDetectionStrategy,
   signal,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { LanguageService } from '../services/language.service';
 import { DemoService } from '../services/demo.service';
 import { TranslatePipe } from '../pipes/translate.pipe';
@@ -29,7 +28,6 @@ interface ComponentWithUnsavedChanges {
   selector: 'app-settings',
   standalone: true,
   imports: [
-    CommonModule,
     TranslatePipe,
     LucideAngularModule,
     AddressComponent,
@@ -57,11 +55,7 @@ export class SettingsComponent {
   protected readonly showDemoTour = signal(false);
 
   protected openRelevantDemoGuide(): void {
-    if (this.demoService.isDemoMode()) {
-      this.showDemoTour.set(true);
-    } else {
-      this.showDemoWizard.set(true);
-    }
+    this.showDemoTour.set(true);
   }
 
   @ViewChild(FamilyComponent) familyComponent!: FamilyComponent;
@@ -71,6 +65,7 @@ export class SettingsComponent {
   // Handle browser refresh/close
   @HostListener('window:beforeunload', ['$event'])
   onBeforeUnload(event: BeforeUnloadEvent): string | undefined {
+    if (event.defaultPrevented) return undefined;
     if (
       this.familyComponent?.hasUnsavedChanges() ||
       this.addressComponent?.hasUnsavedChanges() ||

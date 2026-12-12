@@ -185,4 +185,25 @@ describe('PdfDocument', () => {
     expect(createObjectURL).toHaveBeenCalledTimes(1);
     expect(clickSpy).toHaveBeenCalledTimes(1);
   });
+
+  it('should emit cubic Bezier path commands for roundedRect and fall back to rect when radius is zero', () => {
+    const doc = new PdfDocument('portrait');
+    doc.setFillColor(0, 92, 191);
+    doc.setDrawColor(203, 213, 225);
+    doc.setLineWidth(0.25);
+
+    doc.roundedRect(14, 20, 80, 16, 2, 'FD');
+    doc.roundedRect(14, 42, 80, 10, 1.5, 'F', { tl: true, tr: true, br: false, bl: false });
+    doc.roundedRect(14, 60, 40, 10, 0, 'S');
+
+    const text = bytesToLatin1(doc.toBytes());
+    // Full rounded rect emits 4 cubic Bezier curve operators ('c') and closed fill+stroke ('h B')
+    expect(text).toContain(' h B Q');
+    // Top-only rounded rect emits closed fill ('h f')
+    expect(text).toContain(' h f Q');
+    // Zero-radius falls back to standard PDF rectangle ('re S')
+    expect(text).toContain(' re S Q');
+    const curveOps = text.match(/ c /g) ?? [];
+    expect(curveOps.length).toBeGreaterThanOrEqual(6);
+  });
 });

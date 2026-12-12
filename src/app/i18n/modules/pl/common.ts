@@ -394,7 +394,12 @@ export const common = {
     NOT_ENOUGH_DATA: 'Dodaj co najmniej 4 odczyty, aby odblokować inteligentne prognozy',
   },
   PDF: {
+    DATE: 'Data',
     GENERATED_ON: 'Utworzono dnia',
     DIFFERENCE: 'Różnica',
+    PERIOD: 'Okres',
+    READINGS: 'Odczyty',
+    TOTAL_CONSUMPTION: 'Łączne zużycie',
+    UNIT_LITERS: 'L',
   },
 };

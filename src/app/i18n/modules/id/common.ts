@@ -399,7 +399,12 @@ export const common = {
     NOT_ENOUGH_DATA: 'Tambahkan minimal 4 pembacaan untuk membuka prediksi pintar',
   },
   PDF: {
+    DATE: 'Tanggal',
     GENERATED_ON: 'Dibuat pada',
     DIFFERENCE: 'Selisih',
+    PERIOD: 'Periode',
+    READINGS: 'Pembacaan',
+    TOTAL_CONSUMPTION: 'Total Konsumsi',
+    UNIT_LITERS: 'L',
   },
 };

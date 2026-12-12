@@ -387,7 +387,12 @@ export const common = {
     NOT_ENOUGH_DATA: 'Додајте најмање 4 очитавања за паметна предвиђања',
   },
   PDF: {
+    DATE: 'Датум',
     GENERATED_ON: 'Креирано дана',
     DIFFERENCE: 'Разлика',
+    PERIOD: 'Период',
+    READINGS: 'Очитавања',
+    TOTAL_CONSUMPTION: 'Укупна потрошња',
+    UNIT_LITERS: 'L',
   },
 };

@@ -93,16 +93,16 @@ describe('renderPdfTable', () => {
       ],
     });
 
-    // Header fill uses default blue [59, 130, 246] at default startY = 48
-    expect(mock.setFillColor).toHaveBeenNthCalledWith(1, 59, 130, 246);
+    // Header fill uses default water blue [0, 92, 191] at default startY = 48
+    expect(mock.setFillColor).toHaveBeenNthCalledWith(1, 0, 92, 191);
     expect(mock.rect).toHaveBeenNthCalledWith(1, 14, 48, 269, expect.any(Number), 'F');
     expect(mock.setTextColor).toHaveBeenCalledWith(255, 255, 255);
     expect(mock.setFont).toHaveBeenCalledWith('helvetica', 'bold');
-    expect(mock.setFontSize).toHaveBeenCalledWith(9);
+    expect(mock.setFontSize).toHaveBeenCalledWith(8.5);
 
-    // Odd body row (index 1) gets striped fill [245, 245, 245]; even row (index 0) does not
+    // Odd body row (index 1) gets striped fill [248, 250, 252]; even row (index 0) does not
     expect(mock.setFillColor).toHaveBeenCalledTimes(2);
-    expect(mock.setFillColor).toHaveBeenNthCalledWith(2, 245, 245, 245);
+    expect(mock.setFillColor).toHaveBeenNthCalledWith(2, 248, 250, 252);
   });
 
   it('should support grayscale numeric headStyles colors and plain theme without striping', () => {
@@ -128,7 +128,7 @@ describe('renderPdfTable', () => {
     expect(mock.setFontSize).toHaveBeenCalledWith(11);
   });
 
-  it('should draw light horizontal borders after body rows only', () => {
+  it('should draw light horizontal borders after body rows and a crisp outer frame', () => {
     const mock = createMockPdfWriter();
 
     renderPdfTable(mock.doc, {
@@ -140,8 +140,11 @@ describe('renderPdfTable', () => {
     });
 
     expect(mock.setDrawColor).toHaveBeenCalledWith(226, 232, 240);
-    expect(mock.setLineWidth).toHaveBeenCalledWith(0.1);
-    expect(mock.line).toHaveBeenCalledTimes(2);
+    expect(mock.setLineWidth).toHaveBeenCalledWith(0.15);
+    expect(mock.setDrawColor).toHaveBeenCalledWith(203, 213, 225);
+    expect(mock.setLineWidth).toHaveBeenCalledWith(0.22);
+    // 2 horizontal row borders + 3 outer frame lines (left, right, bottom)
+    expect(mock.line).toHaveBeenCalledTimes(5);
     expect(mock.line).toHaveBeenNthCalledWith(1, 14, expect.any(Number), 283, expect.any(Number));
   });
 
@@ -193,7 +196,7 @@ describe('renderPdfTable', () => {
     expect(mock.rect).toHaveBeenCalledWith(14, 48, 100, expect.any(Number), 'F');
   });
 
-  it('should apply alignment and fontStyle from both numeric and string columnStyles keys on body cells', () => {
+  it('should apply alignment on both header and body cells and fontStyle on body cells', () => {
     const mock = createMockPdfWriter();
 
     renderPdfTable(mock.doc, {
@@ -206,6 +209,17 @@ describe('renderPdfTable', () => {
       },
       styles: { cellPadding: 3 },
     });
+
+    // Header cells inherit column halign so headers line up directly over values
+    const headTextCalls = mock.text.mock.calls.slice(0, 3);
+    expect(headTextCalls[0]).toEqual(['Date', 14 + 3, expect.any(Number), { align: 'left' }]);
+    expect(headTextCalls[1]).toEqual(['Center', 74 + 30, expect.any(Number), { align: 'center' }]);
+    expect(headTextCalls[2]).toEqual([
+      'Total',
+      134 + 60 - 3,
+      expect.any(Number),
+      { align: 'right' },
+    ]);
 
     // Body text calls come after the 3 header cells
     const bodyTextCalls = mock.text.mock.calls.slice(3);
@@ -329,5 +343,62 @@ describe('renderPdfTable', () => {
 
     const bytes = doc.toBytes();
     expect(bytes.length).toBeGreaterThan(0);
+  });
+
+  it('should render summary footer rows, semantic cellTextColor, empty states, and custom onNewPage continuation Y', () => {
+    const mock = createMockPdfWriter(297, 92);
+    const onNewPage = vi.fn().mockReturnValue(18);
+    const firstOnPageFlags: boolean[] = [];
+
+    renderPdfTable(mock.doc, {
+      head: [['Date', 'Diff']],
+      body: [
+        ['Row 1', '-'],
+        ['Row 2', '+10.00'],
+        ['Row 3', '+20.00'],
+        ['Row 4', '+30.00'],
+      ],
+      foot: [['Total Consumption (4)', '+60.00']],
+      startY: 50,
+      styles: { fontSize: 9, cellPaddingV: 3, cellPaddingH: 3 },
+      columnStyles: {
+        0: { halign: 'left' },
+        1: { halign: 'right' },
+      },
+      cellTextColor: (section, _r, col, value) => {
+        if (section === 'body' && col === 1 && value === '-') return [148, 163, 184];
+        if (section === 'foot' && col === 1) return [0, 92, 191];
+        return null;
+      },
+      onNewPage,
+      willDrawCell: (data) => {
+        if (data.section === 'body' && data.column.index === 0) {
+          firstOnPageFlags.push(Boolean(data.isFirstOnPage));
+        }
+      },
+    });
+
+    expect(onNewPage).toHaveBeenCalled();
+    expect(firstOnPageFlags[0]).toBe(true);
+    expect(firstOnPageFlags.filter(Boolean).length).toBeGreaterThanOrEqual(2);
+    expect(mock.setTextColor).toHaveBeenCalledWith(148, 163, 184);
+    expect(mock.setTextColor).toHaveBeenCalledWith(0, 92, 191);
+    const drawnTexts = mock.text.mock.calls.map((c) => c[0] as string);
+    expect(drawnTexts).toContain('Total Consumption (4)');
+    expect(drawnTexts).toContain('+60.00');
+
+    // Verify centered empty state rendering
+    const emptyMock = createMockPdfWriter();
+    renderPdfTable(emptyMock.doc, {
+      head: [['Date', 'Value']],
+      body: [],
+      emptyMessage: 'No records yet.',
+    });
+    expect(emptyMock.text).toHaveBeenCalledWith(
+      'No records yet.',
+      expect.any(Number),
+      expect.any(Number),
+      { align: 'center' },
+    );
   });
 });

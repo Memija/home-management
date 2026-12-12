@@ -1,53 +1,17 @@
-import type { PdfWriter } from './pdf-document';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConsumptionRecord } from '../models/records.model';
 import {
+  buildPdfPeriodLabel,
+  buildPdfSummaryCards,
   calculateHeatingPdfDiff,
+  calculateHeatingPdfDiffValue,
   calculateWaterPdfDiff,
-  drawHeatingYearSeparator,
+  calculateWaterPdfDiffValue,
+  formatPdfNumber,
   formatSignedDiff,
   loadImageAsBase64,
-  renderPdfPageNumbers,
-  renderPdfReportHeader,
   sortRecordsByDateAsc,
 } from './pdf.utils';
-
-interface MockPdfSpies {
-  doc: PdfWriter;
-  addImage: ReturnType<typeof vi.fn>;
-  setFontSize: ReturnType<typeof vi.fn>;
-  setFont: ReturnType<typeof vi.fn>;
-  setTextColor: ReturnType<typeof vi.fn>;
-  text: ReturnType<typeof vi.fn>;
-  setPage: ReturnType<typeof vi.fn>;
-  getNumberOfPages: ReturnType<typeof vi.fn>;
-  setDrawColor: ReturnType<typeof vi.fn>;
-  setLineWidth: ReturnType<typeof vi.fn>;
-  line: ReturnType<typeof vi.fn>;
-}
-
-function createMockPdfDoc(pageCount = 1, width = 297, height = 210): MockPdfSpies {
-  const spies = {
-    addImage: vi.fn(),
-    setFontSize: vi.fn(),
-    setFont: vi.fn(),
-    setTextColor: vi.fn(),
-    text: vi.fn(),
-    setPage: vi.fn(),
-    getNumberOfPages: vi.fn().mockReturnValue(pageCount),
-    setDrawColor: vi.fn(),
-    setLineWidth: vi.fn(),
-    line: vi.fn(),
-    internal: {
-      pageSize: { width, height },
-    },
-  };
-
-  return {
-    ...spies,
-    doc: spies as unknown as PdfWriter,
-  };
-}
 
 function installMockImage(behavior: {
   width?: number;
@@ -255,97 +219,13 @@ describe('pdf.utils', () => {
     });
   });
 
-  describe('renderPdfReportHeader', () => {
-    it('should embed provided logoPromise and draw styled header text', async () => {
-      const pdf = createMockPdfDoc();
-
-      await renderPdfReportHeader(pdf.doc, {
-        appName: 'Home Management',
-        title: 'Water Report',
-        generatedText: 'Generated on 2026-11-13',
-        themeColor: [14, 165, 233],
-        logoPromise: Promise.resolve('data:image/png;base64,custom'),
-      });
-
-      expect(pdf.addImage).toHaveBeenCalledWith(
-        'data:image/png;base64,custom',
-        'PNG',
-        14,
-        8,
-        15,
-        15,
-      );
-      expect(pdf.setFont).toHaveBeenCalledWith('helvetica', 'bold');
-      expect(pdf.setTextColor).toHaveBeenCalledWith(14, 165, 233);
-      expect(pdf.text).toHaveBeenCalledWith('Home Management', 32, 16);
-      expect(pdf.text).toHaveBeenCalledWith('Water Report', 14, 32);
-      expect(pdf.text).toHaveBeenCalledWith('Generated on 2026-11-13', 14, 40);
-      expect(pdf.setTextColor).toHaveBeenLastCalledWith(0);
-    });
-
-    it('should load default /assets/logo-128.png when logoPromise is omitted', async () => {
-      const imageTracker = installMockImage({});
-      installMockCanvas({ dataUrl: 'data:image/png;base64,default-logo' });
-      const pdf = createMockPdfDoc();
-
-      await renderPdfReportHeader(pdf.doc, {
-        appName: 'App',
-        title: 'Heating',
-        generatedText: 'Today',
-        themeColor: [239, 68, 68],
-      });
-
-      expect(imageTracker.getInstances()[0]?.src).toBe('/assets/logo-128.png');
-      expect(pdf.addImage).toHaveBeenCalledWith(
-        'data:image/png;base64,default-logo',
-        'PNG',
-        14,
-        8,
-        15,
-        15,
-      );
-    });
-
-    it('should warn and still render all header text when logo loading fails', async () => {
-      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-      const pdf = createMockPdfDoc();
-      const logoError = new Error('Missing logo');
-
-      await renderPdfReportHeader(pdf.doc, {
-        appName: 'App',
-        title: 'Electricity',
-        generatedText: 'Today',
-        themeColor: [234, 179, 8],
-        logoPromise: Promise.reject(logoError),
-      });
-
-      expect(warnSpy).toHaveBeenCalledWith('Could not load logo for PDF:', logoError);
-      expect(pdf.addImage).not.toHaveBeenCalled();
-      expect(pdf.text).toHaveBeenCalledWith('App', 32, 16);
-      expect(pdf.text).toHaveBeenCalledWith('Electricity', 14, 32);
-      expect(pdf.text).toHaveBeenCalledWith('Today', 14, 40);
-    });
-  });
-
-  describe('renderPdfPageNumbers', () => {
-    it('should render centered i / N footers across all pages', () => {
-      const pdf = createMockPdfDoc(3, 297, 210);
-
-      renderPdfPageNumbers(pdf.doc);
-
-      expect(pdf.setPage).toHaveBeenCalledTimes(3);
-      expect(pdf.text).toHaveBeenNthCalledWith(1, '1 / 3', 148.5, 200, { align: 'center' });
-      expect(pdf.text).toHaveBeenNthCalledWith(2, '2 / 3', 148.5, 200, { align: 'center' });
-      expect(pdf.text).toHaveBeenNthCalledWith(3, '3 / 3', 148.5, 200, { align: 'center' });
-    });
-
-    it('should do nothing when document reports zero pages', () => {
-      const pdf = createMockPdfDoc(0);
-
-      renderPdfPageNumbers(pdf.doc);
-
-      expect(pdf.setPage).not.toHaveBeenCalled();
-      expect(pdf.text).not.toHaveBeenCalled();
+  describe('formatPdfNumber', () => {
+    it('should format numbers with 2 decimals and optional locale grouping separators', () => {
+      expect(formatPdfNumber(12345.6)).toBe('12345.60');
+      expect(formatPdfNumber(-0)).toBe('0.00');
+      expect(formatPdfNumber(12345.6, 'en-US')).toBe('12,345.60');
+      expect(formatPdfNumber(12345.6, 'de-DE')).toBe('12.345,60');
+      expect(formatPdfNumber(12345.6, 'invalid_locale_$$$')).toBe('12345.60');
     });
   });
 
@@ -355,6 +235,8 @@ describe('pdf.utils', () => {
       expect(formatSignedDiff(-0)).toBe('+0.00');
       expect(formatSignedDiff(12.346)).toBe('+12.35');
       expect(formatSignedDiff(-4.5)).toBe('-4.50');
+      expect(formatSignedDiff(2041, 'en-US')).toBe('+2,041.00');
+      expect(formatSignedDiff(-2041, 'de-DE')).toBe('-2.041,00');
     });
   });
 
@@ -373,6 +255,7 @@ describe('pdf.utils', () => {
         bathroomCold: 41.25,
       });
 
+      expect(calculateWaterPdfDiffValue(curr, prev)).toBe(10);
       expect(calculateWaterPdfDiff(curr, prev)).toBe('+10.00');
       expect(calculateWaterPdfDiff(prev, prev)).toBe('+0.00');
     });
@@ -409,6 +292,7 @@ describe('pdf.utils', () => {
         },
       };
 
+      expect(calculateHeatingPdfDiffValue(curr, prev)).toBe(43);
       expect(calculateHeatingPdfDiff(curr, prev)).toBe('+43.00');
     });
 
@@ -432,60 +316,46 @@ describe('pdf.utils', () => {
     });
   });
 
-  describe('drawHeatingYearSeparator', () => {
-    it('should draw a horizontal separator at first body column when the year changes', () => {
-      const pdf = createMockPdfDoc(1, 297, 210);
-      const sortedRecords = [
-        { date: new Date('2024-12-20T00:00:00Z') },
-        { date: '2025-01-05T00:00:00Z' as unknown as Date },
-      ];
+  describe('buildPdfPeriodLabel & buildPdfSummaryCards', () => {
+    const fmt = (d: Date): string => d.toISOString().slice(0, 10);
 
-      drawHeatingYearSeparator(
-        {
-          section: 'body',
-          row: { index: 1 },
-          column: { index: 0 },
-          doc: pdf.doc,
-          cell: { y: 72.5 },
-        },
-        sortedRecords,
+    it('should build period labels for empty, single, same-day, and multi-day record lists', () => {
+      expect(buildPdfPeriodLabel([], fmt)).toBe('—');
+      expect(buildPdfPeriodLabel([{ date: new Date('2025-01-01T00:00:00Z') }], fmt)).toBe(
+        '2025-01-01',
       );
-
-      expect(pdf.setDrawColor).toHaveBeenCalledWith(150, 150, 150);
-      expect(pdf.setLineWidth).toHaveBeenCalledWith(0.5);
-      expect(pdf.line).toHaveBeenCalledWith(14, 72.5, 283, 72.5);
+      expect(
+        buildPdfPeriodLabel(
+          [{ date: new Date('2025-01-01T00:00:00Z') }, { date: new Date('2025-01-01T12:00:00Z') }],
+          fmt,
+        ),
+      ).toBe('2025-01-01');
+      expect(
+        buildPdfPeriodLabel(
+          [{ date: new Date('2025-01-01T00:00:00Z') }, { date: new Date('2025-01-11T00:00:00Z') }],
+          fmt,
+        ),
+      ).toBe('2025-01-01 – 2025-01-11');
     });
 
-    it('should not draw a separator for same-year rows, row index 0, non-zero columns, or non-body sections', () => {
-      const pdf = createMockPdfDoc(1, 297, 210);
-      const sortedRecords = [
-        { date: new Date('2024-06-01T00:00:00Z') },
-        { date: new Date('2024-12-01T00:00:00Z') },
-        { date: new Date('2025-01-01T00:00:00Z') },
-      ];
+    it('should build four KPI summary cards with formatted totals and daily averages', () => {
+      const cards = buildPdfSummaryCards({
+        sortedRecords: [
+          { date: new Date('2025-01-01T00:00:00Z') },
+          { date: new Date('2025-01-11T00:00:00Z') },
+        ],
+        totalConsumption: 2500,
+        locale: 'en-US',
+        unitLabel: 'L',
+        formatShortDate: fmt,
+        translate: (key) => (key === 'PREDICTIONS.DAILY_UNIT' ? ' / day' : key),
+      });
 
-      // Same year (row 1: 2024 vs row 0: 2024)
-      drawHeatingYearSeparator(
-        { section: 'body', row: { index: 1 }, column: { index: 0 }, doc: pdf.doc, cell: { y: 50 } },
-        sortedRecords,
-      );
-      // First row (index 0)
-      drawHeatingYearSeparator(
-        { section: 'body', row: { index: 0 }, column: { index: 0 }, doc: pdf.doc, cell: { y: 50 } },
-        sortedRecords,
-      );
-      // Non-zero column on year boundary (row 2, col 1)
-      drawHeatingYearSeparator(
-        { section: 'body', row: { index: 2 }, column: { index: 1 }, doc: pdf.doc, cell: { y: 50 } },
-        sortedRecords,
-      );
-      // Header section on year boundary
-      drawHeatingYearSeparator(
-        { section: 'head', row: { index: 2 }, column: { index: 0 }, doc: pdf.doc, cell: { y: 50 } },
-        sortedRecords,
-      );
-
-      expect(pdf.line).not.toHaveBeenCalled();
+      expect(cards).toHaveLength(4);
+      expect(cards[0].value).toBe('2025-01-01 – 2025-01-11');
+      expect(cards[1].value).toBe('2');
+      expect(cards[2]).toMatchObject({ value: '2,500.00 L', highlight: true });
+      expect(cards[3].value).toBe('250.00 L / day');
     });
   });
 });

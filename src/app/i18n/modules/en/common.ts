@@ -406,7 +406,12 @@ export const common = {
     NOT_ENOUGH_DATA: 'Add at least 4 readings to unlock smart predictions',
   },
   PDF: {
+    DATE: 'Date',
     GENERATED_ON: 'Generated on',
     DIFFERENCE: 'Difference',
+    PERIOD: 'Period',
+    READINGS: 'Readings',
+    TOTAL_CONSUMPTION: 'Total Consumption',
+    UNIT_LITERS: 'L',
   },
 };

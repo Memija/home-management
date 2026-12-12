@@ -191,11 +191,14 @@ export class HeatingDataService implements ConsumptionDataServiceContract<Dynami
   async exportToPdf(): Promise<void> {
     this.isExporting.set(true);
     try {
-      const roomNames = this.roomsService.rooms().map((r) => r.name);
+      const rooms = this.roomsService.rooms();
+      const roomNames = rooms.map((r) => r.name);
+      const roomIds = rooms.map((r) => r.id);
       await this.pdfService.exportHeatingToPdf(
         this.records(),
         roomNames,
         'heating-consumption.pdf',
+        roomIds,
       );
     } catch (error) {
       console.error('PDF export error:', error);

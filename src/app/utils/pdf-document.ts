@@ -11,6 +11,13 @@ export type PdfFontStyle = 'normal' | 'bold' | 'italic' | 'bolditalic';
 export type PdfTextAlign = 'left' | 'center' | 'right';
 export type PdfColorInput = number | [number, number, number];
 
+export interface PdfRoundedCorners {
+  readonly tl?: boolean;
+  readonly tr?: boolean;
+  readonly br?: boolean;
+  readonly bl?: boolean;
+}
+
 /**
  * Minimal writer interface shared across PDF utilities, table renderer, and tests.
  */
@@ -38,6 +45,15 @@ export interface PdfWriter {
   setLineWidth(widthMm: number): void;
   text(content: string, x: number, y: number, options?: { align?: PdfTextAlign }): void;
   rect(x: number, y: number, width: number, height: number, style?: 'F' | 'S' | 'FD'): void;
+  roundedRect?(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    radius: number,
+    style?: 'F' | 'S' | 'FD',
+    corners?: PdfRoundedCorners,
+  ): void;
   line(x1: number, y1: number, x2: number, y2: number): void;
   addPage(): void;
   setPage(pageNumber: number): void;
@@ -50,6 +66,7 @@ export interface PdfWriter {
 const MM_TO_PT = 72 / 25.4;
 const A4_WIDTH_MM = 210;
 const A4_HEIGHT_MM = 297;
+const BEZIER_CIRCLE_KAPPA = 0.5522847498;
 
 function normalizeRgb(r: number, g?: number, b?: number): [number, number, number] {
   const red = Math.max(0, Math.min(255, r)) / 255;
@@ -182,6 +199,62 @@ export class PdfDocument implements PdfWriter {
 
     this.pageCommands.push(
       `q ${fmtPdfNumber(fr)} ${fmtPdfNumber(fg)} ${fmtPdfNumber(fb)} rg ${fmtPdfNumber(dr)} ${fmtPdfNumber(dg)} ${fmtPdfNumber(db)} RG ${fmtPdfNumber(this.lineWidthMm * MM_TO_PT)} w ${fmtPdfNumber(xPt)} ${fmtPdfNumber(yBottomPt)} ${fmtPdfNumber(wPt)} ${fmtPdfNumber(hPt)} re ${op} Q`,
+    );
+  }
+
+  roundedRect(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    radius: number,
+    style: 'F' | 'S' | 'FD' = 'S',
+    corners?: PdfRoundedCorners,
+  ): void {
+    const r = Math.max(0, Math.min(radius, width / 2, height / 2));
+    if (r <= 0.01) {
+      this.rect(x, y, width, height, style);
+      return;
+    }
+
+    const rTl = corners?.tl === false ? 0 : r;
+    const rTr = corners?.tr === false ? 0 : r;
+    const rBr = corners?.br === false ? 0 : r;
+    const rBl = corners?.bl === false ? 0 : r;
+    const right = x + width;
+    const bottom = y + height;
+    const k = BEZIER_CIRCLE_KAPPA;
+    const pt = (px: number, py: number): string =>
+      `${fmtPdfNumber(this.toPtX(px))} ${fmtPdfNumber(this.toPtY(py))}`;
+
+    const pathParts: string[] = [`${pt(x + rTl, y)} m`, `${pt(right - rTr, y)} l`];
+    if (rTr > 0) {
+      pathParts.push(
+        `${pt(right - rTr + rTr * k, y)} ${pt(right, y + rTr - rTr * k)} ${pt(right, y + rTr)} c`,
+      );
+    }
+    pathParts.push(`${pt(right, bottom - rBr)} l`);
+    if (rBr > 0) {
+      pathParts.push(
+        `${pt(right, bottom - rBr + rBr * k)} ${pt(right - rBr + rBr * k, bottom)} ${pt(right - rBr, bottom)} c`,
+      );
+    }
+    pathParts.push(`${pt(x + rBl, bottom)} l`);
+    if (rBl > 0) {
+      pathParts.push(
+        `${pt(x + rBl - rBl * k, bottom)} ${pt(x, bottom - rBl + rBl * k)} ${pt(x, bottom - rBl)} c`,
+      );
+    }
+    pathParts.push(`${pt(x, y + rTl)} l`);
+    if (rTl > 0) {
+      pathParts.push(`${pt(x, y + rTl - rTl * k)} ${pt(x + rTl - rTl * k, y)} ${pt(x + rTl, y)} c`);
+    }
+
+    const [fr, fg, fb] = this.fillRgb;
+    const [dr, dg, db] = this.drawRgb;
+    const op = style === 'F' ? 'f' : style === 'FD' ? 'B' : 'S';
+    this.pageCommands.push(
+      `q ${fmtPdfNumber(fr)} ${fmtPdfNumber(fg)} ${fmtPdfNumber(fb)} rg ${fmtPdfNumber(dr)} ${fmtPdfNumber(dg)} ${fmtPdfNumber(db)} RG ${fmtPdfNumber(this.lineWidthMm * MM_TO_PT)} w ${pathParts.join(' ')} h ${op} Q`,
     );
   }
 

@@ -413,7 +413,12 @@ export const common = {
       'Fügen Sie mindestens 4 Ablesungen hinzu, um intelligente Prognosen freizuschalten',
   },
   PDF: {
+    DATE: 'Datum',
     GENERATED_ON: 'Erstellt am',
     DIFFERENCE: 'Differenz',
+    PERIOD: 'Zeitraum',
+    READINGS: 'Ablesungen',
+    TOTAL_CONSUMPTION: 'Gesamtverbrauch',
+    UNIT_LITERS: 'L',
   },
 };

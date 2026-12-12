@@ -1,8 +1,10 @@
 import { ConsumptionRecord, parseSafeDate } from '../models/records.model';
-import type { PdfWriter } from './pdf-document';
 import { decodeImagePixelsFromCanvas, registerDecodedImageForDataUrl } from './pdf-encoding';
+import type { PdfSummaryCard } from './pdf-theme.utils';
 
+const MS_PER_DAY = 86_400_000;
 const imageBase64Cache = new WeakMap<typeof Image, Map<string, Promise<string>>>();
+const numberFormatCache = new Map<string, Intl.NumberFormat>();
 
 /**
  * Load an image and convert to base64 for PDF embedding
@@ -78,74 +80,46 @@ export function sortRecordsByDateAsc<T extends { date: Date }>(records: T[]): T[
 }
 
 /**
- * Render the standard PDF header (logo, app name, report title, and generated date)
+ * Formats a numeric value with 2 decimal places and optional locale-aware grouping separators.
+ * Normalizes narrow/non-breaking spaces to ASCII spaces for universal PDF font compatibility.
  */
-export async function renderPdfReportHeader(
-  doc: PdfWriter,
-  options: {
-    appName: string;
-    title: string;
-    generatedText: string;
-    themeColor: [number, number, number];
-    logoPromise?: Promise<string>;
-  },
-): Promise<void> {
-  try {
-    const logoBase64 = await (options.logoPromise ?? loadImageAsBase64('/assets/logo-128.png'));
-    doc.addImage(logoBase64, 'PNG', 14, 8, 15, 15);
-  } catch (error) {
-    console.warn('Could not load logo for PDF:', error);
+export function formatPdfNumber(value: number, locale?: string | string[]): string {
+  const normalizedValue = Object.is(value, -0) ? 0 : value;
+  if (!locale) {
+    return normalizedValue.toFixed(2);
   }
-
-  doc.setFontSize(12);
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(...options.themeColor);
-  doc.text(options.appName, 32, 16);
-
-  doc.setFontSize(16);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(0);
-  doc.text(options.title, 14, 32);
-
-  doc.setFontSize(10);
-  doc.setTextColor(100);
-  doc.text(options.generatedText, 14, 40);
-
-  doc.setTextColor(0);
-}
-
-/**
- * Render centered `i / N` page numbers across all pages of a jsPDF document
- */
-export function renderPdfPageNumbers(doc: PdfWriter): void {
-  const pageCount = doc.getNumberOfPages();
-  for (let i = 1; i <= pageCount; i++) {
-    doc.setPage(i);
-    doc.setFontSize(8);
-    doc.setTextColor(150);
-    doc.text(
-      `${i} / ${pageCount}`,
-      doc.internal.pageSize.width / 2,
-      doc.internal.pageSize.height - 10,
-      { align: 'center' },
-    );
+  const cacheKey = Array.isArray(locale) ? locale.join(',') : locale;
+  let formatter = numberFormatCache.get(cacheKey);
+  if (!formatter) {
+    try {
+      formatter = new Intl.NumberFormat(locale, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+      numberFormatCache.set(cacheKey, formatter);
+    } catch {
+      return normalizedValue.toFixed(2);
+    }
   }
+  return formatter.format(normalizedValue).replace(/[\u00a0\u202f]/g, ' ');
 }
 
 /**
  * Format a numeric difference with an explicit `+` sign for non-negative values
  */
-export function formatSignedDiff(diff: number): string {
-  return (diff >= 0 ? '+' : '') + diff.toFixed(2);
+export function formatSignedDiff(diff: number, locale?: string | string[]): string {
+  const normalized = Object.is(diff, -0) ? 0 : diff;
+  const prefix = normalized >= 0 ? '+' : '-';
+  return prefix + formatPdfNumber(Math.abs(normalized), locale);
 }
 
 /**
- * Calculate total water consumption difference between two records, handling meter resets per field
+ * Calculate numeric water consumption difference between two records, handling meter resets per field
  */
-export function calculateWaterPdfDiff(
+export function calculateWaterPdfDiffValue(
   record: ConsumptionRecord,
   prevRecord: ConsumptionRecord,
-): string {
+): number {
   const fields = ['kitchenWarm', 'kitchenCold', 'bathroomWarm', 'bathroomCold'] as const;
   let totalDiff = 0;
 
@@ -155,16 +129,27 @@ export function calculateWaterPdfDiff(
     totalDiff += currVal < prevVal ? currVal : currVal - prevVal;
   }
 
-  return formatSignedDiff(totalDiff);
+  return totalDiff;
 }
 
 /**
- * Calculate total heating consumption difference between two records, handling meter resets per room
+ * Calculate formatted total water consumption difference between two records
  */
-export function calculateHeatingPdfDiff(
+export function calculateWaterPdfDiff(
+  record: ConsumptionRecord,
+  prevRecord: ConsumptionRecord,
+  locale?: string | string[],
+): string {
+  return formatSignedDiff(calculateWaterPdfDiffValue(record, prevRecord), locale);
+}
+
+/**
+ * Calculate numeric heating consumption difference between two records, handling meter resets per room
+ */
+export function calculateHeatingPdfDiffValue(
   record: { rooms: Record<string, number> },
   prevRecord: { rooms: Record<string, number> },
-): string {
+): number {
   let totalDiff = 0;
   const currRooms = record.rooms;
   const prevRooms = prevRecord.rooms;
@@ -184,34 +169,73 @@ export function calculateHeatingPdfDiff(
     }
   }
 
-  return formatSignedDiff(totalDiff);
+  return totalDiff;
 }
 
 /**
- * Draw a horizontal separator line across the table when the record year changes
+ * Calculate formatted total heating consumption difference between two records
  */
-export function drawHeatingYearSeparator(
-  data: {
-    section: string;
-    row: { index: number };
-    column: { index: number };
-    doc: PdfWriter;
-    cell: { y: number };
-  },
-  sortedRecords: { date: Date }[],
-): void {
-  if (data.section === 'body' && data.row.index > 0 && data.column.index === 0) {
-    const currentRecord = sortedRecords[data.row.index];
-    const prevRecord = sortedRecords[data.row.index - 1];
+export function calculateHeatingPdfDiff(
+  record: { rooms: Record<string, number> },
+  prevRecord: { rooms: Record<string, number> },
+  locale?: string | string[],
+): string {
+  return formatSignedDiff(calculateHeatingPdfDiffValue(record, prevRecord), locale);
+}
 
-    const currentYear = parseSafeDate(currentRecord.date).getFullYear();
-    const prevYear = parseSafeDate(prevRecord.date).getFullYear();
+/**
+ * Formats a compact date range label (`start – end`) for a chronologically sorted record list.
+ */
+export function buildPdfPeriodLabel(
+  sortedRecords: readonly { date: Date }[],
+  formatShortDate: (date: Date) => string,
+): string {
+  if (sortedRecords.length === 0) return '—';
+  const first = formatShortDate(sortedRecords[0].date);
+  if (sortedRecords.length === 1) return first;
+  const last = formatShortDate(sortedRecords[sortedRecords.length - 1].date);
+  return first === last ? first : `${first} – ${last}`;
+}
 
-    if (currentYear !== prevYear) {
-      const doc = data.doc;
-      doc.setDrawColor(150, 150, 150);
-      doc.setLineWidth(0.5);
-      doc.line(14, data.cell.y, doc.internal.pageSize.width - 14, data.cell.y);
+/**
+ * Builds the four summary KPI cards (Period, Readings, Total Consumption, Daily Average).
+ */
+export function buildPdfSummaryCards(options: {
+  sortedRecords: readonly { date: Date }[];
+  totalConsumption: number;
+  locale: string | string[];
+  unitLabel?: string;
+  formatShortDate: (date: Date) => string;
+  translate: (key: string) => string;
+}): PdfSummaryCard[] {
+  const { sortedRecords, totalConsumption, locale, unitLabel, formatShortDate, translate } =
+    options;
+  const unitSuffix = unitLabel ? ` ${unitLabel}` : '';
+  const periodText = buildPdfPeriodLabel(sortedRecords, formatShortDate);
+
+  let totalValue = '—';
+  let dailyAvgValue = '—';
+
+  if (sortedRecords.length >= 2) {
+    totalValue = `${formatPdfNumber(totalConsumption, locale)}${unitSuffix}`;
+    const firstMs = parseSafeDate(sortedRecords[0].date).getTime();
+    const lastMs = parseSafeDate(sortedRecords[sortedRecords.length - 1].date).getTime();
+    const elapsedDays = (lastMs - firstMs) / MS_PER_DAY;
+    if (elapsedDays > 0) {
+      const dailyUnit = translate('PREDICTIONS.DAILY_UNIT');
+      dailyAvgValue = `${formatPdfNumber(totalConsumption / elapsedDays, locale)}${unitSuffix}${dailyUnit}`;
     }
   }
+
+  return [
+    { label: translate('PDF.PERIOD'), value: periodText, weight: 1.55 },
+    { label: translate('PDF.READINGS'), value: String(sortedRecords.length), weight: 0.65 },
+    {
+      label: translate('PDF.TOTAL_CONSUMPTION'),
+      value: totalValue,
+      weight: 0.95,
+      highlight: true,
+    },
+    { label: translate('PREDICTIONS.DAILY_AVERAGE'), value: dailyAvgValue, weight: 0.95 },
+  ];
 }

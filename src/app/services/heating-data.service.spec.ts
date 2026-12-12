@@ -394,13 +394,14 @@ describe('HeatingDataService', () => {
   });
 
   describe('exportToPdf', () => {
-    it('should call pdfService with room names', async () => {
+    it('should call pdfService with room names and room ids', async () => {
       await service.exportToPdf();
 
       expect(mockPdfService.exportHeatingToPdf).toHaveBeenCalledWith(
         expect.any(Array),
         ['Living Room', 'Bedroom'],
         'heating-consumption.pdf',
+        ['room_1', 'room_2'],
       );
     });
 

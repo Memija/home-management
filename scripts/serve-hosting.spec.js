@@ -68,6 +68,36 @@ describe('serve-hosting', () => {
       expect(hosting.trailingSlash).toBe(false);
     });
 
+    it('should allow WebAssembly execution for Tesseract.js OCR without enabling unsafe-eval in CSP', () => {
+      const hosting = loadHostingConfig(path.resolve(process.cwd(), 'firebase.json'));
+      const globalRule = hosting.headers.find((rule) => rule.source === '**');
+      const csp = globalRule?.headers.find((h) => h.key === 'Content-Security-Policy')?.value ?? '';
+      const directives = Object.fromEntries(
+        csp
+          .split(';')
+          .map((part) => part.trim())
+          .filter(Boolean)
+          .map((part) => {
+            const [name, ...values] = part.split(/\s+/);
+            return [name, values];
+          }),
+      );
+
+      expect(directives['script-src']).toContain("'wasm-unsafe-eval'");
+      expect(directives['script-src']).not.toContain("'unsafe-eval'");
+      expect(directives['worker-src']).toEqual(expect.arrayContaining(["'self'", 'blob:']));
+
+      const angularConfig = JSON.parse(
+        fs.readFileSync(path.resolve(process.cwd(), 'angular.json'), 'utf8'),
+      );
+      const devCsp =
+        angularConfig.projects['home-management'].architect.serve.options.headers[
+          'Content-Security-Policy'
+        ];
+      expect(devCsp).toContain("'wasm-unsafe-eval'");
+      expect(devCsp).not.toContain("'unsafe-eval'");
+    });
+
     it('should throw when no hosting section is defined', () => {
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hosting-config-'));
       const configPath = path.join(dir, 'firebase.json');

@@ -71,6 +71,58 @@ describe('pdf-report-builders.utils', () => {
       expect(spec.diffColIndex).toBe(6);
       expect(spec.unitLabel).toBe('L');
     });
+
+    it('should append extra water meter columns and include them in total and diff', () => {
+      const ctx = createContext('en-US', {
+        'PDF.DATE': 'Date',
+        'WATER.KITCHEN': 'Kitchen',
+        'WATER.BATHROOM': 'Bathroom',
+        'WATER.WARM': 'Warm',
+        'WATER.COLD': 'Cold',
+        'HOME.TOTAL': 'Total',
+        'PDF.DIFFERENCE': 'Difference',
+        'PDF.UNIT_LITERS': 'L',
+      });
+
+      const spec = buildWaterPdfReportSpec(
+        [
+          {
+            date: new Date('2025-01-01T00:00:00Z'),
+            kitchenWarm: 100,
+            kitchenCold: 100,
+            bathroomWarm: 100,
+            bathroomCold: 100,
+            extraMeters: { meter_1: { cold: 500 } },
+          },
+          {
+            date: new Date('2025-02-01T00:00:00Z'),
+            kitchenWarm: 110,
+            kitchenCold: 110,
+            bathroomWarm: 110,
+            bathroomCold: 110,
+            extraMeters: { meter_1: { cold: 560 } },
+          },
+        ],
+        ctx,
+        [{ id: 'meter_1', name: 'Washing Machine', mode: 'cold' }],
+      );
+
+      expect(spec.headers).toEqual([
+        'Date',
+        'Kitchen Warm',
+        'Kitchen Cold',
+        'Bathroom Warm',
+        'Bathroom Cold',
+        'Washing Machine Cold',
+        'Total',
+        'Difference',
+      ]);
+      expect(spec.body[0][5]).toBe('500.00');
+      expect(spec.body[0][6]).toBe('900.00');
+      expect(spec.body[1][7]).toBe('+100.00');
+      expect(spec.totalConsumption).toBe(100);
+      expect(spec.diffColIndex).toBe(7);
+    });
   });
 
   describe('buildHeatingPdfReportSpec', () => {

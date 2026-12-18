@@ -234,6 +234,34 @@ describe('PredictionService', () => {
       expect(result).not.toBeNull();
       expect(result!.total.averageDaily).toBeGreaterThanOrEqual(0);
     });
+
+    it('should generate predictions for extra cold-only and dual-temp water meters', () => {
+      const records: ConsumptionRecord[] = [];
+      for (let i = 0; i < 6; i++) {
+        const date = new Date(2025, 0, 1);
+        date.setDate(date.getDate() + i * 10);
+        records.push({
+          date,
+          kitchenWarm: 100 + i * 100,
+          kitchenCold: 200 + i * 100,
+          bathroomWarm: 150 + i * 100,
+          bathroomCold: 250 + i * 100,
+          extraMeters: {
+            meter_1: { cold: 500 + i * 200 },
+            meter_2: { warm: 100 + i * 50, cold: 100 + i * 150 },
+          },
+        });
+      }
+
+      const result = service.predictWater(records);
+      expect(result).not.toBeNull();
+      expect(result!.categories?.['extra:meter_1']).toBeDefined();
+      expect(result!.categories?.['extra:meter_1']?.averageDaily).toBe(20);
+      expect(result!.categories?.['extra:meter_1:cold']).toBeUndefined();
+      expect(result!.categories?.['extra:meter_2']).toBeDefined();
+      expect(result!.categories?.['extra:meter_2:warm']?.averageDaily).toBe(5);
+      expect(result!.categories?.['extra:meter_2:cold']?.averageDaily).toBe(15);
+    });
   });
 
   // --- Electricity predictions ---

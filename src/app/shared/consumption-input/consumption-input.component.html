@@ -51,7 +51,7 @@
   <!-- Grouped Layout (Water style - groups with titles) -->
   @if (layoutMode() === 'grouped') {
     <div class="readings-grid grouped">
-      @for (group of groups(); track group.title) {
+      @for (group of groups(); track group.id ?? group.title) {
         <div class="reading-group">
           <h3>{{ group.title | translate }}</h3>
           @for (field of group.fields; track field.key) {
@@ -78,7 +78,7 @@
   <!-- Flat Layout (Heating style - room cards in grid with icons) -->
   @if (layoutMode() === 'flat') {
     <div class="readings-grid flat">
-      @for (group of groups(); track group.title) {
+      @for (group of groups(); track group.id ?? group.title) {
         @for (field of group.fields; track field.key) {
           <div class="input-pair room-field">
             <label [for]="field.key">

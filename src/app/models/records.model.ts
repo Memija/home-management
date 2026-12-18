@@ -62,6 +62,29 @@ export type AppChartDataset = ChartDataset<
 };
 
 /**
+ * Water temperature tracking mode for a custom water meter/location
+ */
+export type WaterMeterMode = 'cold' | 'warm' | 'both';
+
+/**
+ * Configuration for an additional user-defined water meter/location
+ */
+export interface WaterMeterConfig {
+  id: string; // Unique identifier (e.g., 'meter_1')
+  name: string; // Display name (e.g., 'Washing Machine (Basement)')
+  mode: WaterMeterMode; // 'cold' | 'warm' | 'both'
+  presetKey?: string; // Optional i18n preset key (cleared when user customizes name)
+}
+
+/**
+ * Reading values (in liters) for a single additional water meter/location
+ */
+export interface WaterMeterReading {
+  warm?: number;
+  cold?: number;
+}
+
+/**
  * Water consumption record with readings by room and temperature
  */
 export interface ConsumptionRecord {
@@ -70,6 +93,8 @@ export interface ConsumptionRecord {
   kitchenCold: number;
   bathroomWarm: number;
   bathroomCold: number;
+  /** Optional readings for user-configured additional water meters, keyed by meter ID */
+  extraMeters?: Record<string, WaterMeterReading>;
 }
 
 /**
@@ -113,10 +138,86 @@ export interface ComparisonData {
 }
 
 /**
+ * Builds the canonical form/chart/export field key for an extra water meter reading.
+ */
+export function buildExtraWaterFieldKey(meterId: string, temp: 'warm' | 'cold'): string {
+  return `extra:${meterId}:${temp}`;
+}
+
+/**
+ * Parses an extra water meter field key (`extra:<meterId>:warm|cold`).
+ */
+export function parseExtraWaterFieldKey(
+  key: string,
+): { meterId: string; temp: 'warm' | 'cold' } | null {
+  if (!key.startsWith('extra:')) return null;
+  const lastColon = key.lastIndexOf(':');
+  if (lastColon <= 6) return null;
+  const temp = key.slice(lastColon + 1);
+  if (temp !== 'warm' && temp !== 'cold') return null;
+  const meterId = key.slice(6, lastColon);
+  if (!meterId) return null;
+  return { meterId, temp };
+}
+
+/**
+ * Calculates total warm water across all extra water meters in a record.
+ */
+export function calculateWaterExtraWarmTotal(
+  record: Pick<ConsumptionRecord, 'extraMeters'>,
+): number {
+  const extra = record.extraMeters;
+  if (!extra) return 0;
+  let sum = 0;
+  for (const id in extra) {
+    if (Object.hasOwn(extra, id)) {
+      sum += extra[id]?.warm || 0;
+    }
+  }
+  return sum;
+}
+
+/**
+ * Calculates total cold water across all extra water meters in a record.
+ */
+export function calculateWaterExtraColdTotal(
+  record: Pick<ConsumptionRecord, 'extraMeters'>,
+): number {
+  const extra = record.extraMeters;
+  if (!extra) return 0;
+  let sum = 0;
+  for (const id in extra) {
+    if (Object.hasOwn(extra, id)) {
+      sum += extra[id]?.cold || 0;
+    }
+  }
+  return sum;
+}
+
+/**
+ * Calculates total water (warm + cold) for a single extra water meter in a record.
+ */
+export function calculateWaterMeterTotal(
+  record: Pick<ConsumptionRecord, 'extraMeters'>,
+  meterId: string,
+): number {
+  const reading = record.extraMeters?.[meterId];
+  if (!reading) return 0;
+  return (reading.warm || 0) + (reading.cold || 0);
+}
+
+/**
  * Utility functions for record calculations
  */
 export function calculateWaterTotal(record: ConsumptionRecord): number {
-  return record.kitchenWarm + record.kitchenCold + record.bathroomWarm + record.bathroomCold;
+  return (
+    record.kitchenWarm +
+    record.kitchenCold +
+    record.bathroomWarm +
+    record.bathroomCold +
+    calculateWaterExtraWarmTotal(record) +
+    calculateWaterExtraColdTotal(record)
+  );
 }
 
 export function calculateKitchenTotal(record: ConsumptionRecord): number {
@@ -221,12 +322,26 @@ export function parseSafeDate(dateRaw: unknown): Date {
  * Check if a water record has all consumption values set to zero
  */
 export function isWaterRecordAllZero(record: ConsumptionRecord): boolean {
-  return (
-    record.kitchenWarm === 0 &&
-    record.kitchenCold === 0 &&
-    record.bathroomWarm === 0 &&
-    record.bathroomCold === 0
-  );
+  if (
+    record.kitchenWarm !== 0 ||
+    record.kitchenCold !== 0 ||
+    record.bathroomWarm !== 0 ||
+    record.bathroomCold !== 0
+  ) {
+    return false;
+  }
+  const extra = record.extraMeters;
+  if (extra) {
+    for (const id in extra) {
+      if (Object.hasOwn(extra, id)) {
+        const reading = extra[id];
+        if ((reading?.warm || 0) !== 0 || (reading?.cold || 0) !== 0) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
 }
 
 /**

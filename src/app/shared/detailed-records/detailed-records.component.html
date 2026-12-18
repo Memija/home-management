@@ -263,15 +263,26 @@
 </div>
 
 <ng-template #defaultRecordDetails let-record>
-  @for (row of displayedWaterRows().get(record) ?? getWaterDetailRows(record); track $index) {
+  @for (
+    row of displayedWaterRows().get(record) ?? getWaterDetailRows(record, extraWaterMeters());
+    track $index
+  ) {
     <div class="consumption-row" [class.combined-totals]="row.isTotal">
       @if (row.label) {
         <strong>{{ row.label | translate }}:</strong>
       } @else {
         <span></span>
       }
-      <span class="warm-water">{{ 'HOME.WARM_WATER' | translate }}: {{ row.warm }}</span>
-      <span class="cold-water">{{ 'HOME.COLD_WATER' | translate }}: {{ row.cold }}</span>
+      @if (row.showWarm !== false) {
+        <span class="warm-water">{{ 'HOME.WARM_WATER' | translate }}: {{ row.warm }}</span>
+      } @else {
+        <span class="water-placeholder" aria-hidden="true"></span>
+      }
+      @if (row.showCold !== false) {
+        <span class="cold-water">{{ 'HOME.COLD_WATER' | translate }}: {{ row.cold }}</span>
+      } @else {
+        <span class="water-placeholder" aria-hidden="true"></span>
+      }
     </div>
   }
 </ng-template>

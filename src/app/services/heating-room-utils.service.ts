@@ -28,6 +28,14 @@ const ROOM_TYPE_ICONS: Record<string, LucideIconData> = {
   'HEATING.ROOM_DINING_ROOM': UtensilsCrossed,
   'HEATING.ROOM_HALLWAY': DoorOpen,
   'HEATING.ROOM_ATTIC': House,
+  'HEATING.ROOM_GUEST_BATHROOM': Bath,
+  'HEATING.ROOM_BASEMENT': House,
+  'HEATING.ROOM_LAUNDRY_ROOM': House,
+  'HEATING.ROOM_UTILITY_ROOM': House,
+  'HEATING.ROOM_CONSERVATORY': House,
+  'HEATING.ROOM_STUDY': Briefcase,
+  'HEATING.ROOM_HOBBY_ROOM': Armchair,
+  'HEATING.ROOM_DRESSING_ROOM': DoorOpen,
 };
 
 /**
@@ -44,6 +52,14 @@ const ROOM_TYPE_COLORS: Record<string, { border: string; bg: string }> = {
   'HEATING.ROOM_DINING_ROOM': { border: '#ff5722', bg: 'rgba(255, 87, 34, 0.1)' },
   'HEATING.ROOM_HALLWAY': { border: '#607d8b', bg: 'rgba(96, 125, 139, 0.1)' },
   'HEATING.ROOM_ATTIC': { border: '#9e9e9e', bg: 'rgba(158, 158, 158, 0.1)' },
+  'HEATING.ROOM_GUEST_BATHROOM': { border: '#0891b2', bg: 'rgba(8, 145, 178, 0.1)' },
+  'HEATING.ROOM_BASEMENT': { border: '#64748b', bg: 'rgba(100, 116, 139, 0.1)' },
+  'HEATING.ROOM_LAUNDRY_ROOM': { border: '#0d9488', bg: 'rgba(13, 148, 136, 0.1)' },
+  'HEATING.ROOM_UTILITY_ROOM': { border: '#475569', bg: 'rgba(71, 85, 105, 0.1)' },
+  'HEATING.ROOM_CONSERVATORY': { border: '#16a34a', bg: 'rgba(22, 163, 74, 0.1)' },
+  'HEATING.ROOM_STUDY': { border: '#4f46e5', bg: 'rgba(79, 70, 229, 0.1)' },
+  'HEATING.ROOM_HOBBY_ROOM': { border: '#d97706', bg: 'rgba(217, 119, 6, 0.1)' },
+  'HEATING.ROOM_DRESSING_ROOM': { border: '#a855f7', bg: 'rgba(168, 85, 247, 0.1)' },
 };
 
 const DEFAULT_ROOM_COLOR = { border: '#ffa726', bg: 'rgba(255, 167, 38, 0.1)' };

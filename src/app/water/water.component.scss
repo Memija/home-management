@@ -60,6 +60,31 @@ $water-primary-dark: $primary-dark;
   }
 }
 
+// Water meters cog button projected into consumption-input header-actions slot (matches Heating)
+.meters-settings-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--theme-primary, $water-primary);
+  border-radius: 6px;
+  background: var(--card-bg);
+  color: var(--theme-primary, $water-primary);
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &--active {
+    background: rgba(var(--theme-primary-rgb, 0, 92, 191), 0.14);
+  }
+
+  &:hover {
+    background: var(--theme-primary, $water-primary);
+    border-color: var(--theme-primary, $water-primary);
+    color: var(--theme-primary-contrast, #ffffff);
+  }
+}
+
 // Toggle button projected into consumption-input header-actions slot
 .settings-btn {
   display: flex;

@@ -129,6 +129,23 @@ export function calculateWaterPdfDiffValue(
     totalDiff += currVal < prevVal ? currVal : currVal - prevVal;
   }
 
+  const currExtra = record.extraMeters;
+  const prevExtra = prevRecord.extraMeters;
+  if (currExtra && prevExtra) {
+    for (const meterId in currExtra) {
+      if (!Object.hasOwn(currExtra, meterId)) continue;
+      const currM = currExtra[meterId];
+      const prevM = prevExtra[meterId];
+      if (!currM || !prevM) continue;
+      if (typeof currM.warm === 'number' && typeof prevM.warm === 'number') {
+        totalDiff += currM.warm < prevM.warm ? currM.warm : currM.warm - prevM.warm;
+      }
+      if (typeof currM.cold === 'number' && typeof prevM.cold === 'number') {
+        totalDiff += currM.cold < prevM.cold ? currM.cold : currM.cold - prevM.cold;
+      }
+    }
+  }
+
   return totalDiff;
 }
 

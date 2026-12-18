@@ -7,6 +7,7 @@ import {
   ConsumptionRecord,
   DynamicHeatingRecord,
   ElectricityRecord,
+  WaterMeterConfig,
 } from '../../../models/records.model';
 import { generateSmartLabels } from '../utils/chart-labels.utils';
 import {
@@ -30,6 +31,7 @@ export interface BuildChartDataParams {
   roomNames: string[];
   roomIds: string[];
   roomColors: { border: string; bg: string }[];
+  waterMeters?: WaterMeterConfig[];
   prediction: MultiPredictionResult | null;
   predictionPeriod: PredictionPeriod;
   showPredictions: boolean;
@@ -89,6 +91,7 @@ export function buildConsumptionChartData(
     roomNames,
     roomIds,
     roomColors,
+    waterMeters,
     prediction,
     predictionPeriod,
     showPredictions,
@@ -114,6 +117,7 @@ export function buildConsumptionChartData(
       showAverageComparison,
       country: country ?? '',
       familySize: familySize ?? 0,
+      waterMeters,
     });
   } else if (chartType === 'electricity') {
     resultData = chartDataService.getElectricityChartData({

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { PredictionStatsService } from './prediction-stats.service';
 import { PredictionResult, MIN_RECORDS_FOR_PREDICTION } from '../models/prediction.models';
+import { WaterMeterReading, parseExtraWaterFieldKey } from '../models/records.model';
 import { calculateLinearRegression } from '../utils/chart-calculation.utils';
 
 interface IntervalGeometry {
@@ -168,20 +169,42 @@ export class PredictionCalculationService {
     const kc = Number(inc['kitchenCold']) || 0;
     const bw = Number(inc['bathroomWarm']) || 0;
     const bc = Number(inc['bathroomCold']) || 0;
+    const extra = inc['extraMeters'] as Record<string, WaterMeterReading> | undefined;
+
+    let extraWarm = 0;
+    let extraCold = 0;
+    if (extra && typeof extra === 'object') {
+      for (const id in extra) {
+        if (Object.hasOwn(extra, id)) {
+          extraWarm += Number(extra[id]?.warm) || 0;
+          extraCold += Number(extra[id]?.cold) || 0;
+        }
+      }
+    }
 
     switch (category) {
       case 'total':
-        return kw + kc + bw + bc;
+        return kw + kc + bw + bc + extraWarm + extraCold;
       case 'kitchenTotal':
         return kw + kc;
       case 'bathroomTotal':
         return bw + bc;
       case 'warmTotal':
-        return kw + bw;
+        return kw + bw + extraWarm;
       case 'coldTotal':
-        return kc + bc;
-      default:
+        return kc + bc + extraCold;
+      default: {
+        if (category.startsWith('extra:')) {
+          const parsed = parseExtraWaterFieldKey(category);
+          if (parsed) {
+            return Number(extra?.[parsed.meterId]?.[parsed.temp]) || 0;
+          }
+          const meterId = category.slice(6);
+          const reading = extra?.[meterId];
+          return (Number(reading?.warm) || 0) + (Number(reading?.cold) || 0);
+        }
         return Number(inc[category]) || 0;
+      }
     }
   }
 

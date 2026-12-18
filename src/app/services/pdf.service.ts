@@ -1,5 +1,10 @@
 import { Injectable, inject } from '@angular/core';
-import { ConsumptionRecord, ElectricityRecord, parseSafeDate } from '../models/records.model';
+import {
+  ConsumptionRecord,
+  ElectricityRecord,
+  WaterMeterConfig,
+  parseSafeDate,
+} from '../models/records.model';
 import { LanguageService } from './language.service';
 import {
   buildPdfPeriodLabel,
@@ -171,8 +176,9 @@ export class PdfService {
   async exportWaterToPdf(
     records: ConsumptionRecord[],
     filename = 'water-consumption.pdf',
+    extraMeters?: readonly WaterMeterConfig[],
   ): Promise<void> {
-    const spec = buildWaterPdfReportSpec(records, this.createFormatContext());
+    const spec = buildWaterPdfReportSpec(records, this.createFormatContext(), extraMeters);
     await this.exportReport(spec, filename);
   }
 

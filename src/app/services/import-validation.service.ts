@@ -1,5 +1,10 @@
 import { Injectable, inject } from '@angular/core';
-import { ConsumptionRecord, DynamicHeatingRecord, getDateKey } from '../models/records.model';
+import {
+  ConsumptionRecord,
+  DynamicHeatingRecord,
+  WaterMeterReading,
+  getDateKey,
+} from '../models/records.model';
 import { LanguageService } from './language.service';
 
 export interface ValidationResult<T> {
@@ -47,12 +52,20 @@ export class ImportValidationService {
         continue;
       }
 
+      // Validate optional extraMeters
+      const extraResult = this.validateWaterExtraMeters(record['extraMeters'], rowNumber);
+      if (extraResult.errors.length > 0) {
+        validationErrors.push(...extraResult.errors);
+        continue;
+      }
+
       validRecords.push({
         date: dateResult.date!,
         kitchenWarm: numericResult.values['kitchenWarm'],
         kitchenCold: numericResult.values['kitchenCold'],
         bathroomWarm: numericResult.values['bathroomWarm'],
         bathroomCold: numericResult.values['bathroomCold'],
+        ...(extraResult.extraMeters ? { extraMeters: extraResult.extraMeters } : {}),
       });
     }
 
@@ -379,6 +392,78 @@ export class ImportValidationService {
     seenDates.set(dateKey, rowNumber);
 
     return { valid: true, date: parsedDate, errors: [] };
+  }
+
+  private validateWaterExtraMeters(
+    rawExtra: unknown,
+    rowNumber: number,
+  ): { extraMeters?: Record<string, WaterMeterReading>; errors: string[] } {
+    if (rawExtra === undefined || rawExtra === null) {
+      return { errors: [] };
+    }
+    if (typeof rawExtra !== 'object' || Array.isArray(rawExtra)) {
+      return {
+        errors: [
+          this.languageService.translate('ERROR.IMPORT_INVALID_FIELD_TYPE', {
+            row: rowNumber,
+            field: 'extraMeters',
+          }),
+        ],
+      };
+    }
+
+    const errors: string[] = [];
+    const parsed: Record<string, WaterMeterReading> = {};
+    for (const [meterId, rawReading] of Object.entries(rawExtra as Record<string, unknown>)) {
+      if (!rawReading || typeof rawReading !== 'object' || Array.isArray(rawReading)) {
+        errors.push(
+          this.languageService.translate('ERROR.IMPORT_INVALID_FIELD_TYPE', {
+            row: rowNumber,
+            field: `extraMeters.${meterId}`,
+          }),
+        );
+        continue;
+      }
+      const readingObj = rawReading as Record<string, unknown>;
+      const validReading: WaterMeterReading = {};
+
+      for (const temp of ['warm', 'cold'] as const) {
+        const val = readingObj[temp];
+        if (val === undefined || val === null || val === '') continue;
+        if (typeof val === 'number' && !Number.isNaN(val)) {
+          validReading[temp] = val;
+        } else if (typeof val === 'string') {
+          const num = Number(val);
+          if (Number.isNaN(num)) {
+            errors.push(
+              this.languageService.translate('ERROR.IMPORT_INVALID_NUMBER_VALUE', {
+                row: rowNumber,
+                value: val,
+                field: `extraMeters.${meterId}.${temp}`,
+              }),
+            );
+          } else {
+            validReading[temp] = num;
+          }
+        } else {
+          errors.push(
+            this.languageService.translate('ERROR.IMPORT_INVALID_FIELD_TYPE', {
+              row: rowNumber,
+              field: `extraMeters.${meterId}.${temp}`,
+            }),
+          );
+        }
+      }
+
+      if (validReading.warm !== undefined || validReading.cold !== undefined) {
+        parsed[meterId] = validReading;
+      }
+    }
+
+    return {
+      extraMeters: Object.keys(parsed).length > 0 ? parsed : undefined,
+      errors,
+    };
   }
 
   private validateNumericFields(

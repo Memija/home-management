@@ -1,5 +1,10 @@
 import { ChartConfiguration } from 'chart.js';
 import { ConsumptionRecord, ComparisonData, AppChartDataset } from '../models/records.model';
+import {
+  sumNullable2,
+  sumWaterColdTotal,
+  sumWaterWarmTotal,
+} from './water-chart-aggregation.utils';
 
 export interface WaterCategoryConfig {
   key: 'bathroomWarm' | 'kitchenWarm' | 'bathroomCold' | 'kitchenCold';
@@ -87,7 +92,7 @@ export const WATER_BY_TYPE_CATEGORIES: PairedWaterCategoryConfig[] = [
     avgLabelKey: 'CHART.WARM_WATER_AVG',
     backgroundColor: 'rgba(255, 193, 7, 0.5)',
     borderColor: '#ffc107',
-    extractRecordSum: (r) => sumNullable2(r.kitchenWarm, r.bathroomWarm),
+    extractRecordSum: (r) => sumWaterWarmTotal(r),
     extractComparisonSum: (d) => sumNullable2(d.kitchenWarm, d.bathroomWarm),
   },
   {
@@ -97,78 +102,13 @@ export const WATER_BY_TYPE_CATEGORIES: PairedWaterCategoryConfig[] = [
     avgLabelKey: 'CHART.COLD_WATER_AVG',
     backgroundColor: 'rgba(108, 117, 125, 0.5)',
     borderColor: '#6c757d',
-    extractRecordSum: (r) => sumNullable2(r.kitchenCold, r.bathroomCold),
+    extractRecordSum: (r) => sumWaterColdTotal(r),
     extractComparisonSum: (d) => sumNullable2(d.kitchenCold, d.bathroomCold),
   },
 ];
 
 /**
- * Fast two-argument nullable sum without rest-array allocation
- */
-export function sumNullable2(
-  a: number | undefined | null,
-  b: number | undefined | null,
-): number | null {
-  let sum = 0;
-  let hasValid = false;
-  if (typeof a === 'number' && !Number.isNaN(a)) {
-    sum += a;
-    hasValid = true;
-  }
-  if (typeof b === 'number' && !Number.isNaN(b)) {
-    sum += b;
-    hasValid = true;
-  }
-  return hasValid ? sum : null;
-}
-
-/**
- * Fast four-argument nullable sum without rest-array allocation
- */
-export function sumNullable4(
-  a: number | undefined | null,
-  b: number | undefined | null,
-  c: number | undefined | null,
-  d: number | undefined | null,
-): number | null {
-  let sum = 0;
-  let hasValid = false;
-  if (typeof a === 'number' && !Number.isNaN(a)) {
-    sum += a;
-    hasValid = true;
-  }
-  if (typeof b === 'number' && !Number.isNaN(b)) {
-    sum += b;
-    hasValid = true;
-  }
-  if (typeof c === 'number' && !Number.isNaN(c)) {
-    sum += c;
-    hasValid = true;
-  }
-  if (typeof d === 'number' && !Number.isNaN(d)) {
-    sum += d;
-    hasValid = true;
-  }
-  return hasValid ? sum : null;
-}
-
-/**
- * Sum nullable numeric values, returning null if all inputs are null/undefined/NaN
- */
-export function sumNullable(...values: (number | undefined | null)[]): number | null {
-  let sum = 0;
-  let hasValid = false;
-  for (const v of values) {
-    if (v !== undefined && v !== null && typeof v === 'number' && !Number.isNaN(v)) {
-      sum += v;
-      hasValid = true;
-    }
-  }
-  return hasValid ? sum : null;
-}
-
-/**
- * Filter out datasets where all values are 0 (no data entered for that category)
+ * Filter out datasets where all values are 0 (no data entered for that category).
  */
 export function filterEmptyDatasets(
   datasets: ChartConfiguration['data']['datasets'],
@@ -216,11 +156,7 @@ export function buildPairedWaterViewDatasets(params: {
       if ((val || 0) > 0) hasData = true;
       return val;
     });
-    return {
-      cat,
-      data,
-      hasData,
-    };
+    return { cat, data, hasData };
   });
 
   const datasets: AppChartDataset[] = seriesList.map(({ cat, data }) => ({
@@ -255,8 +191,9 @@ export function buildPairedWaterViewDatasets(params: {
   if (showComparison && comparisonData.length > 0) {
     const firstComp = comparisonData[0];
     for (const { cat, hasData } of seriesList) {
-      if (hasData) {
+      if (hasData && cat.avgLabelKey) {
         const avgVal = cat.extractComparisonSum(firstComp);
+        if (avgVal === null) continue;
         datasets.push({
           type: 'line',
           label: translateFn(cat.avgLabelKey),

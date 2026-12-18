@@ -16,6 +16,7 @@ import { ImportValidationService } from './import-validation.service';
 import { LanguageService } from './language.service';
 import { HouseholdService } from './household.service';
 import { NotificationService } from './notification.service';
+import { WaterMetersService } from './water-meters.service';
 
 @Injectable({
   providedIn: 'root',
@@ -30,6 +31,7 @@ export class ConsumptionDataService {
   private readonly languageService = inject(LanguageService);
   private readonly householdService = inject(HouseholdService);
   private readonly notificationService = inject(NotificationService);
+  private readonly waterMetersService = inject(WaterMetersService);
 
   // Main State
   private initialSyncLoaded = false;
@@ -284,7 +286,11 @@ export class ConsumptionDataService {
     try {
       this.isExporting.set(true);
       const filename = 'water-consumption.pdf';
-      await this.pdfService.exportWaterToPdf(this.filteredRecords(), filename);
+      await this.pdfService.exportWaterToPdf(
+        this.filteredRecords(),
+        filename,
+        this.waterMetersService.meters(),
+      );
     } catch (error) {
       console.error('Error exporting to PDF:', error);
     } finally {

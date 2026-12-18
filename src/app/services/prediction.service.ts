@@ -5,6 +5,7 @@ import {
   ConsumptionRecord,
   ElectricityRecord,
   DynamicHeatingRecord,
+  buildExtraWaterFieldKey,
 } from '../models/records.model';
 import { MultiPredictionResult, MIN_RECORDS_FOR_PREDICTION } from '../models/prediction.models';
 
@@ -90,6 +91,7 @@ export class PredictionService {
       'kitchenTotal',
       'warmTotal',
       'coldTotal',
+      ...this.collectWaterExtraKeys(validRecords),
     ];
     const categories = this.buildCategoryPredictions(validRecords, incrementalData, keys, 'L');
 
@@ -226,6 +228,37 @@ export class PredictionService {
     );
 
     return setHeatingCache({ total, categories });
+  }
+
+  private collectWaterExtraKeys(records: ConsumptionRecord[]): string[] {
+    const meterTemps = new Map<string, { hasWarm: boolean; hasCold: boolean }>();
+    for (const record of records) {
+      const extra = record.extraMeters;
+      if (!extra) continue;
+      for (const [id, reading] of Object.entries(extra)) {
+        let entry = meterTemps.get(id);
+        if (!entry) {
+          entry = { hasWarm: false, hasCold: false };
+          meterTemps.set(id, entry);
+        }
+        if (typeof reading?.warm === 'number' && !Number.isNaN(reading.warm)) {
+          entry.hasWarm = true;
+        }
+        if (typeof reading?.cold === 'number' && !Number.isNaN(reading.cold)) {
+          entry.hasCold = true;
+        }
+      }
+    }
+
+    const keys: string[] = [];
+    for (const [id, { hasWarm, hasCold }] of meterTemps.entries()) {
+      keys.push(`extra:${id}`);
+      if (hasWarm && hasCold) {
+        keys.push(buildExtraWaterFieldKey(id, 'warm'));
+        keys.push(buildExtraWaterFieldKey(id, 'cold'));
+      }
+    }
+    return keys;
   }
 
   private collectRoomIds(records: DynamicHeatingRecord[]): Set<string> {

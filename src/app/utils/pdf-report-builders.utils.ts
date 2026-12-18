@@ -1,9 +1,14 @@
 import {
   ConsumptionRecord,
   ElectricityRecord,
+  WaterMeterConfig,
   calculateElectricityTotal,
   calculateWaterTotal,
 } from '../models/records.model';
+import {
+  resolveEffectiveExtraWaterMeters,
+  resolveWaterMeterDisplayName,
+} from './water-meters.utils';
 import {
   PDF_COLORS,
   PDF_REPORT_THEMES,
@@ -49,16 +54,39 @@ export interface PdfReportSpec {
 export function buildWaterPdfReportSpec(
   records: ConsumptionRecord[],
   ctx: PdfReportFormatContext,
+  extraMeters?: readonly WaterMeterConfig[],
 ): PdfReportSpec {
   const sortedRecords = sortRecordsByDateAsc(records);
   const { locale, translate, formatDate } = ctx;
+  const warmLabel = translate('WATER.WARM');
+  const coldLabel = translate('WATER.COLD');
+
+  const effectiveExtraMeters = resolveEffectiveExtraWaterMeters(sortedRecords, extraMeters);
+  const extraColumns: { header: string; getValue: (r: ConsumptionRecord) => number }[] = [];
+
+  for (const meter of effectiveExtraMeters) {
+    const displayName = resolveWaterMeterDisplayName(meter, translate);
+    if (meter.hasWarm) {
+      extraColumns.push({
+        header: `${displayName} ${warmLabel}`,
+        getValue: (r) => r.extraMeters?.[meter.id]?.warm ?? 0,
+      });
+    }
+    if (meter.hasCold) {
+      extraColumns.push({
+        header: `${displayName} ${coldLabel}`,
+        getValue: (r) => r.extraMeters?.[meter.id]?.cold ?? 0,
+      });
+    }
+  }
 
   const headers = [
     translate('PDF.DATE') || 'Date',
-    `${translate('WATER.KITCHEN')} ${translate('WATER.WARM')}`,
-    `${translate('WATER.KITCHEN')} ${translate('WATER.COLD')}`,
-    `${translate('WATER.BATHROOM')} ${translate('WATER.WARM')}`,
-    `${translate('WATER.BATHROOM')} ${translate('WATER.COLD')}`,
+    `${translate('WATER.KITCHEN')} ${warmLabel}`,
+    `${translate('WATER.KITCHEN')} ${coldLabel}`,
+    `${translate('WATER.BATHROOM')} ${warmLabel}`,
+    `${translate('WATER.BATHROOM')} ${coldLabel}`,
+    ...extraColumns.map((col) => col.header),
     translate('HOME.TOTAL'),
     translate('PDF.DIFFERENCE'),
   ];
@@ -78,10 +106,39 @@ export function buildWaterPdfReportSpec(
       formatPdfNumber(record.kitchenCold, locale),
       formatPdfNumber(record.bathroomWarm, locale),
       formatPdfNumber(record.bathroomCold, locale),
+      ...extraColumns.map((col) => formatPdfNumber(col.getValue(record), locale)),
       formatPdfNumber(total, locale),
       difference,
     ];
   });
+
+  const extraCount = extraColumns.length;
+  const totalColIndex = 5 + extraCount;
+  const diffColIndex = 6 + extraCount;
+  const muteZeroColumns = new Set<number>([1, 2, 3, 4]);
+  const columnStyles: NonNullable<PdfTableOptions['columnStyles']> = {
+    0: { cellWidth: 'auto', halign: 'left' },
+    1: { cellWidth: 'auto', halign: 'right' },
+    2: { cellWidth: 'auto', halign: 'right' },
+    3: { cellWidth: 'auto', halign: 'right' },
+    4: { cellWidth: 'auto', halign: 'right' },
+  };
+  for (let i = 0; i < extraCount; i++) {
+    const colIdx = 5 + i;
+    muteZeroColumns.add(colIdx);
+    columnStyles[colIdx] = { cellWidth: 'auto', halign: 'right' };
+  }
+  columnStyles[totalColIndex] = {
+    cellWidth: 'auto',
+    halign: 'right',
+    fontStyle: 'bold',
+    textColor: PDF_COLORS.inkDark,
+  };
+  columnStyles[diffColIndex] = { cellWidth: 'auto', halign: 'right', fontStyle: 'bold' };
+
+  const isDense = headers.length >= 9;
+  const sampleText =
+    extraColumns.length > 0 ? extraColumns.map((c) => c.header).join(' ') : undefined;
 
   return {
     orientation: 'landscape',
@@ -89,21 +146,15 @@ export function buildWaterPdfReportSpec(
     theme: PDF_REPORT_THEMES.water,
     unitNoteKey: 'HOME.ALL_VALUES_IN_LITERS',
     unitLabel: translate('PDF.UNIT_LITERS'),
+    ...(sampleText ? { sampleText } : {}),
     sortedRecords,
     headers,
     body,
     totalConsumption,
-    diffColIndex: 6,
-    muteZeroColumns: new Set([1, 2, 3, 4]),
-    columnStyles: {
-      0: { cellWidth: 'auto', halign: 'left' },
-      1: { cellWidth: 'auto', halign: 'right' },
-      2: { cellWidth: 'auto', halign: 'right' },
-      3: { cellWidth: 'auto', halign: 'right' },
-      4: { cellWidth: 'auto', halign: 'right' },
-      5: { cellWidth: 'auto', halign: 'right', fontStyle: 'bold', textColor: PDF_COLORS.inkDark },
-      6: { cellWidth: 'auto', halign: 'right', fontStyle: 'bold' },
-    },
+    diffColIndex,
+    muteZeroColumns,
+    columnStyles,
+    ...(isDense ? { styles: { fontSize: 7.5, cellPaddingV: 1.8, cellPaddingH: 2 } } : {}),
   };
 }
 

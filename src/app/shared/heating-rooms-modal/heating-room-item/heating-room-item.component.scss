@@ -1,0 +1,53 @@
+$heating-primary: #c2410c;
+
+:host {
+  display: block;
+}
+
+.room-item-container {
+  position: relative;
+
+  &.suggestions-open {
+    z-index: 20;
+  }
+}
+
+.room-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+
+  &.locked .lock-btn {
+    color: $heating-primary;
+    border: none;
+  }
+}
+
+.lock-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 4px;
+  color: var(--text-secondary);
+  transition: all 0.2s;
+  flex-shrink: 0;
+
+  &:hover {
+    background: var(--border-light);
+    color: $heating-primary;
+  }
+}
+
+.remove-btn {
+  flex-shrink: 0;
+  min-width: 32px;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}

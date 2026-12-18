@@ -40,6 +40,8 @@ import { STORAGE_SERVICE } from '../../services/storage.service';
 import { parseStoredBoolean, saveSyncedPreference } from '../../utils/storage-sync.utils';
 import {
   ConsumptionRecord,
+  WaterMeterConfig,
+  WaterMeterReading,
   calculateWaterTotal,
   calculateKitchenTotal,
   calculateBathroomTotal,
@@ -64,6 +66,7 @@ export interface GenericRecord {
   kitchenCold?: number;
   bathroomWarm?: number;
   bathroomCold?: number;
+  extraMeters?: Record<string, WaterMeterReading>;
   value?: number;
   rooms?: Record<string, number>;
 }
@@ -121,7 +124,7 @@ export class DetailedRecordsComponent {
   >();
   private readonly waterRowsCache = new WeakMap<
     GenericRecord,
-    ReturnType<typeof getWaterDetailRows>
+    { metersRef: readonly WaterMeterConfig[]; rows: ReturnType<typeof getWaterDetailRows> }
   >();
 
   readonly records = input<GenericRecord[], GenericRecord[] | null | undefined>([], {
@@ -135,6 +138,9 @@ export class DetailedRecordsComponent {
   readonly showEditDelete = input<boolean>(true);
   readonly recordType = input<string, string | null | undefined>('water', {
     transform: (val) => val || 'water',
+  });
+  readonly extraWaterMeters = input<WaterMeterConfig[], WaterMeterConfig[] | null | undefined>([], {
+    transform: (val) => val || [],
   });
   readonly helpTitleKey = input<string>('HOME.RECORDS_HELP_TITLE');
   readonly helpSteps = input<HelpStep[]>([]);
@@ -276,13 +282,15 @@ export class DetailedRecordsComponent {
     if (this.recordType() !== 'water') {
       return new Map<GenericRecord, ReturnType<typeof getWaterDetailRows>>();
     }
+    const extraMeters = this.extraWaterMeters();
     return new Map(
       this.displayedRecords().map((r) => {
-        let rows = this.waterRowsCache.get(r);
-        if (!rows) {
-          rows = getWaterDetailRows(r);
-          this.waterRowsCache.set(r, rows);
+        const cached = this.waterRowsCache.get(r);
+        if (cached && cached.metersRef === extraMeters) {
+          return [r, cached.rows] as const;
         }
+        const rows = getWaterDetailRows(r, extraMeters);
+        this.waterRowsCache.set(r, { metersRef: extraMeters, rows });
         return [r, rows] as const;
       }),
     );

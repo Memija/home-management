@@ -97,6 +97,7 @@
       [helpSteps]="chartHelpSteps"
       [prediction]="waterPrediction()"
       [predictionPeriod]="selectedPredictionPeriod()"
+      [waterMeters]="waterMeters()"
     >
     </app-consumption-chart>
   }
@@ -119,6 +120,7 @@
       [showYearMonth]="true"
       [showEditDelete]="true"
       [recordType]="'water'"
+      [extraWaterMeters]="waterMeters()"
       [helpSteps]="recordsHelpSteps"
       [calculateTotalFn]="calculateTotal"
       (editRecord)="editRecord($event)"
@@ -173,6 +175,17 @@
       <button
         header-actions
         type="button"
+        class="meters-settings-btn"
+        [class.meters-settings-btn--active]="waterMeters().length > 0"
+        (click)="openMetersModal()"
+        title="{{ 'WATER.METERS.SETTINGS_TITLE' | translate }}"
+        aria-label="{{ 'WATER.METERS.SETTINGS_TITLE' | translate }}"
+      >
+        <lucide-icon [img]="SettingsIcon" size="20"></lucide-icon>
+      </button>
+      <button
+        header-actions
+        type="button"
         class="settings-btn"
         [class.settings-btn--active]="coldWaterOnlyMode()"
         (click)="toggleColdWaterOnlyMode()"
@@ -187,6 +200,19 @@
     </app-consumption-input>
   }
 </div>
+
+@defer (when showMetersModal()) {
+  @if (showMetersModal()) {
+    <app-water-meters-modal
+      [show]="showMetersModal()"
+      [meters]="waterMeters()"
+      [metersWithDataArray]="metersWithData()"
+      (save)="onMetersSave($event)"
+      (cancelModal)="onMetersCancel()"
+    >
+    </app-water-meters-modal>
+  }
+}
 
 @defer (when showSuccessModal()) {
   @if (showSuccessModal()) {

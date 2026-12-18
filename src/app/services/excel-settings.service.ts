@@ -2,6 +2,9 @@ import { Injectable, signal, effect, inject, untracked, DestroyRef } from '@angu
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { STORAGE_SERVICE } from './storage.service';
 import { HeatingRoomsService } from './heating-rooms.service';
+import { WaterMetersService } from './water-meters.service';
+import { buildExtraWaterFieldKey } from '../models/records.model';
+import { getDefaultExtraWaterExcelColumn } from '../utils/water-meters.utils';
 
 export interface WaterColumnMapping {
   date: string;
@@ -9,6 +12,8 @@ export interface WaterColumnMapping {
   kitchenCold: string;
   bathroomWarm: string;
   bathroomCold: string;
+  /** Optional dynamic column mappings for additional water meters, keyed by `extra:<id>:warm|cold` */
+  extraMeters?: Record<string, string>;
 }
 
 /**
@@ -39,6 +44,7 @@ export class ExcelSettingsService {
   private readonly storage = inject(STORAGE_SERVICE);
   private readonly destroyRef = inject(DestroyRef);
   private readonly heatingRoomsService = inject(HeatingRoomsService);
+  private readonly waterMetersService = inject(WaterMetersService);
   private isInitialized = false;
 
   readonly settings = signal<ExcelSettings>(this.getDefaultSettings());
@@ -86,13 +92,40 @@ export class ExcelSettingsService {
     };
   }
 
+  private getDefaultWaterExtraMapping(): Record<string, string> {
+    const meters = this.waterMetersService.meters();
+    const extra: Record<string, string> = {};
+    for (const meter of meters) {
+      const displayName = this.waterMetersService.getMeterDisplayName(meter);
+      if (meter.mode === 'warm' || meter.mode === 'both') {
+        extra[buildExtraWaterFieldKey(meter.id, 'warm')] = getDefaultExtraWaterExcelColumn(
+          displayName,
+          meter.mode,
+          'warm',
+          'Warm',
+        );
+      }
+      if (meter.mode === 'cold' || meter.mode === 'both') {
+        extra[buildExtraWaterFieldKey(meter.id, 'cold')] = getDefaultExtraWaterExcelColumn(
+          displayName,
+          meter.mode,
+          'cold',
+          'Cold',
+        );
+      }
+    }
+    return extra;
+  }
+
   private getDefaultWaterMapping(): WaterColumnMapping {
+    const extraMeters = this.getDefaultWaterExtraMapping();
     return {
       date: 'Date',
       kitchenWarm: 'Kitchen Warm Water',
       kitchenCold: 'Kitchen Cold Water',
       bathroomWarm: 'Bathroom Warm Water',
       bathroomCold: 'Bathroom Cold Water',
+      ...(Object.keys(extraMeters).length > 0 ? { extraMeters } : {}),
     };
   }
 
@@ -147,7 +180,33 @@ export class ExcelSettingsService {
   }
 
   getWaterMapping(): WaterColumnMapping {
-    return this.settings().waterMapping;
+    const stored = this.settings().waterMapping;
+    const defaultExtra = this.getDefaultWaterExtraMapping();
+    const extraKeys = Object.keys(defaultExtra);
+
+    if (extraKeys.length === 0) {
+      return {
+        date: stored.date,
+        kitchenWarm: stored.kitchenWarm,
+        kitchenCold: stored.kitchenCold,
+        bathroomWarm: stored.bathroomWarm,
+        bathroomCold: stored.bathroomCold,
+      };
+    }
+
+    const extraMeters: Record<string, string> = {};
+    for (const key of extraKeys) {
+      extraMeters[key] = stored.extraMeters?.[key] || defaultExtra[key];
+    }
+
+    return {
+      date: stored.date,
+      kitchenWarm: stored.kitchenWarm,
+      kitchenCold: stored.kitchenCold,
+      bathroomWarm: stored.bathroomWarm,
+      bathroomCold: stored.bathroomCold,
+      extraMeters,
+    };
   }
 
   getElectricityMapping(): ElectricityColumnMapping {

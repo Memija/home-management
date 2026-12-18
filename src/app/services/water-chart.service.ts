@@ -2,15 +2,25 @@ import { Injectable, inject } from '@angular/core';
 import { ChartConfiguration } from 'chart.js';
 import { LanguageService } from './language.service';
 import { ChartCalculationService } from './chart-calculation.service';
-import { ConsumptionRecord, ComparisonData, AppChartDataset } from '../models/records.model';
+import {
+  ConsumptionRecord,
+  ComparisonData,
+  AppChartDataset,
+  WaterMeterConfig,
+} from '../models/records.model';
 import {
   WATER_DETAILED_CATEGORIES,
   WATER_BY_ROOM_CATEGORIES,
   WATER_BY_TYPE_CATEGORIES,
-  sumNullable4,
   filterEmptyDatasets,
   buildPairedWaterViewDatasets,
 } from '../utils/water-chart.utils';
+import { sumNullable4, sumWaterRecordTotal } from '../utils/water-chart-aggregation.utils';
+import { resolveEffectiveExtraWaterMeters } from '../utils/water-meters.utils';
+import {
+  buildExtraWaterByRoomCategories,
+  buildExtraWaterDetailedSeries,
+} from '../utils/water-chart-extra.utils';
 
 export type ChartView = 'total' | 'by-room' | 'by-type' | 'detailed';
 export type DisplayMode = 'total' | 'incremental';
@@ -28,6 +38,7 @@ export interface ChartDataParams<T = ConsumptionRecord> {
   roomNames?: string[]; // For heating chart: actual room names
   roomIds?: string[]; // For heating chart: actual room IDs to map data
   roomColors?: { border: string; bg: string }[]; // For heating chart: room-specific colors
+  waterMeters?: WaterMeterConfig[]; // For water chart: configured additional water meters
 }
 
 @Injectable({
@@ -47,6 +58,7 @@ export class WaterChartService {
       showAverageComparison,
       country,
       familySize,
+      waterMeters,
     } = params;
     const chartLabels = labels;
     const showComparison =
@@ -74,6 +86,7 @@ export class WaterChartService {
           comparisonData,
           mode,
           effectiveShowTrendline,
+          waterMeters,
         );
       case 'by-type':
         return this.getWaterByTypeView(
@@ -92,6 +105,7 @@ export class WaterChartService {
           comparisonData,
           mode,
           effectiveShowTrendline,
+          waterMeters,
         );
     }
   }
@@ -104,9 +118,7 @@ export class WaterChartService {
     mode: DisplayMode,
     showTrendline?: boolean,
   ): ChartConfiguration['data'] {
-    const totalData = recs.map((r) =>
-      sumNullable4(r.kitchenWarm, r.kitchenCold, r.bathroomWarm, r.bathroomCold),
-    );
+    const totalData = recs.map((r) => sumWaterRecordTotal(r));
 
     const datasets: ChartConfiguration['data']['datasets'] = [
       {
@@ -169,17 +181,24 @@ export class WaterChartService {
     comparisonData: ComparisonData[],
     mode: DisplayMode,
     showTrendline?: boolean,
+    waterMeters?: WaterMeterConfig[],
   ): ChartConfiguration['data'] {
     const suffix =
       mode === 'incremental'
         ? ` (${this.languageService.translate('CHART.INCREMENTAL_CONSUMPTION')})`
         : '';
 
+    const effectiveExtraMeters = resolveEffectiveExtraWaterMeters(recs, waterMeters);
+    const categories = [
+      ...WATER_BY_ROOM_CATEGORIES,
+      ...buildExtraWaterByRoomCategories(effectiveExtraMeters),
+    ];
+
     return {
       labels,
       datasets: buildPairedWaterViewDatasets({
         recs,
-        categories: WATER_BY_ROOM_CATEGORIES,
+        categories,
         suffix,
         showComparison,
         comparisonData,
@@ -225,6 +244,7 @@ export class WaterChartService {
     comparisonData: ComparisonData[],
     mode: DisplayMode,
     showTrendline?: boolean,
+    waterMeters?: WaterMeterConfig[],
   ): ChartConfiguration['data'] {
     const suffix =
       mode === 'incremental'
@@ -253,8 +273,38 @@ export class WaterChartService {
       } as AppChartDataset);
     }
 
+    const effectiveExtraMeters = resolveEffectiveExtraWaterMeters(recs, waterMeters);
+    const extraSpecs = buildExtraWaterDetailedSeries(effectiveExtraMeters, (key) =>
+      this.languageService.translate(key),
+    );
+    const extraDataMap = new Map<string, (number | null)[]>();
+    for (const spec of extraSpecs) {
+      const data = recs.map((r) => spec.extractValue(r));
+      extraDataMap.set(spec.categoryId, data);
+
+      datasets.push({
+        label: spec.label + suffix,
+        data,
+        borderColor: spec.color,
+        backgroundColor: spec.bg,
+        fill: false,
+        tension: 0.4,
+        pointRadius,
+        categoryId: spec.categoryId,
+      } as AppChartDataset);
+    }
+
     if (showTrendline && recs.length >= 2) {
-      this.appendCategoryTrendlines(datasets, categoryDataMap);
+      this.appendSeriesTrendlines(
+        datasets,
+        WATER_DETAILED_CATEGORIES.map((cat) => ({
+          categoryId: cat.key,
+          label: this.languageService.translate(cat.labelKey),
+          trendColor: cat.trendColor,
+        })),
+        categoryDataMap,
+      );
+      this.appendSeriesTrendlines(datasets, extraSpecs, extraDataMap);
     }
 
     if (showComparison && comparisonData.length > 0) {
@@ -264,12 +314,14 @@ export class WaterChartService {
     return { labels, datasets: filterEmptyDatasets(datasets) };
   }
 
-  private appendCategoryTrendlines(
+  private appendSeriesTrendlines(
     datasets: ChartConfiguration['data']['datasets'],
-    categoryDataMap: Map<string, (number | null)[]>,
+    seriesList: readonly { categoryId: string; label: string; trendColor: string }[],
+    dataMap: Map<string, (number | null)[]>,
   ): void {
-    for (const cat of WATER_DETAILED_CATEGORIES) {
-      const data = categoryDataMap.get(cat.key) || [];
+    const trendlineLabel = this.languageService.translate('CHART.TRENDLINE');
+    for (const series of seriesList) {
+      const data = dataMap.get(series.categoryId) || [];
       let hasData = false;
       const numericData = new Array<number>(data.length);
       for (let i = 0; i < data.length; i++) {
@@ -281,14 +333,14 @@ export class WaterChartService {
         const trendData = this.calculationService.generateTrendlineData(numericData);
         datasets.push({
           data: trendData,
-          label: `${this.languageService.translate(cat.labelKey)} ${this.languageService.translate('CHART.TRENDLINE')}`,
+          label: `${series.label} ${trendlineLabel}`,
           type: 'line',
-          borderColor: cat.trendColor,
+          borderColor: series.trendColor,
           borderWidth: 2,
           borderDash: [3, 3],
           pointRadius: 0,
           fill: false,
-          trendlineFor: cat.key,
+          trendlineFor: series.categoryId,
         } as AppChartDataset);
       }
     }

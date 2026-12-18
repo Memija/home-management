@@ -34,6 +34,7 @@ export interface ConsumptionField {
 }
 
 export interface ConsumptionGroup {
+  id?: string;
   title: string;
   fields: ConsumptionField[];
 }

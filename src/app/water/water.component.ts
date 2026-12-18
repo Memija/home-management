@@ -12,7 +12,7 @@ import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../pipes/translate.pipe';
 import { DemoService } from '../services/demo.service';
 import { DemoWizardComponent } from '../shared/demo-wizard/demo-wizard.component';
-import { LucideAngularModule, Droplet, Lightbulb, ToggleLeft, ToggleRight } from 'lucide-angular';
+import { LucideAngularModule, Lightbulb, Settings, ToggleLeft, ToggleRight } from 'lucide-angular';
 import {
   ConsumptionInputComponent,
   type ConsumptionGroup,
@@ -26,6 +26,7 @@ import {
 } from '../shared/base-consumption.directive';
 import {
   ConsumptionRecord,
+  WaterMeterConfig,
   calculateWaterTotal,
   calculateKitchenTotal,
   calculateBathroomTotal,
@@ -59,6 +60,15 @@ import {
 import { DemoTourComponent } from '../shared/demo-tour/demo-tour.component';
 import { RecordActionsDropdownComponent } from '../shared/record-actions-dropdown/record-actions-dropdown.component';
 import { SuccessModalComponent } from '../shared/success-modal/success-modal.component';
+import { WaterMetersModalComponent } from '../shared/water-meters-modal/water-meters-modal.component';
+import { WaterMetersService } from '../services/water-meters.service';
+import { getWaterMeterIdsWithData } from '../utils/water-meters.utils';
+import {
+  buildWaterCategoryNames,
+  buildWaterConsumptionGroups,
+  calculateWaterRecordTotals,
+  resolveWaterFactContext,
+} from './water.utils';
 import { secureRandom } from '../utils/crypto.utils';
 
 @Component({
@@ -80,6 +90,7 @@ import { secureRandom } from '../utils/crypto.utils';
     PredictionsPanelComponent,
     RecordActionsDropdownComponent,
     SuccessModalComponent,
+    WaterMetersModalComponent,
   ],
   templateUrl: './water.component.html',
   styleUrl: './water.component.scss',
@@ -88,6 +99,7 @@ import { secureRandom } from '../utils/crypto.utils';
 export class WaterComponent extends BaseConsumptionComponent<ConsumptionRecord> {
   // Icons
   protected readonly LightbulbIcon = Lightbulb;
+  protected readonly SettingsIcon = Settings;
   protected readonly ToggleLeftIcon = ToggleLeft;
   protected readonly ToggleRightIcon = ToggleRight;
 
@@ -105,6 +117,7 @@ export class WaterComponent extends BaseConsumptionComponent<ConsumptionRecord> 
   private readonly formService = inject(ConsumptionFormService);
   private readonly dataService = inject(ConsumptionDataService);
   private readonly predictionService = inject(PredictionService);
+  protected readonly waterMetersService = inject(WaterMetersService);
 
   // Signals
   protected readonly records = this.dataService.records;
@@ -127,19 +140,17 @@ export class WaterComponent extends BaseConsumptionComponent<ConsumptionRecord> 
     this.selectedPredictionPeriod.set(period);
   }
 
-  private static readonly WATER_CATEGORY_NAMES: Readonly<Record<string, string>> = {
-    kitchenWarm: 'CHART.KITCHEN_WARM',
-    kitchenCold: 'CHART.KITCHEN_COLD',
-    bathroomWarm: 'CHART.BATHROOM_WARM',
-    bathroomCold: 'CHART.BATHROOM_COLD',
-    kitchenTotal: 'CHART.KITCHEN_TOTAL',
-    bathroomTotal: 'CHART.BATHROOM_TOTAL',
-    warmTotal: 'CHART.WARM_WATER_TOTAL',
-    coldTotal: 'CHART.COLD_WATER_TOTAL',
-  };
+  protected readonly waterMeters = this.waterMetersService.meters;
+  protected readonly showMetersModal = signal(false);
+  protected readonly metersWithData = computed(() => getWaterMeterIdsWithData(this.records()));
 
-  protected readonly waterCategoryNames = (): Readonly<Record<string, string>> =>
-    WaterComponent.WATER_CATEGORY_NAMES;
+  protected readonly waterCategoryNames = computed<Readonly<Record<string, string>>>(() => {
+    this.languageService.currentLang();
+    this.languageService.translationVersion?.();
+    return buildWaterCategoryNames(this.waterMeters(), (key) =>
+      this.languageService.translate(key),
+    );
+  });
 
   private readonly syncCountryFromAddress = effect(() => {
     const address = this.householdService.address();
@@ -152,73 +163,17 @@ export class WaterComponent extends BaseConsumptionComponent<ConsumptionRecord> 
   // Template Helpers & Signals
   protected readonly coldWaterOnlyMode = this.preferencesService.coldWaterOnlyMode;
 
-  protected readonly consumptionGroups = computed<ConsumptionGroup[]>(() => {
-    const coldOnly = this.coldWaterOnlyMode();
-
-    if (coldOnly) {
-      return [
-        {
-          title: 'WATER.KITCHEN',
-          fields: [
-            {
-              key: 'kitchenCold',
-              label: 'WATER.TOTAL_LABEL',
-              icon: Droplet,
-              value: this.formService.kitchenCold(),
-            },
-          ],
-        },
-        {
-          title: 'WATER.BATHROOM',
-          fields: [
-            {
-              key: 'bathroomCold',
-              label: 'WATER.TOTAL_LABEL',
-              icon: Droplet,
-              value: this.formService.bathroomCold(),
-            },
-          ],
-        },
-      ];
-    }
-
-    return [
-      {
-        title: 'WATER.KITCHEN',
-        fields: [
-          {
-            key: 'kitchenWarm',
-            label: 'WATER.WARM',
-            icon: Droplet,
-            value: this.formService.kitchenWarm(),
-          },
-          {
-            key: 'kitchenCold',
-            label: 'WATER.COLD',
-            icon: Droplet,
-            value: this.formService.kitchenCold(),
-          },
-        ],
-      },
-      {
-        title: 'WATER.BATHROOM',
-        fields: [
-          {
-            key: 'bathroomWarm',
-            label: 'WATER.WARM',
-            icon: Droplet,
-            value: this.formService.bathroomWarm(),
-          },
-          {
-            key: 'bathroomCold',
-            label: 'WATER.COLD',
-            icon: Droplet,
-            value: this.formService.bathroomCold(),
-          },
-        ],
-      },
-    ];
-  });
+  protected readonly consumptionGroups = computed<ConsumptionGroup[]>(() =>
+    buildWaterConsumptionGroups({
+      coldOnly: this.coldWaterOnlyMode(),
+      kitchenWarm: this.formService.kitchenWarm(),
+      kitchenCold: this.formService.kitchenCold(),
+      bathroomWarm: this.formService.bathroomWarm(),
+      bathroomCold: this.formService.bathroomCold(),
+      extraMeters: this.waterMeters(),
+      getExtraValue: (meterId, temp) => this.formService.getExtraMeterValue(meterId, temp),
+    }),
+  );
 
   protected readonly selectedDate = this.formService.selectedDate;
   protected readonly editingRecord = this.formService.editingRecord;
@@ -301,7 +256,7 @@ export class WaterComponent extends BaseConsumptionComponent<ConsumptionRecord> 
 
     const seed = this.factRandomSeed();
     const latestRecord = records.at(-1)!;
-    const totals = calculateRecordTotals(latestRecord);
+    const totals = calculateWaterRecordTotals(latestRecord);
     const { context, liters } = resolveWaterFactContext(this.chartView(), seed, totals);
     const factIndex = Math.floor(seed * 20);
 
@@ -400,6 +355,20 @@ export class WaterComponent extends BaseConsumptionComponent<ConsumptionRecord> 
     }
   }
 
+  protected openMetersModal(): void {
+    this.showMetersModal.set(true);
+  }
+
+  protected onMetersSave(meters: WaterMeterConfig[]): void {
+    this.waterMetersService.setMeters(meters);
+    this.formService.pruneExtraMeters(meters);
+    this.showMetersModal.set(false);
+  }
+
+  protected onMetersCancel(): void {
+    this.showMetersModal.set(false);
+  }
+
   // Calc Helpers
   protected readonly hasValidInput = computed(() => this.formService.hasValidInput());
 
@@ -423,60 +392,4 @@ export class WaterComponent extends BaseConsumptionComponent<ConsumptionRecord> 
     if (!date) return;
     this.preferencesService.setMeterChangeDismissed(date);
   }
-}
-
-type FactContext = 'total' | 'kitchen' | 'bathroom' | 'warm' | 'cold';
-
-interface RoomTotals {
-  kitchen: number;
-  bathroom: number;
-  warm: number;
-  cold: number;
-  total: number;
-}
-
-function calculateRecordTotals(record: ConsumptionRecord): RoomTotals {
-  const kitchen = record.kitchenWarm + record.kitchenCold;
-  const bathroom = record.bathroomWarm + record.bathroomCold;
-  const warm = record.kitchenWarm + record.bathroomWarm;
-  const cold = record.kitchenCold + record.bathroomCold;
-  return {
-    kitchen,
-    bathroom,
-    warm,
-    cold,
-    total: kitchen + bathroom,
-  };
-}
-
-function selectPairedContext(
-  primaryKey: 'kitchen' | 'bathroom' | 'warm' | 'cold',
-  secondaryKey: 'kitchen' | 'bathroom' | 'warm' | 'cold',
-  totals: RoomTotals,
-): { context: FactContext; liters: number } {
-  if (totals[primaryKey] > 0) {
-    return { context: primaryKey, liters: totals[primaryKey] };
-  }
-  if (totals[secondaryKey] > 0) {
-    return { context: secondaryKey, liters: totals[secondaryKey] };
-  }
-  return { context: 'total', liters: totals.total };
-}
-
-function resolveWaterFactContext(
-  chartView: string,
-  seed: number,
-  totals: RoomTotals,
-): { context: FactContext; liters: number } {
-  if (chartView === 'by-room') {
-    return seed > 0.5
-      ? selectPairedContext('kitchen', 'bathroom', totals)
-      : selectPairedContext('bathroom', 'kitchen', totals);
-  }
-  if (chartView === 'by-type') {
-    return seed > 0.5
-      ? selectPairedContext('warm', 'cold', totals)
-      : selectPairedContext('cold', 'warm', totals);
-  }
-  return { context: 'total', liters: totals.total };
 }

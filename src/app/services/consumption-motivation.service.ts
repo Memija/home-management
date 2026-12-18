@@ -1,7 +1,8 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { PredictionCalculationService } from './prediction-calculation.service';
 import { PredictionStatsService } from './prediction-stats.service';
-import { applyMeterChangeOffsets, computeIncrementalData } from '../utils/chart-calculation.utils';
+import { computeIncrementalData } from '../utils/chart-calculation.utils';
+import { applyMeterChangeOffsets } from '../utils/water-meter-offsets.utils';
 import {
   AnyConsumptionRecord,
   ConsumptionRecord,

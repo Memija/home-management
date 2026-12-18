@@ -338,7 +338,7 @@
 
     .consumption-row {
       display: grid;
-      grid-template-columns: 100px 1fr 1fr;
+      grid-template-columns: minmax(100px, 160px) 1fr 1fr;
       align-items: center;
       gap: 0.75rem;
       font-size: 0.95rem;
@@ -346,10 +346,15 @@
       @media (max-width: 600px) {
         grid-template-columns: 1fr;
         gap: 0.5rem;
+
+        .water-placeholder {
+          display: none;
+        }
       }
 
       strong {
         color: $primary;
+        overflow-wrap: anywhere;
       }
 
       .warm-water {

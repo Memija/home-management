@@ -1,0 +1,205 @@
+@if (show()) {
+  <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- Backdrop dismissal by design -->
+  <div
+    class="modal-overlay"
+    (click)="$event.target === $event.currentTarget ? onCancel() : undefined"
+    (keydown.escape)="onCancel()"
+  >
+    <div class="modal-content water-meters-modal">
+      <div class="modal-header modal-header-premium">
+        <span class="header-icon">
+          <lucide-icon [img]="DropletsIcon" size="20"></lucide-icon>
+        </span>
+        <div class="header-title-group">
+          <h3>{{ 'WATER.METERS.SETTINGS_TITLE' | translate }}</h3>
+          <span class="meter-count-badge">{{ editingMeters().length }}/{{ maxMeters() }}</span>
+        </div>
+        <div class="header-right-actions">
+          <button
+            type="button"
+            class="help-btn"
+            (click)="showHelp()"
+            title="{{ 'WATER.METERS.HELP.TITLE' | translate }}"
+            aria-label="{{ 'WATER.METERS.HELP.TITLE' | translate }}"
+          >
+            <lucide-icon [img]="HelpIcon" size="18"></lucide-icon>
+          </button>
+          <button
+            type="button"
+            class="close-btn"
+            (click)="onCancel()"
+            title="{{ 'ACTIONS.CLOSE' | translate }}"
+            aria-label="{{ 'ACTIONS.CLOSE' | translate }}"
+          >
+            &times;
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-subtitle">{{ 'WATER.METERS.SETTINGS_DESCRIPTION' | translate }}</p>
+
+        <div class="defaults-row">
+          <span class="defaults-label">{{ 'WATER.METERS.BUILTIN_NOTE' | translate }}</span>
+          <div class="defaults-chips">
+            <span class="default-chip">
+              <lucide-icon [img]="CheckIcon" size="13"></lucide-icon>
+              {{ 'WATER.KITCHEN' | translate }}
+            </span>
+            <span class="default-chip">
+              <lucide-icon [img]="CheckIcon" size="13"></lucide-icon>
+              {{ 'WATER.BATHROOM' | translate }}
+            </span>
+          </div>
+        </div>
+
+        @if (importError()) {
+          <div class="warning-message error-message">
+            <lucide-icon [img]="TriangleAlertIcon" size="18" class="warning-icon"></lucide-icon>
+            <div>{{ importError() }}</div>
+          </div>
+        }
+
+        @if (editingMeters().length === 0) {
+          <div class="empty-state-card">
+            <span class="empty-icon-ring">
+              <lucide-icon [img]="DropletIcon" size="22"></lucide-icon>
+            </span>
+            <p class="empty-title">{{ 'WATER.METERS.EMPTY_HINT' | translate }}</p>
+            <div class="preset-chips">
+              @for (preset of quickPresets; track preset.key) {
+                <button
+                  type="button"
+                  class="preset-chip"
+                  (click)="addPresetMeter(preset)"
+                  [disabled]="!canAddMeter()"
+                  title="{{ preset.key | translate }}"
+                >
+                  <lucide-icon [img]="PlusIcon" size="14"></lucide-icon>
+                  <span>{{ preset.key | translate }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        } @else {
+          <div class="meters-list">
+            @for (meter of meterStates(); track meter.id) {
+              <app-water-meter-card
+                [meter]="meter"
+                [isDropdownOpen]="openDropdownMeterId() === meter.id"
+                [maxNameLength]="MAX_NAME_LENGTH"
+                (nameChange)="updateMeterName(meter.id, $event)"
+                (locationSelected)="onLocationOptionSelected(meter.id, $event)"
+                (dropdownOpenChange)="onDropdownOpenChange(meter.id, $event)"
+                (modeChange)="updateMeterMode(meter.id, $event)"
+                (unlockRequest)="requestUnlock(meter.id)"
+                (lock)="lockMeter(meter.id)"
+                (remove)="removeMeter(meter.id)"
+              ></app-water-meter-card>
+            }
+          </div>
+        }
+
+        <button
+          type="button"
+          class="add-meter-btn"
+          (click)="addMeter()"
+          [disabled]="!canAddMeter()"
+          title="{{ !canAddMeter() ? maxMetersMessage() : ('WATER.METERS.ADD_METER' | translate) }}"
+          aria-label="{{
+            !canAddMeter() ? maxMetersMessage() : ('WATER.METERS.ADD_METER' | translate)
+          }}"
+        >
+          <lucide-icon [img]="PlusIcon" size="17"></lucide-icon>
+          {{ 'WATER.METERS.ADD_METER' | translate }}
+        </button>
+
+        <div class="config-actions">
+          <button
+            type="button"
+            class="export-btn"
+            (click)="exportConfiguration()"
+            [disabled]="editingMeters().length === 0"
+            title="{{ 'WATER.METERS.EXPORT' | translate }}"
+            aria-label="{{ 'WATER.METERS.EXPORT' | translate }}"
+          >
+            <lucide-icon [img]="DownloadIcon" size="15"></lucide-icon>
+            <span class="btn-text">{{ 'WATER.METERS.EXPORT' | translate }}</span>
+          </button>
+          <label class="import-btn" title="{{ 'WATER.METERS.IMPORT' | translate }}">
+            <lucide-icon [img]="UploadIcon" size="15"></lucide-icon>
+            <span class="btn-text">{{ 'WATER.METERS.IMPORT' | translate }}</span>
+            <input
+              type="file"
+              accept=".json"
+              (change)="importConfiguration($event)"
+              class="hidden-input"
+              aria-label="{{ 'WATER.METERS.IMPORT' | translate }}"
+            />
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="onCancel()"
+          title="{{ 'HOME.CANCEL' | translate }}"
+          aria-label="{{ 'HOME.CANCEL' | translate }}"
+        >
+          {{ 'HOME.CANCEL' | translate }}
+        </button>
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="onSave()"
+          [disabled]="hasErrors()"
+          title="{{ 'HOME.SAVE' | translate }}"
+          aria-label="{{ 'HOME.SAVE' | translate }}"
+        >
+          {{ 'HOME.SAVE' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Unlock Warning Modal -->
+@if (pendingUnlockMeterId()) {
+  <app-confirmation-modal
+    [show]="true"
+    [titleKey]="'WATER.METERS.UNLOCK_WARNING_TITLE'"
+    [messageKey]="'WATER.METERS.UNLOCK_WARNING_MESSAGE'"
+    [cancelKey]="'HOME.CANCEL'"
+    [confirmKey]="'WATER.METERS.UNLOCK_BUTTON'"
+    [icon]="TriangleAlertIcon"
+    (confirm)="confirmUnlock()"
+    (cancelModal)="cancelUnlock()"
+  ></app-confirmation-modal>
+}
+
+<!-- Discard Changes Warning Modal -->
+@if (showDiscardWarning()) {
+  <app-delete-confirmation-modal
+    [show]="true"
+    [titleKey]="'WATER.METERS.DISCARD_WARNING_TITLE'"
+    [messageKey]="'WATER.METERS.DISCARD_WARNING_MESSAGE'"
+    [cancelKey]="'HOME.CANCEL'"
+    [deleteKey]="'WATER.METERS.DISCARD_BUTTON'"
+    [icon]="TriangleAlertIcon"
+    (confirm)="confirmDiscard()"
+    (cancelModal)="cancelDiscard()"
+  ></app-delete-confirmation-modal>
+}
+
+<!-- Help Modal -->
+@if (showHelpModal()) {
+  <app-help-modal
+    [show]="showHelpModal()"
+    [titleKey]="'WATER.METERS.HELP.TITLE'"
+    [steps]="helpSteps"
+    (closeModal)="closeHelp()"
+  >
+  </app-help-modal>
+}

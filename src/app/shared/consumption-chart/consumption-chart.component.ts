@@ -35,6 +35,7 @@ import { ChartControlsComponent } from './controls/chart-controls.component';
 import { ChartMobileReadoutComponent } from './mobile-readout/chart-mobile-readout.component';
 import { ChartDataPoint } from '../../models/consumption-chart.model';
 import { MultiPredictionResult } from '../../models/prediction.models';
+import { WaterMeterConfig } from '../../models/records.model';
 import { buildChartOptions, buildCompactLabelFormatter } from './options/chart-options.builder';
 import { buildDefaultMobileReadout, MobileTooltipReadout } from './options/chart-tooltip.builder';
 import { buildConsumptionChartData } from './options/chart-data.builder';
@@ -115,6 +116,9 @@ export class ConsumptionChartComponent implements OnInit, OnDestroy {
     { border: string; bg: string }[],
     { border: string; bg: string }[] | null | undefined
   >([], { transform: orEmptyArray });
+  readonly waterMeters = input<WaterMeterConfig[], WaterMeterConfig[] | null | undefined>([], {
+    transform: orEmptyArray,
+  });
   readonly ignoredSpikes = input<
     { date: string; roomId: string }[],
     { date: string; roomId: string }[] | null | undefined
@@ -217,6 +221,7 @@ export class ConsumptionChartComponent implements OnInit, OnDestroy {
       roomNames: this.roomNames(),
       roomIds: this.roomIds(),
       roomColors: this.roomColors(),
+      waterMeters: this.waterMeters(),
       prediction: this.prediction(),
       predictionPeriod: this.predictionPeriod(),
       showPredictions: this.showPredictions(),

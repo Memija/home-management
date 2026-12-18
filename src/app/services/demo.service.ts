@@ -33,6 +33,7 @@ export class DemoService {
   // Storage keys used by the app (data stored via storage.save)
   private readonly storageKeys = [
     'water_consumption_records',
+    'water_meter_configuration',
     'heating_consumption_records',
     'heating_room_configuration',
     'electricity_consumption_records',
@@ -94,7 +95,7 @@ export class DemoService {
       const demoData = await this.loadDemoData();
 
       // Save demo data to storage concurrently
-      const savePromises: Promise<void>[] = [];
+      const savePromises: Promise<void>[] = [this.storage.save('water_meter_configuration', [])];
       if (demoData.waterRecords) {
         savePromises.push(this.storage.save('water_consumption_records', demoData.waterRecords));
       }

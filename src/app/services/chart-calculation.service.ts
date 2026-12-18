@@ -12,12 +12,10 @@ import {
 import {
   computeIncrementalData,
   calculateLinearRegression as computeLinearRegression,
-  detectMeterDrops,
-  applyMeterChangeOffsets,
-  detectHeatingRoomSpikes,
-  applyHeatingRoomOffsets,
-  normalizeToDailyAverage,
 } from '../utils/chart-calculation.utils';
+import { applyMeterChangeOffsets, detectMeterDrops } from '../utils/water-meter-offsets.utils';
+import { applyHeatingRoomOffsets, detectHeatingRoomSpikes } from '../utils/heating-spike.utils';
+import { normalizeToDailyAverage } from '../utils/chart-normalization.utils';
 
 @Injectable({
   providedIn: 'root',

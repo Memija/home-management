@@ -1,0 +1,323 @@
+@use 'variables' as *;
+
+.water-meters-modal {
+  --wm-tint-xs: rgba(var(--theme-primary-rgb, 0, 92, 191), 0.05);
+  --wm-tint-sm: rgba(var(--theme-primary-rgb, 0, 92, 191), 0.1);
+  --wm-tint-md: rgba(var(--theme-primary-rgb, 0, 92, 191), 0.15);
+  --wm-accent: var(--theme-primary, #{$primary});
+
+  max-width: 540px;
+
+  .modal-header-premium {
+    .close-btn {
+      position: static;
+    }
+  }
+
+  .modal-body {
+    text-align: left;
+    padding: 1.25rem 1.5rem 1.5rem;
+
+    p.modal-subtitle {
+      margin: 0 0 1rem;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    p.empty-title {
+      margin: 0 0 0.85rem;
+      font-size: 0.875rem;
+    }
+  }
+
+  .modal-footer {
+    justify-content: flex-end;
+  }
+
+  .header-icon,
+  .empty-icon-ring,
+  .help-btn,
+  .icon-action-btn,
+  .default-chip,
+  .preset-chip,
+  .mode-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header-title-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .meter-count-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--wm-tint-sm);
+    color: var(--wm-accent);
+  }
+
+  .header-right-actions,
+  .meter-card-actions,
+  .defaults-chips,
+  .config-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .header-right-actions {
+    margin-left: auto;
+  }
+
+  .help-btn,
+  .icon-action-btn {
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--wm-tint-sm);
+      color: var(--wm-accent);
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+  }
+
+  .help-btn {
+    color: var(--wm-accent);
+  }
+
+  .icon-action-btn {
+    border-radius: 7px;
+
+    &.delete-action-btn:hover:not(:disabled) {
+      background: rgba($danger, 0.12);
+      color: $danger;
+    }
+  }
+
+  .defaults-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.55rem 0.85rem;
+    margin-bottom: 1rem;
+    border-radius: 10px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-light);
+  }
+
+  .defaults-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .default-chip,
+  .preset-chip {
+    gap: 0.3rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    font-size: 0.8rem;
+    font-weight: 500;
+
+    lucide-icon {
+      color: var(--wm-accent);
+    }
+  }
+
+  .default-chip {
+    padding: 0.2rem 0.6rem;
+    color: var(--text-secondary);
+  }
+
+  .preset-chip {
+    padding: 0.38rem 0.75rem;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.16s ease;
+
+    &:hover:not(:disabled) {
+      border-color: var(--wm-accent);
+      background: var(--wm-tint-sm);
+      transform: translateY(-1px);
+    }
+  }
+
+  .empty-state-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 1.25rem 1rem;
+    margin-bottom: 1rem;
+    border-radius: 12px;
+    background: var(--wm-tint-xs);
+    border: 1px dashed var(--wm-tint-md);
+  }
+
+  .empty-icon-ring {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--wm-tint-sm);
+    color: var(--wm-accent);
+    margin-bottom: 0.6rem;
+  }
+
+  .preset-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+  }
+
+  .meters-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    margin-bottom: 1rem;
+  }
+
+  .meter-card {
+    position: relative;
+    padding: 0.75rem 0.85rem;
+    border-radius: 12px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-light);
+
+    &:focus-within {
+      border-color: var(--wm-accent);
+    }
+
+    &.suggestions-open {
+      z-index: 20;
+    }
+
+    &.has-error {
+      border-color: $danger;
+    }
+  }
+
+  .meter-card-top {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .meter-color-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .mode-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.35rem;
+  }
+
+  .mode-pill {
+    gap: 0.3rem;
+    padding: 0.38rem 0.45rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    &--cold.active {
+      background: var(--history-cold-bg, #e0f2fe);
+      border-color: var(--history-cold-border, #7dd3fc);
+      color: var(--history-cold-color, #0369a1);
+    }
+
+    &--warm.active {
+      background: var(--history-warm-bg, #fef3c7);
+      border-color: var(--history-warm-border, #fcd34d);
+      color: var(--history-warm-color, #b45309);
+    }
+
+    &--both.active {
+      background: var(--wm-tint-md);
+      border-color: var(--wm-accent);
+      color: var(--wm-accent);
+    }
+  }
+
+  .inline-error {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    color: $danger;
+    font-weight: 500;
+  }
+
+  .add-meter-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    width: 100%;
+    padding: 0.65rem 1rem;
+    border: 1.5px dashed var(--wm-accent);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--wm-accent);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--wm-tint-sm);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      border-color: var(--border-color);
+      color: var(--text-secondary);
+    }
+  }
+
+  .config-actions {
+    gap: 0.5rem;
+    margin-top: 0.85rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border-light);
+  }
+
+  .hidden-input {
+    display: none;
+  }
+}

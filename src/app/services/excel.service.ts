@@ -1,7 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { ExcelSettingsService } from './excel-settings.service';
 import { LanguageService } from './language.service';
-import { WaterRecord, DynamicHeatingRecord, ElectricityRecord } from '../models/records.model';
+import {
+  WaterRecord,
+  DynamicHeatingRecord,
+  ElectricityRecord,
+  WaterMeterReading,
+  parseExtraWaterFieldKey,
+} from '../models/records.model';
 import { FILE_SECURITY_LIMITS, validateFileSize } from '../utils/file-security.utils';
 import {
   formatExcelDate,
@@ -37,14 +43,26 @@ export class ExcelService {
     filename = 'water-consumption.xlsx',
   ): Promise<void> {
     const mapping = this.excelSettings.getWaterMapping();
+    const extraEntries = Object.entries(mapping.extraMeters ?? {})
+      .map(([fieldKey, colName]) => ({ parsed: parseExtraWaterFieldKey(fieldKey), colName }))
+      .filter(
+        (entry): entry is { parsed: { meterId: string; temp: 'warm' | 'cold' }; colName: string } =>
+          entry.parsed !== null && Boolean(entry.colName),
+      );
 
-    const data: Record<string, string | number>[] = records.map((record) => ({
-      [mapping.date]: formatExcelDate(record.date),
-      [mapping.kitchenWarm]: record.kitchenWarm,
-      [mapping.kitchenCold]: record.kitchenCold,
-      [mapping.bathroomWarm]: record.bathroomWarm,
-      [mapping.bathroomCold]: record.bathroomCold,
-    }));
+    const data: Record<string, string | number>[] = records.map((record) => {
+      const row: Record<string, string | number> = {
+        [mapping.date]: formatExcelDate(record.date),
+        [mapping.kitchenWarm]: record.kitchenWarm,
+        [mapping.kitchenCold]: record.kitchenCold,
+        [mapping.bathroomWarm]: record.bathroomWarm,
+        [mapping.bathroomCold]: record.bathroomCold,
+      };
+      for (const { parsed, colName } of extraEntries) {
+        row[colName] = record.extraMeters?.[parsed.meterId]?.[parsed.temp] ?? 0;
+      }
+      return row;
+    });
 
     await this.createAndDownloadExcel(data, filename);
   }
@@ -84,6 +102,12 @@ export class ExcelService {
     const mapping = this.excelSettings.getWaterMapping();
     const data = await this.readExcelFile(file);
     const translateFn = (key: string) => this.languageService.translate(key);
+    const extraEntries = Object.entries(mapping.extraMeters ?? {})
+      .map(([fieldKey, colName]) => ({ parsed: parseExtraWaterFieldKey(fieldKey), colName }))
+      .filter(
+        (entry): entry is { parsed: { meterId: string; temp: 'warm' | 'cold' }; colName: string } =>
+          entry.parsed !== null && Boolean(entry.colName),
+      );
 
     return parseExcelImportRows<WaterRecord>({
       data,
@@ -93,39 +117,65 @@ export class ExcelService {
         mapping.kitchenCold,
         mapping.bathroomWarm,
         mapping.bathroomCold,
+        ...extraEntries.map((e) => e.colName),
       ],
       translateFn,
-      parseRow: (row, date, rowNumber, rowErrors) => ({
-        date,
-        kitchenWarm: validateExcelNumber(
-          row[mapping.kitchenWarm],
-          rowNumber,
-          mapping.kitchenWarm,
-          rowErrors,
-          translateFn,
-        ),
-        kitchenCold: validateExcelNumber(
-          row[mapping.kitchenCold],
-          rowNumber,
-          mapping.kitchenCold,
-          rowErrors,
-          translateFn,
-        ),
-        bathroomWarm: validateExcelNumber(
-          row[mapping.bathroomWarm],
-          rowNumber,
-          mapping.bathroomWarm,
-          rowErrors,
-          translateFn,
-        ),
-        bathroomCold: validateExcelNumber(
-          row[mapping.bathroomCold],
-          rowNumber,
-          mapping.bathroomCold,
-          rowErrors,
-          translateFn,
-        ),
-      }),
+      parseRow: (row, date, rowNumber, rowErrors) => {
+        const record: WaterRecord = {
+          date,
+          kitchenWarm: validateExcelNumber(
+            row[mapping.kitchenWarm],
+            rowNumber,
+            mapping.kitchenWarm,
+            rowErrors,
+            translateFn,
+          ),
+          kitchenCold: validateExcelNumber(
+            row[mapping.kitchenCold],
+            rowNumber,
+            mapping.kitchenCold,
+            rowErrors,
+            translateFn,
+          ),
+          bathroomWarm: validateExcelNumber(
+            row[mapping.bathroomWarm],
+            rowNumber,
+            mapping.bathroomWarm,
+            rowErrors,
+            translateFn,
+          ),
+          bathroomCold: validateExcelNumber(
+            row[mapping.bathroomCold],
+            rowNumber,
+            mapping.bathroomCold,
+            rowErrors,
+            translateFn,
+          ),
+        };
+
+        if (extraEntries.length > 0) {
+          const extraMeters: Record<string, WaterMeterReading> = {};
+          for (const { parsed, colName } of extraEntries) {
+            if (!Object.hasOwn(row, colName)) continue;
+            const rawVal = row[colName];
+            if (rawVal === '' || rawVal === null || rawVal === undefined) continue;
+            const validatedVal = validateExcelNumber(
+              rawVal,
+              rowNumber,
+              colName,
+              rowErrors,
+              translateFn,
+            );
+            extraMeters[parsed.meterId] ??= {};
+            extraMeters[parsed.meterId][parsed.temp] = validatedVal;
+          }
+          if (Object.keys(extraMeters).length > 0) {
+            record.extraMeters = extraMeters;
+          }
+        }
+
+        return record;
+      },
     });
   }
 

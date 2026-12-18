@@ -23,6 +23,7 @@ export const CORE_SETTINGS_KEYS = [
   'water_confirmed_meter_changes',
   'water_dismissed_meter_changes',
   'water_cold_only_mode',
+  'water_meter_configuration',
   'electricity_confirmed_meter_changes',
   'electricity_dismissed_meter_changes',
   'heating_confirmed_spikes',
@@ -65,8 +66,23 @@ function isZeroOrUndefined(value: unknown): boolean {
   return value === 0 || value === undefined;
 }
 
+function isExtraWaterMetersAllZero(extra: unknown): boolean {
+  if (!extra || typeof extra !== 'object') return true;
+  for (const reading of Object.values(extra as Record<string, unknown>)) {
+    if (!reading || typeof reading !== 'object') continue;
+    const r = reading as Record<string, unknown>;
+    if (!isZeroOrUndefined(r['warm']) || !isZeroOrUndefined(r['cold'])) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function isWaterRecordAllZero(record: Record<string, unknown>): boolean {
-  return WATER_RECORD_KEYS.every((key) => isZeroOrUndefined(record[key]));
+  return (
+    WATER_RECORD_KEYS.every((key) => isZeroOrUndefined(record[key])) &&
+    isExtraWaterMetersAllZero(record['extraMeters'])
+  );
 }
 
 function isHeatingRoomsAllZero(rooms: Record<string, unknown>): boolean {

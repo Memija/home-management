@@ -55,6 +55,34 @@ describe('detailed-records.utils', () => {
       const rows = getWaterDetailRows(record);
       expect(rows[2]).toEqual({ label: '', warm: 0, cold: 0, isTotal: true });
     });
+
+    it('should include configured extra cold-only water meter rows and update combined totals', () => {
+      const record = makeRecord('2025-03-10', {
+        kitchenWarm: 10,
+        kitchenCold: 20,
+        bathroomWarm: 30,
+        bathroomCold: 40,
+        extraMeters: {
+          meter_1: { cold: 150 },
+        },
+      });
+      const rows = getWaterDetailRows(record, [
+        { id: 'meter_1', name: 'Waschmaschine (Keller)', mode: 'cold' },
+      ]);
+
+      expect(rows).toEqual([
+        { label: 'HOME.KITCHEN', warm: 10, cold: 20, isTotal: false },
+        { label: 'HOME.BATHROOM', warm: 30, cold: 40, isTotal: false },
+        {
+          label: 'Waschmaschine (Keller)',
+          warm: undefined,
+          cold: 150,
+          showWarm: false,
+          isTotal: false,
+        },
+        { label: '', warm: 40, cold: 210, isTotal: true },
+      ]);
+    });
   });
 
   describe('filterDetailedRecords', () => {

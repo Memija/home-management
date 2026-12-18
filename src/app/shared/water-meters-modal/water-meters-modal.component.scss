@@ -1,0 +1,5 @@
+// Core layout and card styles live in src/styles/_water-meters-modal.scss
+// to stay within Angular's per-component CSS budget limit.
+:host {
+  display: contents;
+}

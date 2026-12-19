@@ -8,6 +8,8 @@ import {
   Zap,
   ShieldCheck,
   TrendingUp,
+  Gauge,
+  MessageSquareHeart,
 } from 'lucide-angular';
 import { By } from '@angular/platform-browser';
 import { LanguageService, Language } from '../services/language.service';
@@ -27,7 +29,16 @@ describe('ChangelogComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         ChangelogComponent,
-        LucideAngularModule.pick({ Camera, CircleCheck, History, Zap, ShieldCheck, TrendingUp }),
+        LucideAngularModule.pick({
+          Camera,
+          CircleCheck,
+          History,
+          Zap,
+          ShieldCheck,
+          TrendingUp,
+          Gauge,
+          MessageSquareHeart,
+        }),
       ],
       providers: [{ provide: LanguageService, useValue: mockLanguageService }],
     }).compileComponents();
@@ -74,6 +85,28 @@ describe('ChangelogComponent', () => {
 
     expect(title.nativeElement.textContent.trim()).toBe('RELEASE_PLAN.FEATURE_5_TITLE');
     expect(desc.nativeElement.textContent.trim()).toBe('RELEASE_PLAN.FEATURE_5_DESC');
+    expect(firstEntryCard.query(By.css('.user-request-badge'))).toBeNull();
+  });
+
+  it('should render the user request badge alongside shipped badge for user-requested entries', () => {
+    const versionBlocks = fixture.debugElement.queryAll(By.css('.version-block'));
+    const v120Cards = versionBlocks[0].queryAll(By.css('.entry-card'));
+    const extraMetersCard = v120Cards.find(
+      (card) =>
+        card.query(By.css('.entry-content h2')).nativeElement.textContent.trim() ===
+        'RELEASE_PLAN.FEATURE_15_TITLE',
+    );
+
+    expect(extraMetersCard).toBeTruthy();
+    expect(extraMetersCard!.classes['new-feature']).toBeTruthy();
+
+    const userRequestBadge = extraMetersCard!.query(By.css('.user-request-badge span'));
+    const shippedBadge = extraMetersCard!.query(By.css('.shipped-badge span'));
+
+    expect(userRequestBadge).toBeTruthy();
+    expect(userRequestBadge.nativeElement.textContent.trim()).toBe('CHANGELOG.USER_REQUEST');
+    expect(shippedBadge).toBeTruthy();
+    expect(shippedBadge.nativeElement.textContent.trim()).toBe('CHANGELOG.SHIPPED');
   });
 
   describe('Edge cases', () => {

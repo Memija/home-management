@@ -63,6 +63,7 @@ export const common = {
     V1_2_0_LABEL: 'Versi 1.2.0',
     V1_1_0_LABEL: 'Versi 1.1.0',
     SHIPPED: 'Dirilis',
+    USER_REQUEST: 'Permintaan Pengguna',
   },
   RELEASE_PLAN: {
     TITLE: 'Fitur Mendatang',
@@ -115,6 +116,9 @@ export const common = {
     FEATURE_14_TITLE: 'Buku Harian Rumah & Keluarga',
     FEATURE_14_DESC:
       'Simpan jurnal kronologis terpadu untuk seluruh rumah tangga Anda. Abadikan momen keluarga sehari-hari dan liburan, tulis catatan pribadi untuk masing-masing anggota keluarga, serta catat perbaikan rumah, renovasi, atau servis peralatan dalam satu lini masa yang mudah dicari.',
+    FEATURE_15_TITLE: 'Meteran Air Tambahan Kustom',
+    FEATURE_15_DESC:
+      'Lacak meteran air di luar dapur dan kamar mandi—seperti mesin cuci di ruang bawah tanah, keran taman, atau kamar mandi tamu. Tambahkan meteran air dingin, air hangat, atau keduanya dengan saran lokasi yang dilokalkan, terintegrasi otomatis ke grafik, riwayat pembacaan, prediksi, serta ekspor Excel dan PDF.',
     CTA_TEXT:
       'Dukungan Anda membantu kami membangun fitur-fitur ini lebih cepat. Terima kasih telah menjadi bagian dari komunitas kami!',
     BACK_TO_HOME: 'Kembali ke Beranda',

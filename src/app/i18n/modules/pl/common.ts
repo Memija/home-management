@@ -63,6 +63,7 @@ export const common = {
     V1_2_0_LABEL: 'Wersja 1.2.0',
     V1_1_0_LABEL: 'Wersja 1.1.0',
     SHIPPED: 'Wydano',
+    USER_REQUEST: 'Prośba użytkownika',
   },
   RELEASE_PLAN: {
     TITLE: 'Nadchodzące Funkcje',
@@ -114,6 +115,9 @@ export const common = {
     FEATURE_14_TITLE: 'Dziennik Domowy i Rodzinny',
     FEATURE_14_DESC:
       'Prowadź wspólny chronologiczny dziennik dla całego domu. Zapisuj codzienne chwile rodzinne i wyjazdy, dodawaj osobiste notatki przypisane do poszczególnych domowników oraz dokumentuj naprawy, remonty i serwisowanie urządzeń w jednym przejrzystym miejscu.',
+    FEATURE_15_TITLE: 'Dodatkowe własne wodomierze',
+    FEATURE_15_DESC:
+      'Śledź dodatkowe wodomierze poza kuchnią i łazienką — na przykład dla pralki w piwnicy, kranu ogrodowego lub łazienki gościnnej. Dodawaj liczniki zimnej wody, ciepłej wody lub oba typy z lokalizowanymi podpowiedziami lokalizacji, w pełni zintegrowane z wykresami, historią odczytów, prognozami oraz eksportem do Excela i PDF.',
     CTA_TEXT:
       'Twoje wsparcie pomaga nam budować te funkcje szybciej. Dziękujemy za bycie częścią naszej społeczności!',
     BACK_TO_HOME: 'Powrót do strony głównej',

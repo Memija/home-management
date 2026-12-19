@@ -79,6 +79,9 @@
   --badge-female-color: #be123c;
   --badge-max-color: #ea580c;
   --badge-max-border: rgba(234, 88, 12, 0.3);
+  --badge-user-request-bg: rgba(109, 40, 217, 0.1);
+  --badge-user-request-color: #6d28d9;
+  --badge-user-request-border: rgba(109, 40, 217, 0.3);
 }
 
 [data-theme='dark'] {
@@ -106,6 +109,9 @@
   --badge-female-color: #fda4af;
   --badge-max-color: #fb923c;
   --badge-max-border: rgba(251, 146, 60, 0.3);
+  --badge-user-request-bg: rgba(196, 181, 253, 0.16);
+  --badge-user-request-color: #c4b5fd;
+  --badge-user-request-border: rgba(196, 181, 253, 0.35);
 
   // Background colors
   --bg-primary: #1a1a2e;

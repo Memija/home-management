@@ -11,6 +11,8 @@ import {
   Zap,
   ShieldCheck,
   TrendingUp,
+  Gauge,
+  MessageSquareHeart,
   LucideIconData,
 } from 'lucide-angular';
 
@@ -20,6 +22,7 @@ interface ChangelogEntry {
   descKey: string;
   icon: LucideIconData;
   colorClass: string;
+  isUserRequest?: boolean;
 }
 
 @Component({
@@ -33,6 +36,7 @@ interface ChangelogEntry {
 export class ChangelogComponent {
   readonly HistoryIcon = History;
   readonly CheckCircleIcon = CircleCheck;
+  readonly UserRequestIcon = MessageSquareHeart;
 
   readonly versions: { version: string; labelKey: string; entries: ChangelogEntry[] }[] = [
     {
@@ -59,6 +63,14 @@ export class ChangelogComponent {
           descKey: 'RELEASE_PLAN.FEATURE_7_DESC',
           icon: TrendingUp,
           colorClass: 'prediction-feature',
+        },
+        {
+          id: 8,
+          titleKey: 'RELEASE_PLAN.FEATURE_15_TITLE',
+          descKey: 'RELEASE_PLAN.FEATURE_15_DESC',
+          icon: Gauge,
+          colorClass: 'new-feature',
+          isUserRequest: true,
         },
       ],
     },

@@ -63,6 +63,7 @@ export const common = {
     V1_2_0_LABEL: 'Version 1.2.0',
     V1_1_0_LABEL: 'Version 1.1.0',
     SHIPPED: 'Shipped',
+    USER_REQUEST: 'User Request',
   },
   RELEASE_PLAN: {
     TITLE: 'Upcoming Features',
@@ -114,6 +115,9 @@ export const common = {
     FEATURE_14_TITLE: 'Home & Family Diary',
     FEATURE_14_DESC:
       'Keep a unified chronological journal for your entire household. Capture daily family moments and vacations, write personal reflections linked to individual family members, and log home repairs, renovations, or appliance servicing all in one searchable timeline.',
+    FEATURE_15_TITLE: 'Additional Custom Water Meters',
+    FEATURE_15_DESC:
+      'Track water meters beyond the kitchen and bathroom—such as a basement washing machine, garden tap, or guest bathroom. Add cold-only, warm-only, or dual meters with localized location suggestions, automatically integrated into charts, reading history, predictions, and Excel or PDF exports.',
     CTA_TEXT:
       'Your support helps us build these features faster. Thank you for being part of our community!',
     BACK_TO_HOME: 'Back to Home',

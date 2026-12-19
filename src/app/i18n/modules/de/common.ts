@@ -63,6 +63,7 @@ export const common = {
     V1_2_0_LABEL: 'Version 1.2.0',
     V1_1_0_LABEL: 'Version 1.1.0',
     SHIPPED: 'Veröffentlicht',
+    USER_REQUEST: 'Nutzerwunsch',
   },
   RELEASE_PLAN: {
     TITLE: 'Kommende Funktionen',
@@ -115,6 +116,9 @@ export const common = {
     FEATURE_14_TITLE: 'Haushaltstagebuch und Familientagebuch',
     FEATURE_14_DESC:
       'Führen Sie ein gemeinsames chronologisches Tagebuch für Ihren gesamten Haushalt. Halten Sie besondere Familienmomente und Urlaubsreisen fest, verfassen Sie persönliche Einträge für einzelne Familienmitglieder und dokumentieren Sie Reparaturen, Renovierungen sowie Wartungsarbeiten übersichtlich an einem Ort.',
+    FEATURE_15_TITLE: 'Zusätzliche individuelle Wasserzähler',
+    FEATURE_15_DESC:
+      'Erfassen Sie weitere Wasserzähler über Küche und Badezimmer hinaus – zum Beispiel für eine Waschmaschine im Keller, einen Gartenwasserhahn oder ein Gästebad. Fügen Sie Kaltwasserzähler, Warmwasserzähler oder kombinierte Zähler mit lokalisierten Standortvorschlägen hinzu, vollständig integriert in Diagramme, Verlaufsansicht, Prognosen sowie Excel-Exporte und PDF-Exporte.',
     CTA_TEXT:
       'Ihre Unterstützung hilft uns, diese Funktionen schneller zu entwickeln. Danke, dass Sie Teil unserer Community sind!',
     BACK_TO_HOME: 'Zurück zur Startseite',

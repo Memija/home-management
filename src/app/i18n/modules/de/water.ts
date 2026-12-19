@@ -29,6 +29,73 @@ export const water = {
     COLD_ONLY_NO_VALUES_ERROR: 'Bitte geben Sie den Wasserverbrauch für mindestens einen Raum ein.',
     COLD_ONLY_INCOMPLETE_ERROR:
       'Bitte vervollständigen Sie die Wasserverbrauchseingabe für alle begonnenen Räume.',
+    METERS: {
+      SETTINGS_TITLE: 'Zusätzliche Wasserzähler',
+      SETTINGS_DESCRIPTION: 'Fügen Sie zusätzliche Wasserzähler neben Küche und Badezimmer hinzu.',
+      BUILTIN_NOTE: 'Standardmäßig enthalten',
+      EMPTY_HINT: 'Noch keine zusätzlichen Zähler — Vorlage wählen oder eigenen hinzufügen:',
+      NAME_PLACEHOLDER: 'Zählername (z. B. Waschmaschine Keller)',
+      TYPE_LABEL: 'Art des Wasserzählers',
+      MODE_COLD: 'Kaltwasser',
+      MODE_WARM: 'Warmwasser',
+      MODE_BOTH: 'Beide',
+      ADD_METER: 'Wasserzähler hinzufügen',
+      REMOVE_METER: 'Wasserzähler entfernen',
+      MAX_REACHED: 'Maximal {{max}} zusätzliche Wasserzähler erreicht',
+      DEFAULT_NAME: 'Wasserzähler',
+      LOCKED_TOOLTIP:
+        'Gesperrt, da für diesen Wasserzähler bereits Einträge vorhanden sind. Zum Entsperren klicken.',
+      UNLOCKED_TOOLTIP: 'Zur Bearbeitung entsperrt. Zum erneuten Sperren klicken.',
+      UNLOCK_WARNING_TITLE: 'Wasserzähler entsperren?',
+      UNLOCK_WARNING_MESSAGE:
+        'Für diesen Wasserzähler sind bereits gespeicherte Einträge vorhanden. Das Umbenennen, Ändern des Typs oder Entfernen kann die Anzeige bestehender Einträge beeinflussen.',
+      UNLOCK_BUTTON: 'Entsperren',
+      DISCARD_WARNING_TITLE: 'Änderungen verwerfen?',
+      DISCARD_WARNING_MESSAGE:
+        'Sie haben ungespeicherte Änderungen an Ihren Wasserzählereinstellungen. Möchten Sie diese wirklich verwerfen?',
+      DISCARD_BUTTON: 'Verwerfen',
+      EXPORT: 'Einstellungen exportieren',
+      IMPORT: 'Einstellungen importieren',
+      ERROR_NAME_REQUIRED: 'Ein Zählername ist erforderlich.',
+      ERROR_NAME_TOO_LONG: 'Der Zählername ist zu lang (maximal 125 Zeichen).',
+      ERROR_NAME_INVALID_CHARS:
+        'Der Zählername muss mindestens einen Buchstaben oder eine Zahl enthalten.',
+      ERROR_NAME_DUPLICATE: 'Jeder zusätzliche Wasserzähler muss einen eindeutigen Namen haben.',
+      PRESET_WASHING_MACHINE: 'Waschmaschine (Keller)',
+      PRESET_BASEMENT: 'Keller',
+      PRESET_GARDEN: 'Garten / Außenbereich',
+      PRESET_GUEST_WC: 'Gäste-WC',
+      PRESET_LAUNDRY_ROOM: 'Waschküche',
+      PRESET_SECOND_BATHROOM: 'Zweites Badezimmer',
+      PRESET_GARAGE: 'Garage',
+      PRESET_UTILITY_ROOM: 'Hauswirtschaftsraum',
+      PRESET_GUEST_BATHROOM: 'Gästebad',
+      PRESET_BALCONY_TERRACE: 'Balkon / Terrasse',
+      PRESET_OUTDOOR_TAP: 'Außenwasserhahn / Bewässerung',
+      PRESET_DISHWASHER: 'Spülmaschine',
+      PRESET_POOL: 'Pool / Whirlpool',
+      PRESET_ATTIC: 'Dachboden',
+      PRESET_HEATING_ROOM: 'Heizungsraum',
+      PRESET_WORKSHOP: 'Werkstatt / Hobbyraum',
+      PRESET_GRANNY_FLAT: 'Einliegerwohnung',
+      PRESET_SHOWER_ROOM: 'Duschbad / Sauna',
+      SUGGESTIONS_LABEL: 'Vorgeschlagene Orte',
+      HELP: {
+        TITLE: 'Hilfe zu zusätzlichen Wasserzählern',
+        OVERVIEW_TITLE: 'Weitere Zähler hinzufügen',
+        OVERVIEW_DESC:
+          'Fügen Sie bis zu 10 zusätzliche Wasserzähler für Räume oder Geräte wie Waschmaschine im Keller, Garten, Gäste-WC oder ein zweites Badezimmer hinzu. Alle Werte erscheinen automatisch in Diagrammen, Prognosen, Einträgen sowie im Excel-Export und PDF-Export.',
+        TYPES_TITLE: 'Wassertyp auswählen',
+        TYPES_DESC:
+          'Wählen Sie „Nur Kaltwasser“ für reine Kaltwasserzähler (z. B. Waschmaschine oder Garten), „Nur Warmwasser“ für reine Warmwasserzähler oder „Warmwasser und Kaltwasser“ für Räume mit beiden Zählern.',
+        LOCKED_TITLE: 'Gesperrte Wasserzähler',
+        LOCKED_DESC:
+          'Wasserzähler mit gespeicherten Einträgen sind standardmäßig gesperrt, um versehentliche Änderungen zu vermeiden. Klicken Sie auf das Schloss-Symbol, um einen Zähler bei Bedarf zu entsperren.',
+        IMPORT_EXPORT_TITLE: 'Sichern und Wiederherstellen',
+        IMPORT_EXPORT_DESC:
+          'Exportieren Sie Ihre Wasserzählereinstellungen als JSON-Datei zur Sicherung oder importieren Sie sie auf einem anderen Gerät.',
+      },
+    },
   },
   HOME: {
     HISTORY_TITLE: 'Verbrauchsverlauf',
@@ -53,7 +120,7 @@ export const water = {
       'Wählen Sie das Datum, an dem Sie die Wasserzählerstände abgelesen haben.',
     RECORD_HELP_STEP_3_TITLE: 'Werte eingeben',
     RECORD_HELP_STEP_3_DESC:
-      'Geben Sie die Zählerwerte für Warm- und Kaltwasser in jedem Raum ein. Sie können Werte für einen oder beide Räume eingeben.',
+      'Geben Sie die Zählerwerte für Warmwasser und Kaltwasser in jedem Raum ein. Sie können Werte für einen oder beide Räume eingeben.',
     RECORD_HELP_STEP_4_TITLE: 'Eintrag speichern',
     RECORD_HELP_STEP_4_DESC: 'Klicken Sie auf Speichern, um Ihren Verbrauchseintrag zu speichern.',
     CHART_HELP_TITLE: 'Das Diagramm verstehen',
@@ -75,13 +142,13 @@ export const water = {
       'Dieser Bereich zeigt alle gespeicherten Wasserverbrauchseinträge mit detaillierter Aufschlüsselung nach Raum und Wassertyp.',
     RECORDS_HELP_STEP_2_TITLE: 'Einträge filtern',
     RECORDS_HELP_STEP_2_DESC:
-      'Verwenden Sie die Datumsauswahl, Jahres- und Monatsfilter. Nutzen Sie "Filter zurücksetzen", um alle Filter zu löschen. Sie können auch nach Datum oder Verbrauchswerten sortieren.',
+      'Verwenden Sie die Datumsauswahl, Jahresfilter und Monatsfilter. Nutzen Sie "Filter zurücksetzen", um alle Filter zu löschen. Sie können auch nach Datum oder Verbrauchswerten sortieren.',
     RECORDS_HELP_STEP_3_TITLE: 'Bearbeiten und Löschen',
     RECORDS_HELP_STEP_3_DESC:
       'Klicken Sie auf das Bearbeiten-Symbol zum Ändern oder das Papierkorb-Symbol zum Löschen. "Alle löschen" entfernt alle gefilterten Einträge.',
     RECORDS_HELP_STEP_4_TITLE: 'Import und Export',
     RECORDS_HELP_STEP_4_DESC:
-      'Exportieren Sie Ihre Daten in verschiedenen Formaten: JSON, Excel oder PDF. Importieren Sie aus JSON- oder Excel-Dateien über die entsprechenden Schaltflächen.',
+      'Exportieren Sie Ihre Daten in verschiedenen Formaten: JSON, Excel oder PDF. Importieren Sie aus JSON-Dateien oder Excel-Dateien über die entsprechenden Schaltflächen.',
     READINGS_FOR: 'Ablesung für',
     KITCHEN: 'Küche',
     BATHROOM: 'Badezimmer',
@@ -101,9 +168,9 @@ export const water = {
     SELECT_DATE: 'Datum auswählen',
     SELECT_DATE_ERROR: 'Bitte wählen Sie ein Datum aus.',
     PARTIAL_INPUT_ERROR:
-      'Bitte geben Sie sowohl Warm- als auch Kaltwasserwerte für mindestens einen Raum ein.',
+      'Bitte geben Sie sowohl Warmwasserwerte als auch Kaltwasserwerte für mindestens einen Raum ein.',
     INCOMPLETE_ROOM_ERROR:
-      'Bitte vervollständigen Sie die Warm- und Kaltwasserwerte für alle begonnenen Räume.',
+      'Bitte vervollständigen Sie die Warmwasserwerte und Kaltwasserwerte für alle begonnenen Räume.',
     LOAD_MORE_RECORDS: 'Weitere Datensätze laden',
     SHOWING_RECORDS: '{{current}} von {{total}} Datensätzen angezeigt',
     PAGINATION_SIZE: 'Datensätze pro Seite',

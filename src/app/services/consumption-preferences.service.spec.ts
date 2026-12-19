@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ConsumptionPreferencesService } from './consumption-preferences.service';
+import { NotificationService } from './notification.service';
 import { STORAGE_SERVICE } from './storage.service';
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 
@@ -306,8 +307,10 @@ describe('ConsumptionPreferencesService', () => {
   // ============ Meter Change Setting ============
 
   describe('meter change setting', () => {
-    it('should add confirmed meter change and save to storage', async () => {
+    it('should add confirmed meter change, save to storage, and sync to NotificationService', async () => {
       service = setupService();
+      const notificationService = TestBed.inject(NotificationService);
+      const syncSpy = vi.spyOn(notificationService, 'setConfirmedMeterChanges');
       await waitForInit();
 
       service.setMeterChangeConfirmed('2025-01-15');
@@ -316,6 +319,7 @@ describe('ConsumptionPreferencesService', () => {
       expect(mockStorageService.save).toHaveBeenCalledWith('water_confirmed_meter_changes', [
         '2025-01-15',
       ]);
+      expect(syncSpy).toHaveBeenCalledWith(['2025-01-15']);
     });
 
     it('should add dismissed meter change and save to storage', async () => {

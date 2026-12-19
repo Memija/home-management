@@ -48,10 +48,11 @@ export const common = {
   FOOTER: {
     APP_NAME: 'Upravljanje domom',
     SUPPORT_PROJECT: 'Podržite ovaj projekat',
+    BENCHMARKS: 'Državni prosjeci',
     CHANGELOG: 'Historija izmjena',
     RELEASE_PLAN: 'Nadolazeće funkcije',
     CONTRIBUTE: 'Doprinesi',
-    PRIVACY_POLICY: 'Politika privatnosti',
+    PRIVACY_POLICY: 'Privatnost i pravne napomene',
     VERSION: 'Verzija {{version}}',
   },
   CHANGELOG: {
@@ -62,6 +63,7 @@ export const common = {
     V1_2_0_LABEL: 'Verzija 1.2.0',
     V1_1_0_LABEL: 'Verzija 1.1.0',
     SHIPPED: 'Objavljeno',
+    USER_REQUEST: 'Korisnički zahtjev',
   },
   RELEASE_PLAN: {
     TITLE: 'Nadolazeće funkcije',
@@ -111,6 +113,12 @@ export const common = {
     FEATURE_13_TITLE: 'Porodični i školski planer',
     FEATURE_13_DESC:
       'Organizujte porodične rasporede, školske rasporede časova i ponavljajuće kućne rutine na jednom mjestu. Dodijelite rasporede članovima porodice kako biste olakšali svakodnevnu koordinaciju.',
+    FEATURE_14_TITLE: 'Kućni i porodični dnevnik',
+    FEATURE_14_DESC:
+      'Vodite jedinstveni hronološki dnevnik za cijelo domaćinstvo. Zabilježite svakodnevne porodične trenutke i putovanja, pišite lične bilješke povezane s pojedinim članovima porodice te evidentirajte kućne popravke, renoviranja i servisiranje uređaja na jednom preglednom mjestu.',
+    FEATURE_15_TITLE: 'Dodatni prilagođeni vodomjeri',
+    FEATURE_15_DESC:
+      'Pratite dodatne vodomjere izvan kuhinje i kupatila — na primjer za veš mašinu u podrumu, vrtnu česmu ili gostinjsko kupatilo. Dodajte vodomjere za hladnu vodu, toplu vodu ili oba tipa uz lokalizovane prijedloge lokacija, potpuno integrisane u grafikone, historiju očitavanja, predviđanja te Excel i PDF izvoze.',
     CTA_TEXT:
       'Vaša podrška pomaže nam u bržoj izgradnji ovih opcija. Hvala vam što ste dio naše zajednice!',
     BACK_TO_HOME: 'Nazad na početnu',
@@ -387,7 +395,12 @@ export const common = {
     NOT_ENOUGH_DATA: 'Dodajte najmanje 4 očitavanja za pametna predviđanja',
   },
   PDF: {
+    DATE: 'Datum',
     GENERATED_ON: 'Kreirano dana',
     DIFFERENCE: 'Razlika',
+    PERIOD: 'Period',
+    READINGS: 'Očitavanja',
+    TOTAL_CONSUMPTION: 'Ukupna potrošnja',
+    UNIT_LITERS: 'L',
   },
 };

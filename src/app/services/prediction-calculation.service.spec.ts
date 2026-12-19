@@ -473,5 +473,61 @@ describe('PredictionCalculationService', () => {
       const allExpected = Array.from({ length: 12 }, (_, m) => result.monthlyRates[m].expected);
       expect(allExpected.some((v) => v > 0)).toBe(true);
     });
+
+    it('should exclude heating off-season months when computing heating trend', () => {
+      // Active winter rates stay constant at 20 kWh/day across both winters,
+      // while summer off-season months sit at 0 kWh/day
+      const ratesWithMonths = [
+        { rate: 20, month: 10 },
+        { rate: 20, month: 11 },
+        { rate: 20, month: 0 },
+        { rate: 20, month: 1 },
+        { rate: 0, month: 5 },
+        { rate: 0, month: 6 },
+        { rate: 0, month: 7 },
+        { rate: 20, month: 10 },
+        { rate: 20, month: 11 },
+        { rate: 20, month: 0 },
+      ];
+      const dailyRates = ratesWithMonths.map((r) => r.rate);
+      const records = makeRecords(ratesWithMonths.length);
+
+      const result = service.buildPrediction(
+        dailyRates,
+        ratesWithMonths,
+        records,
+        'kWh',
+        undefined,
+        true,
+      );
+
+      expect(result.trend).toBe('stable');
+      expect(result.trendPercentage).toBe(0);
+    });
+
+    it('should report stable 0% heating trend when the latest reading is an off-season zero', () => {
+      const ratesWithMonths = [
+        { rate: 20, month: 0 },
+        { rate: 18, month: 1 },
+        { rate: 10, month: 2 },
+        { rate: 5, month: 3 },
+        { rate: 0, month: 4 },
+        { rate: 0, month: 5 },
+      ];
+      const dailyRates = ratesWithMonths.map((r) => r.rate);
+      const records = makeRecords(ratesWithMonths.length);
+
+      const result = service.buildPrediction(
+        dailyRates,
+        ratesWithMonths,
+        records,
+        'kWh',
+        undefined,
+        true,
+      );
+
+      expect(result.trend).toBe('stable');
+      expect(result.trendPercentage).toBe(0);
+    });
   });
 });

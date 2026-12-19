@@ -14,6 +14,7 @@ import { ChartCalculationService } from '../services/chart-calculation.service';
 import { LanguageService } from '../services/language.service';
 import { ElectricityMeterService } from '../services/electricity-meter.service';
 import { ExcelSettingsService } from '../services/excel-settings.service';
+import { DemoService } from '../services/demo.service';
 import { ElectricityRecord } from '../models/records.model';
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 
@@ -99,6 +100,9 @@ describe('ElectricityComponent', () => {
   let mockMeterService: MockMeterService;
   let mockExcelSettingsService: {
     settings: WritableSignal<{ enabled: boolean }>;
+  };
+  let mockDemoService: {
+    isDemoMode: WritableSignal<boolean>;
   };
 
   const createMockRecord = (overrides: Partial<ElectricityRecord> = {}): ElectricityRecord => ({
@@ -195,6 +199,10 @@ describe('ElectricityComponent', () => {
       settings: signal({ enabled: false }),
     };
 
+    mockDemoService = {
+      isDemoMode: signal(false),
+    };
+
     TestBed.configureTestingModule({
       providers: [
         { provide: ElectricityDataService, useValue: mockDataService },
@@ -206,6 +214,7 @@ describe('ElectricityComponent', () => {
         { provide: LanguageService, useValue: mockLanguageService },
         { provide: ElectricityMeterService, useValue: mockMeterService },
         { provide: ExcelSettingsService, useValue: mockExcelSettingsService },
+        { provide: DemoService, useValue: mockDemoService },
       ],
     });
 
@@ -244,12 +253,12 @@ describe('ElectricityComponent', () => {
 
     it('should pass value for get hasValidInput', () => {
       mockFormService.hasValidInput.mockReturnValue(true);
-      expect(component['hasValidInput']).toBe(true);
+      expect(component['hasValidInput']()).toBe(true);
     });
 
     it('should pass value for dateExists', () => {
       mockFormService.isDateDuplicate.mockReturnValue(true);
-      expect(component['dateExists']).toBe(true);
+      expect(component['dateExists']()).toBe(true);
     });
   });
 
@@ -459,6 +468,38 @@ describe('ElectricityComponent', () => {
     it('should handle empty list for smart import', () => {
       component['onSmartImport']([]);
       expect(mockDataService.saveRecord).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Demo Guide & Interactive Tour', () => {
+    it('should open demo wizard when empty and not in demo mode', () => {
+      mockDemoService.isDemoMode.set(false);
+      mockDataService.records.set([]);
+
+      component['openRelevantDemoGuide']();
+
+      expect(component['showDemoWizard']()).toBe(true);
+      expect(component['showDemoTour']()).toBe(false);
+    });
+
+    it('should open interactive page tour when records exist outside demo mode', () => {
+      mockDemoService.isDemoMode.set(false);
+      mockDataService.records.set([createMockRecord()]);
+
+      component['openRelevantDemoGuide']();
+
+      expect(component['showDemoTour']()).toBe(true);
+      expect(component['showDemoWizard']()).toBe(false);
+    });
+
+    it('should open interactive page tour when in demo mode even without records', () => {
+      mockDemoService.isDemoMode.set(true);
+      mockDataService.records.set([]);
+
+      component['openRelevantDemoGuide']();
+
+      expect(component['showDemoTour']()).toBe(true);
+      expect(component['showDemoWizard']()).toBe(false);
     });
   });
 });

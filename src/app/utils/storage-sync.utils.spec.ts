@@ -6,6 +6,8 @@ import {
   getLatestRecordTimestampFromData,
   getLatestLocalRecordTimestamp,
   checkHasUserContent,
+  parseStoredBoolean,
+  saveSyncedPreference,
 } from './storage-sync.utils';
 
 describe('storage-sync.utils', () => {
@@ -170,6 +172,51 @@ describe('storage-sync.utils', () => {
         JSON.stringify([{ date: '2026-09-01' }]),
       );
       expect(checkHasUserContent()).toBe(true);
+    });
+  });
+
+  describe('parseStoredBoolean', () => {
+    it('should parse raw and JSON-quoted boolean strings', () => {
+      expect(parseStoredBoolean('true')).toBe(true);
+      expect(parseStoredBoolean('false')).toBe(false);
+      expect(parseStoredBoolean('"true"')).toBe(true);
+      expect(parseStoredBoolean('"false"')).toBe(false);
+    });
+
+    it('should return null for null, empty, or invalid values', () => {
+      expect(parseStoredBoolean(null)).toBeNull();
+      expect(parseStoredBoolean('')).toBeNull();
+      expect(parseStoredBoolean('yes')).toBeNull();
+    });
+  });
+
+  describe('saveSyncedPreference', () => {
+    it('should persist through storageService.save when provided', () => {
+      const localStorage = { setPreference: vi.fn() };
+      const storage = { save: vi.fn().mockResolvedValue(undefined) };
+
+      saveSyncedPreference('excel_preview_is_collapsed', true, localStorage, storage);
+
+      expect(storage.save).toHaveBeenCalledWith('excel_preview_is_collapsed', true);
+      expect(localStorage.setPreference).not.toHaveBeenCalled();
+    });
+
+    it('should fall back to localStorage.setPreference when storageService is omitted or null', () => {
+      const localStorage = { setPreference: vi.fn() };
+
+      saveSyncedPreference('excel_preview_is_collapsed', false, localStorage, null);
+      saveSyncedPreference('heating_confirmed_spikes', [{ date: '2026-01-01' }], localStorage);
+      saveSyncedPreference('preferred_language', 'de', localStorage, null);
+
+      expect(localStorage.setPreference).toHaveBeenCalledWith(
+        'excel_preview_is_collapsed',
+        'false',
+      );
+      expect(localStorage.setPreference).toHaveBeenCalledWith(
+        'heating_confirmed_spikes',
+        JSON.stringify([{ date: '2026-01-01' }]),
+      );
+      expect(localStorage.setPreference).toHaveBeenCalledWith('preferred_language', 'de');
     });
   });
 });

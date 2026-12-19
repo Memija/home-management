@@ -10,6 +10,7 @@ export interface PredictionBuilderDeps {
   chartType: 'water' | 'home' | 'heating' | 'electricity';
   currentView: () => string;
   getData: () => ChartDataPoint[];
+  getFullData?: () => ChartDataPoint[];
   prediction: MultiPredictionResult | null;
   predictionPeriod: PredictionPeriod;
   showPredictions: boolean;
@@ -42,4 +43,8 @@ export interface SubcategoryPredictionContext {
   originalLabelsLength: number;
   predictionMonths: number;
   lastRecordDate: Date;
+  minLabel?: string;
+  maxLabel?: string;
+  predictionLabel?: string;
+  pastForecastLabel?: string;
 }

@@ -30,11 +30,11 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci --legacy-peer-deps
+        run: npm ci
 
       - name: Security Vulnerability Audit
         id: audit
@@ -102,11 +102,11 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci --legacy-peer-deps
+        run: npm ci
 
       - name: Run Tests with Coverage
         run: npm run test:coverage
@@ -159,7 +159,7 @@ jobs:
               md += `| **Line Coverage** | **${coveragePct}** |\n`;
               md += "| **Coverage Artifact** | `coverage-report` (Retained 1 day) |\n\n";
               md += "> [!TIP]\n";
-              md += "> Coverage telemetry (`lcov.info` and `sonar-report.xml`) is passed downstream to SonarCloud.\n";
+              md += "> Coverage telemetry (`lcov.info`) is passed downstream to SonarCloud.\n";
             } catch (err) {
               const status = jobStatus === "success" ? "✅ Passed" : "❌ Failed";
               md += "| Metric | Status |\n| :--- | :--- |\n| **Unit Tests** | " + status + " |\n";
@@ -188,11 +188,11 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci --legacy-peer-deps
+        run: npm ci
 
       - name: Download Coverage Artifact
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
@@ -221,7 +221,6 @@ jobs:
             echo "| **Project Key** | \`Memija_home-management\` |" >> $GITHUB_STEP_SUMMARY
             echo "| **Organization** | \`memija\` |" >> $GITHUB_STEP_SUMMARY
             echo "| **Coverage Ingestion** | \`coverage/home-management/lcov.info\` |" >> $GITHUB_STEP_SUMMARY
-            echo "| **Test Execution Report** | \`coverage/home-management/sonar-report.xml\` |" >> $GITHUB_STEP_SUMMARY
             echo "| **Quality Gate Status** | [View SonarCloud Dashboard](https://sonarcloud.io/dashboard?id=Memija_home-management) |" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "> [!NOTE]" >> $GITHUB_STEP_SUMMARY
@@ -251,11 +250,11 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci --legacy-peer-deps
+        run: npm ci
 
       - name: Build Project
         run: npm run build
@@ -287,13 +286,13 @@ jobs:
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "| Metric | Value |" >> $GITHUB_STEP_SUMMARY
             echo "| :--- | :--- |" >> $GITHUB_STEP_SUMMARY
-            echo "| **Target Architecture** | Angular SSR + Client Hydration |" >> $GITHUB_STEP_SUMMARY
+            echo "| **Target Architecture** | Angular SSG Prerendering + Client Hydration |" >> $GITHUB_STEP_SUMMARY
             echo "| **Output Directory** | \`dist/home-management/\` |" >> $GITHUB_STEP_SUMMARY
             echo "| **Artifact Name** | \`dist-artifact\` |" >> $GITHUB_STEP_SUMMARY
             echo "| **Status** | Production Ready |" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "> [!NOTE]" >> $GITHUB_STEP_SUMMARY
-            echo "> Artifact contains compiled browser bundle and server bundle ready for deployment." >> $GITHUB_STEP_SUMMARY
+            echo "> Artifact contains compiled browser bundle and prerendered static pages ready for deployment." >> $GITHUB_STEP_SUMMARY
           else
             echo "### ⚠️ Application Build Failed" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY

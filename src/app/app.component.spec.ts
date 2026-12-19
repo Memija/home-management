@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AppComponent } from './app.component';
 import { STORAGE_SERVICE, StorageService } from './services/storage.service';
-import { Auth } from '@angular/fire/auth';
 
 // Mock StorageService
 const mockStorageService: Partial<StorageService> = {
@@ -16,9 +15,6 @@ const mockStorageService: Partial<StorageService> = {
   importRecords: vi.fn().mockResolvedValue(undefined),
   notifyDataRefreshed: vi.fn(),
 };
-
-// Mock Firebase Auth
-const mockAuth = {} as Auth;
 
 describe('AppComponent', () => {
   beforeEach(() => {
@@ -38,25 +34,15 @@ describe('AppComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      providers: [
-        provideRouter([]),
-        { provide: STORAGE_SERVICE, useValue: mockStorageService },
-        { provide: Auth, useValue: mockAuth },
-      ],
+      providers: [provideRouter([]), { provide: STORAGE_SERVICE, useValue: mockStorageService }],
     });
   });
 
   it('should create the app', () => {
-    // Note: Full component testing with external templates is not supported in current Vitest setup
-    // This test verifies that all required dependencies (Auth, STORAGE_SERVICE, etc.) are available
-    // and can be injected. Component creation would require template compilation support.
+    // Verify that the component class is defined and core DI tokens resolve cleanly
     expect(AppComponent).toBeDefined();
 
-    // Verify the dependencies are provided correctly
     const storageService = TestBed.inject(STORAGE_SERVICE);
-    const auth = TestBed.inject(Auth);
-
     expect(storageService).toBe(mockStorageService);
-    expect(auth).toBe(mockAuth);
   });
 });

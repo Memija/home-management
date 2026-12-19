@@ -86,6 +86,10 @@
   justify-content: center;
   z-index: 2000;
   animation: fadeIn 0.2s ease-in;
+
+  &.unlock-warning-overlay {
+    z-index: 2100;
+  }
 }
 
 // Modal content container

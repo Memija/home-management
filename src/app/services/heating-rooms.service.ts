@@ -15,8 +15,8 @@ export interface HeatingRoomConfig {
 const STORAGE_KEY = 'heating_room_configuration';
 const MAX_ROOMS = 10;
 
-// Predefined room name translation keys
-export const PREDEFINED_ROOM_KEYS = [
+// Predefined room name translation keys (primary order for default room creation)
+export const PREDEFINED_ROOM_KEYS: readonly string[] = [
   'HEATING.ROOM_LIVING_ROOM',
   'HEATING.ROOM_BEDROOM',
   'HEATING.ROOM_KIDS_ROOM',
@@ -29,6 +29,19 @@ export const PREDEFINED_ROOM_KEYS = [
   'HEATING.ROOM_ATTIC',
 ];
 
+// Full list of localized heating room suggestion keys for autocomplete
+export const HEATING_ROOM_SUGGESTION_KEYS: readonly string[] = [
+  ...PREDEFINED_ROOM_KEYS,
+  'HEATING.ROOM_GUEST_BATHROOM',
+  'HEATING.ROOM_BASEMENT',
+  'HEATING.ROOM_LAUNDRY_ROOM',
+  'HEATING.ROOM_UTILITY_ROOM',
+  'HEATING.ROOM_CONSERVATORY',
+  'HEATING.ROOM_STUDY',
+  'HEATING.ROOM_HOBBY_ROOM',
+  'HEATING.ROOM_DRESSING_ROOM',
+];
+
 @Injectable({
   providedIn: 'root',
 })
@@ -38,16 +51,28 @@ export class HeatingRoomsService {
   private readonly languageService = inject(LanguageService);
 
   // Room configurations signal
-  private readonly _rooms = signal<HeatingRoomConfig[]>([]);
+  private initialSyncLoaded = false;
+  private readonly _rooms = signal<HeatingRoomConfig[]>(this.getInitialRooms());
   readonly rooms = this._rooms.asReadonly();
 
   constructor() {
-    queueMicrotask(() => {
-      void this.loadRooms();
-    });
+    if (!this.initialSyncLoaded) {
+      queueMicrotask(() => {
+        void this.loadRooms();
+      });
+    }
     this.storage.dataRefreshed$
       ?.pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => void this.loadRooms());
+  }
+
+  private getInitialRooms(): HeatingRoomConfig[] {
+    if (!this.storage || typeof this.storage.loadSync !== 'function') {
+      return [];
+    }
+    this.initialSyncLoaded = true;
+    const stored = this.storage.loadSync<HeatingRoomConfig[]>(STORAGE_KEY);
+    return stored && Array.isArray(stored) ? stored : [];
   }
 
   // Computed helpers

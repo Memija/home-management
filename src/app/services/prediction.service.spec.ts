@@ -234,6 +234,34 @@ describe('PredictionService', () => {
       expect(result).not.toBeNull();
       expect(result!.total.averageDaily).toBeGreaterThanOrEqual(0);
     });
+
+    it('should generate predictions for extra cold-only and dual-temp water meters', () => {
+      const records: ConsumptionRecord[] = [];
+      for (let i = 0; i < 6; i++) {
+        const date = new Date(2025, 0, 1);
+        date.setDate(date.getDate() + i * 10);
+        records.push({
+          date,
+          kitchenWarm: 100 + i * 100,
+          kitchenCold: 200 + i * 100,
+          bathroomWarm: 150 + i * 100,
+          bathroomCold: 250 + i * 100,
+          extraMeters: {
+            meter_1: { cold: 500 + i * 200 },
+            meter_2: { warm: 100 + i * 50, cold: 100 + i * 150 },
+          },
+        });
+      }
+
+      const result = service.predictWater(records);
+      expect(result).not.toBeNull();
+      expect(result!.categories?.['extra:meter_1']).toBeDefined();
+      expect(result!.categories?.['extra:meter_1']?.averageDaily).toBe(20);
+      expect(result!.categories?.['extra:meter_1:cold']).toBeUndefined();
+      expect(result!.categories?.['extra:meter_2']).toBeDefined();
+      expect(result!.categories?.['extra:meter_2:warm']?.averageDaily).toBe(5);
+      expect(result!.categories?.['extra:meter_2:cold']?.averageDaily).toBe(15);
+    });
   });
 
   // --- Electricity predictions ---
@@ -277,6 +305,23 @@ describe('PredictionService', () => {
       const result = service.predictHeating(makeHeatingRecords(8));
       expect(result).not.toBeNull();
       expect(result!.total.trendPercentage).toBeGreaterThanOrEqual(0);
+    });
+
+    it('should exclude confirmed room spikes when ignoredSpikes is provided and isolate cache entries', () => {
+      const records: DynamicHeatingRecord[] = [
+        { date: new Date('2026-01-01T12:00:00Z'), rooms: { living: 100, spare: 0 } },
+        { date: new Date('2026-01-11T12:00:00Z'), rooms: { living: 200, spare: 0 } },
+        { date: new Date('2026-01-21T12:00:00Z'), rooms: { living: 300, spare: 0 } },
+        { date: new Date('2026-01-31T12:00:00Z'), rooms: { living: 400, spare: 500 } },
+        { date: new Date('2026-02-10T12:00:00Z'), rooms: { living: 500, spare: 500 } },
+      ];
+
+      const unadjusted = service.predictHeating(records);
+      const adjusted = service.predictHeating(records, [{ date: '2026-01-31', roomId: 'spare' }]);
+
+      expect(unadjusted?.total.trend).toBe('rising');
+      expect(adjusted?.total.trend).toBe('stable');
+      expect(adjusted?.total.trendPercentage).toBe(0);
     });
   });
 

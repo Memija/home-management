@@ -29,9 +29,17 @@
               <h2>{{ entry.titleKey | translate }}</h2>
               <p>{{ entry.descKey | translate }}</p>
             </div>
-            <div class="shipped-badge">
-              <lucide-icon [img]="CheckCircleIcon" [size]="12"></lucide-icon>
-              <span>{{ 'CHANGELOG.SHIPPED' | translate }}</span>
+            <div class="entry-badges">
+              @if (entry.isUserRequest) {
+                <div class="user-request-badge">
+                  <lucide-icon [img]="UserRequestIcon" [size]="12" aria-hidden="true"></lucide-icon>
+                  <span>{{ 'CHANGELOG.USER_REQUEST' | translate }}</span>
+                </div>
+              }
+              <div class="shipped-badge">
+                <lucide-icon [img]="CheckCircleIcon" [size]="12" aria-hidden="true"></lucide-icon>
+                <span>{{ 'CHANGELOG.SHIPPED' | translate }}</span>
+              </div>
             </div>
           </div>
         }

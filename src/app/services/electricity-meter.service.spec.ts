@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { Subject } from 'rxjs';
 import { ElectricityMeterService } from './electricity-meter.service';
 import { LocalStorageService } from './local-storage.service';
+import { STORAGE_SERVICE } from './storage.service';
 import { ElectricityRecord } from '../models/records.model';
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 
@@ -10,17 +12,28 @@ describe('ElectricityMeterService', () => {
     getPreference: ReturnType<typeof vi.fn>;
     setPreference: ReturnType<typeof vi.fn>;
   };
+  let dataRefreshedSubject: Subject<void>;
+  let mockStorageService: {
+    save: ReturnType<typeof vi.fn>;
+    dataRefreshed$: ReturnType<Subject<void>['asObservable']>;
+  };
 
   beforeEach(() => {
     mockLocalStorageService = {
       getPreference: vi.fn(),
       setPreference: vi.fn(),
     };
+    dataRefreshedSubject = new Subject<void>();
+    mockStorageService = {
+      save: vi.fn().mockResolvedValue(undefined),
+      dataRefreshed$: dataRefreshedSubject.asObservable(),
+    };
 
     TestBed.configureTestingModule({
       providers: [
         ElectricityMeterService,
         { provide: LocalStorageService, useValue: mockLocalStorageService },
+        { provide: STORAGE_SERVICE, useValue: mockStorageService },
       ],
     });
   });
@@ -158,26 +171,24 @@ describe('ElectricityMeterService', () => {
       service = TestBed.inject(ElectricityMeterService);
     });
 
-    it('should update signal and save to localStorage when confirming', () => {
+    it('should update signal and persist via StorageService when confirming', () => {
       const date = '2023-01-01';
       service.confirmMeterChange(date);
 
       expect(service.confirmedMeterChanges()).toContain(date);
-      expect(mockLocalStorageService.setPreference).toHaveBeenCalledWith(
-        'electricity_confirmed_meter_changes',
-        expect.stringContaining(date),
-      );
+      expect(mockStorageService.save).toHaveBeenCalledWith('electricity_confirmed_meter_changes', [
+        date,
+      ]);
     });
 
-    it('should update signal and save to localStorage when dismissing', () => {
+    it('should update signal and persist via StorageService when dismissing', () => {
       const date = '2023-01-02';
       service.dismissMeterChange(date);
 
       expect(service.dismissedMeterChanges()).toContain(date);
-      expect(mockLocalStorageService.setPreference).toHaveBeenCalledWith(
-        'electricity_dismissed_meter_changes',
-        expect.stringContaining(date),
-      );
+      expect(mockStorageService.save).toHaveBeenCalledWith('electricity_dismissed_meter_changes', [
+        date,
+      ]);
     });
 
     it('should append to existing confirmations', () => {
@@ -194,30 +205,53 @@ describe('ElectricityMeterService', () => {
       expect(service.dismissedMeterChanges()).toEqual(['date1', 'date2']);
     });
 
-    it('should save both confirmed and dismissed to localStorage on confirm', () => {
+    it('should only persist confirmed key on confirm without overwriting dismissed key', () => {
       service.confirmMeterChange('date1');
 
-      // saveMeterChanges saves both arrays
-      expect(mockLocalStorageService.setPreference).toHaveBeenCalledWith(
-        'electricity_confirmed_meter_changes',
-        JSON.stringify(['date1']),
-      );
-      expect(mockLocalStorageService.setPreference).toHaveBeenCalledWith(
-        'electricity_dismissed_meter_changes',
-        JSON.stringify([]),
-      );
+      expect(mockStorageService.save).toHaveBeenCalledTimes(1);
+      expect(mockStorageService.save).toHaveBeenCalledWith('electricity_confirmed_meter_changes', [
+        'date1',
+      ]);
     });
 
-    it('should save both confirmed and dismissed to localStorage on dismiss', () => {
+    it('should only persist dismissed key on dismiss without overwriting confirmed key', () => {
       service.dismissMeterChange('date1');
+
+      expect(mockStorageService.save).toHaveBeenCalledTimes(1);
+      expect(mockStorageService.save).toHaveBeenCalledWith('electricity_dismissed_meter_changes', [
+        'date1',
+      ]);
+    });
+
+    it('should reload confirmed and dismissed meter changes on dataRefreshed$', () => {
+      mockLocalStorageService.getPreference.mockImplementation((key: string) => {
+        if (key === 'electricity_confirmed_meter_changes') return JSON.stringify(['2025-01-10']);
+        if (key === 'electricity_dismissed_meter_changes') return JSON.stringify(['2025-02-15']);
+        return null;
+      });
+
+      dataRefreshedSubject.next();
+
+      expect(service.confirmedMeterChanges()).toEqual(['2025-01-10']);
+      expect(service.dismissedMeterChanges()).toEqual(['2025-02-15']);
+    });
+
+    it('should fall back to LocalStorageService.setPreference when StorageService is unavailable', () => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          ElectricityMeterService,
+          { provide: LocalStorageService, useValue: mockLocalStorageService },
+          { provide: STORAGE_SERVICE, useValue: null },
+        ],
+      });
+      const fallbackService = TestBed.inject(ElectricityMeterService);
+
+      fallbackService.confirmMeterChange('2025-04-01');
 
       expect(mockLocalStorageService.setPreference).toHaveBeenCalledWith(
         'electricity_confirmed_meter_changes',
-        JSON.stringify([]),
-      );
-      expect(mockLocalStorageService.setPreference).toHaveBeenCalledWith(
-        'electricity_dismissed_meter_changes',
-        JSON.stringify(['date1']),
+        JSON.stringify(['2025-04-01']),
       );
     });
 

@@ -19,28 +19,18 @@
   }
 }
 
-.section-header {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  margin-bottom: 1.25rem;
-}
-
 .header-spacer {
   flex: 1;
-}
-
-.filters-container {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
 }
 
 .toolbar-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
 
   &.filters-row {
     padding-bottom: 0.65rem;
@@ -48,7 +38,6 @@
   }
 
   &.actions-row {
-    flex-wrap: wrap;
     padding-top: 0.1rem;
   }
 }
@@ -56,9 +45,11 @@
 .filters-group {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.45rem;
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
+  max-width: 100%;
 }
 
 .sort-group {
@@ -66,6 +57,7 @@
   align-items: center;
   margin-left: auto;
   flex-shrink: 0;
+  max-width: 100%;
 
   select {
     width: auto;
@@ -79,6 +71,7 @@
   gap: 0.4rem;
   align-items: center;
   flex-shrink: 0;
+  max-width: 100%;
 
   app-date-picker {
     width: 122px;
@@ -96,19 +89,25 @@
           border-color: var(--card-border-hover);
         }
       }
+      .calendar-icon {
+        flex-shrink: 0;
+      }
       .date-display {
         font-size: 0.825rem;
         font-weight: 500;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
     }
   }
 }
 
 .filter-box {
-  display: flex;
-  gap: 0.4rem;
-  align-items: center;
   flex-shrink: 0;
+  flex-wrap: wrap;
+  max-width: 100%;
 
   #year-filter {
     width: 92px;
@@ -119,15 +118,10 @@
 }
 
 .select-with-icon {
-  position: relative;
-  display: flex;
-  align-items: center;
-
   lucide-icon {
     position: absolute;
     left: 0.65rem;
     color: var(--text-muted);
-    pointer-events: none;
     width: 15px;
     height: 15px;
   }
@@ -143,9 +137,6 @@
   height: 36px;
   padding: 0 0.65rem;
   font-size: 0.825rem;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
   gap: 0.35rem;
 }
 
@@ -240,9 +231,6 @@
 }
 
 @media (max-width: 768px) {
-  .filters-row {
-    flex-wrap: wrap;
-  }
   .filters-group {
     display: contents;
   }
@@ -263,22 +251,29 @@
     }
   }
 
-  .filter-box {
-    #year-filter {
-      width: 98px;
-    }
-    #month-filter {
-      width: 110px;
+  .reset-filters-btn {
+    width: 36px;
+    padding: 0;
+
+    .btn-text {
+      display: none;
     }
   }
 
   .sort-group {
     flex: 1 1 auto;
-    min-width: 170px;
+    min-width: min(170px, 100%);
     margin-left: 0;
+
+    .filter-box,
+    .select-with-icon {
+      width: 100%;
+      min-width: 0;
+    }
 
     select {
       width: 100%;
+      min-width: 0;
       max-width: none;
     }
   }

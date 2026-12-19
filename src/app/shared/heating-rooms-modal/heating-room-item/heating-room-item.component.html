@@ -1,0 +1,54 @@
+<div class="room-item-container" [class.suggestions-open]="isDropdownOpen()">
+  <div class="room-item" [class.locked]="room().isLocked">
+    <app-autocomplete-input
+      [inputId]="'room-name-' + room().id"
+      [inputName]="'room-name-' + room().id"
+      [value]="room().name"
+      [options]="room().roomOptions"
+      [maxLength]="maxNameLength()"
+      [placeholder]="'HEATING.ROOM_NAME_PLACEHOLDER' | translate"
+      [ariaLabel]="'HEATING.ROOM_NAME_PLACEHOLDER' | translate"
+      [suggestionsLabel]="'HEATING.ROOM_SUGGESTIONS_LABEL' | translate"
+      [disabled]="room().isLocked"
+      [hasError]="!!room().error"
+      (valueChange)="nameChange.emit($event)"
+      (optionSelected)="optionSelected.emit($event)"
+      (dropdownOpenChange)="dropdownOpenChange.emit($event)"
+    ></app-autocomplete-input>
+
+    <button
+      type="button"
+      class="remove-btn"
+      (click)="remove.emit()"
+      [disabled]="!canRemove() || room().isLocked"
+      title="{{ 'HEATING.REMOVE_ROOM' | translate }}"
+      aria-label="{{ 'HEATING.REMOVE_ROOM' | translate }}"
+    >
+      <lucide-icon [img]="DeleteIcon" size="16"></lucide-icon>
+    </button>
+
+    @if (room().hasData) {
+      <button
+        type="button"
+        class="lock-btn"
+        (click)="room().isLocked ? unlockRequest.emit() : lock.emit()"
+        title="{{
+          (room().isLocked ? 'HEATING.ROOM_LOCKED_TOOLTIP' : 'HEATING.ROOM_UNLOCKED_TOOLTIP')
+            | translate
+        }}"
+        aria-label="{{
+          (room().isLocked ? 'HEATING.ROOM_LOCKED_TOOLTIP' : 'HEATING.ROOM_UNLOCKED_TOOLTIP')
+            | translate
+        }}"
+      >
+        <lucide-icon [img]="room().isLocked ? LockIcon : LockOpenIcon" size="16"></lucide-icon>
+      </button>
+    }
+  </div>
+  @if (room().error) {
+    <div class="warning-message error-message">
+      <lucide-icon [img]="TriangleAlertIcon" size="20" class="warning-icon"></lucide-icon>
+      <div>{{ room().error! | translate }}</div>
+    </div>
+  }
+</div>

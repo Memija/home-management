@@ -1,0 +1,107 @@
+{
+  "$schema_version": 1,
+  "zoneName": "home-management.dev",
+  "dnsRecords": [
+    {
+      "type": "A",
+      "name": "home-management.dev",
+      "content": "199.36.158.100",
+      "proxied": true,
+      "ttl": 1,
+      "purpose": "Firebase Hosting apex origin (proxied so Cloudflare Workers intercept /api/contact on same origin)"
+    },
+    {
+      "type": "CNAME",
+      "name": "www.home-management.dev",
+      "content": "home-management-be965.web.app",
+      "proxied": true,
+      "ttl": 1,
+      "purpose": "Proxied www host for edge 301 redirect to apex"
+    },
+    {
+      "type": "TXT",
+      "name": "home-management.dev",
+      "content": "\"hosting-site=home-management-be965\"",
+      "matchPrefix": "hosting-site=",
+      "proxied": false,
+      "ttl": 1,
+      "purpose": "Firebase Hosting custom domain verification"
+    },
+    {
+      "type": "TXT",
+      "name": "_dmarc.home-management.dev",
+      "content": "\"v=DMARC1; p=none;\"",
+      "matchPrefix": "v=DMARC1",
+      "proxied": false,
+      "ttl": 1,
+      "purpose": "DMARC policy record"
+    }
+  ],
+  "zoneSettings": {
+    "ssl": "strict",
+    "ipv6": "on",
+    "security_header": {
+      "strict_transport_security": {
+        "enabled": true,
+        "max_age": 31536000,
+        "include_subdomains": true,
+        "preload": true,
+        "nosniff": true
+      }
+    }
+  },
+  "redirectRules": [
+    {
+      "description": "Redirect www to root",
+      "enabled": true,
+      "expression": "(http.host eq \"www.home-management.dev\")",
+      "action": "redirect",
+      "action_parameters": {
+        "from_value": {
+          "status_code": 301,
+          "preserve_query_string": true,
+          "target_url": {
+            "expression": "concat(\"https://home-management.dev\", http.request.uri.path)"
+          }
+        }
+      }
+    }
+  ],
+  "emailRouting": {
+    "enabled": true,
+    "catchAll": {
+      "enabled": false,
+      "action": "drop"
+    },
+    "forwardingAddresses": ["support@home-management.dev"],
+    "destinationEnvVar": "CONTACT_TO_EMAIL"
+  },
+  "worker": {
+    "name": "home-management-contact-api",
+    "wranglerConfig": "workers/contact-api/wrangler.toml",
+    "routePattern": "home-management.dev/api/contact",
+    "requiredBindings": [
+      {
+        "name": "SEND_EMAIL",
+        "type": "send_email"
+      },
+      {
+        "name": "ALLOWED_ORIGIN",
+        "type": "plain_text",
+        "text": "https://home-management.dev"
+      },
+      {
+        "name": "CONTACT_FROM_ADDRESS",
+        "type": "plain_text",
+        "text": "support@home-management.dev"
+      },
+      {
+        "name": "CONTACT_FROM_NAME",
+        "type": "plain_text",
+        "text": "Home Management"
+      }
+    ],
+    "requiredSecrets": ["CONTACT_TO_EMAIL"],
+    "optionalSecrets": ["TURNSTILE_SECRET_KEY", "RESEND_API_KEY"]
+  }
+}

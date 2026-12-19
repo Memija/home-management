@@ -193,4 +193,73 @@ describe('WaterChartService', () => {
       expect(bathroomDataset).toBeDefined();
     });
   });
+
+  describe('Extra Water Meters', () => {
+    const extraRecords: ConsumptionRecord[] = [
+      {
+        date: new Date('2025-01-01'),
+        kitchenWarm: 10,
+        kitchenCold: 20,
+        bathroomWarm: 30,
+        bathroomCold: 40,
+        extraMeters: {
+          meter_1: { cold: 100 },
+        },
+      },
+      {
+        date: new Date('2025-01-08'),
+        kitchenWarm: 20,
+        kitchenCold: 30,
+        bathroomWarm: 40,
+        bathroomCold: 50,
+        extraMeters: {
+          meter_1: { cold: 150 },
+        },
+      },
+    ];
+    const extraMeters = [{ id: 'meter_1', name: 'Waschmaschine (Keller)', mode: 'cold' as const }];
+
+    it('should include extra meters in total, by-room, by-type, and detailed views', () => {
+      const totalChart = service.getWaterChartData({
+        records: extraRecords,
+        labels: ['W1', 'W2'],
+        view: 'total',
+        mode: 'total',
+        waterMeters: extraMeters,
+      });
+      expect(totalChart.datasets[0].data).toEqual([200, 290]);
+
+      const byRoomChart = service.getWaterChartData({
+        records: extraRecords,
+        labels: ['W1', 'W2'],
+        view: 'by-room',
+        mode: 'total',
+        waterMeters: extraMeters,
+      });
+      const washingRoom = byRoomChart.datasets.find((d) => d.label === 'Waschmaschine (Keller)');
+      expect(washingRoom?.data).toEqual([100, 150]);
+
+      const byTypeChart = service.getWaterChartData({
+        records: extraRecords,
+        labels: ['W1', 'W2'],
+        view: 'by-type',
+        mode: 'total',
+        waterMeters: extraMeters,
+      });
+      const coldDs = byTypeChart.datasets.find((d) => d.label === 'CHART.COLD_WATER_TOTAL');
+      expect(coldDs?.data).toEqual([160, 230]);
+
+      const detailedChart = service.getWaterChartData({
+        records: extraRecords,
+        labels: ['W1', 'W2'],
+        view: 'detailed',
+        mode: 'total',
+        waterMeters: extraMeters,
+      });
+      const washingCold = detailedChart.datasets.find(
+        (d) => d.label === 'Waschmaschine (Keller) (WATER.COLD)',
+      );
+      expect(washingCold?.data).toEqual([100, 150]);
+    });
+  });
 });

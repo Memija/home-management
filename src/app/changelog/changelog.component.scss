@@ -127,10 +127,19 @@ $tag-smart: #d97706;
     }
   }
 
-  .shipped-badge {
+  .entry-badges {
     position: absolute;
     top: 1rem;
     right: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .shipped-badge,
+  .user-request-badge {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -140,9 +149,18 @@ $tag-smart: #d97706;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.5px;
+  }
+
+  .shipped-badge {
     color: $shipped-color;
     background: rgba($shipped-color, 0.12);
     border: 1px solid rgba($shipped-color, 0.3);
+  }
+
+  .user-request-badge {
+    color: var(--badge-user-request-color);
+    background: var(--badge-user-request-bg);
+    border: 1px solid var(--badge-user-request-border);
   }
 }
 
@@ -194,8 +212,9 @@ $tag-smart: #d97706;
       font-size: 1.2rem;
     }
 
-    .shipped-badge {
+    .entry-badges {
       position: static;
+      justify-content: flex-start;
       margin-top: 1rem;
     }
   }

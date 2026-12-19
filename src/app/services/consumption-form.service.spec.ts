@@ -151,6 +151,28 @@ describe('ConsumptionFormService', () => {
       expect(result?.kitchenCold).toBe(0); // Default
       expect(result?.bathroomWarm).toBe(0); // Default
       expect(result?.bathroomCold).toBe(40);
+      expect(result?.extraMeters).toBeUndefined();
+    });
+
+    it('should track, edit, prune, and serialize extra water meter readings', () => {
+      service.updateDate('2025-03-01');
+      service.updateField('extra:meter_1:cold', 1200);
+
+      expect(service.hasValidInput()).toBe(true);
+      expect(service.getExtraMeterValue('meter_1', 'cold')).toBe(1200);
+      expect(service.getExtraMeterValue('meter_1', 'warm')).toBeNull();
+
+      const created = service.createRecordFromState();
+      expect(created?.extraMeters).toEqual({ meter_1: { cold: 1200 } });
+
+      service.cancelEdit();
+      expect(service.getExtraMeterValue('meter_1', 'cold')).toBeNull();
+
+      service.startEdit(created!);
+      expect(service.getExtraMeterValue('meter_1', 'cold')).toBe(1200);
+
+      service.pruneExtraMeters([{ id: 'meter_1', name: 'Warm Only', mode: 'warm' }]);
+      expect(service.getExtraMeterValue('meter_1', 'cold')).toBeNull();
     });
   });
 });

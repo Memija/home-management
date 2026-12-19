@@ -1,0 +1,89 @@
+<div
+  #container
+  class="autocomplete-input"
+  [class.is-open]="isDropdownVisible()"
+  [class.has-toggle]="hasOptions() && !disabled()"
+>
+  <input
+    #textInput
+    type="text"
+    autocomplete="off"
+    class="autocomplete-field"
+    [class.has-error]="hasError()"
+    [id]="inputId()"
+    [name]="inputName() || inputId()"
+    [value]="value()"
+    [attr.maxlength]="maxLength()"
+    placeholder="{{ placeholder() }}"
+    title="{{ ariaLabel() || placeholder() }}"
+    aria-label="{{ ariaLabel() || placeholder() }}"
+    [attr.role]="hasOptions() ? 'combobox' : null"
+    [attr.aria-autocomplete]="hasOptions() ? 'list' : null"
+    [attr.aria-expanded]="hasOptions() ? (isDropdownVisible() ? 'true' : 'false') : null"
+    [attr.aria-controls]="hasOptions() ? listboxId() : null"
+    [attr.aria-activedescendant]="activeDescendantId()"
+    [disabled]="disabled()"
+    (focus)="onFocus()"
+    (blur)="onBlur()"
+    (input)="onInput($event)"
+    (keydown)="onKeydown($event)"
+  />
+
+  @if (hasOptions() && !disabled()) {
+    <button
+      type="button"
+      class="autocomplete-toggle-btn"
+      tabindex="-1"
+      (mousedown)="$event.preventDefault()"
+      (click)="toggleDropdown()"
+      aria-label="{{ suggestionsLabel() }}"
+      title="{{ suggestionsLabel() }}"
+      [attr.aria-expanded]="isDropdownVisible()"
+    >
+      <lucide-icon [img]="ChevronDownIcon" size="15"></lucide-icon>
+    </button>
+  }
+
+  @if (isDropdownVisible()) {
+    <div
+      class="autocomplete-dropdown"
+      role="listbox"
+      [id]="listboxId()"
+      aria-label="{{ suggestionsLabel() }}"
+    >
+      @for (item of displayOptions(); track item.option.id; let i = $index) {
+        <button
+          type="button"
+          role="option"
+          class="autocomplete-option"
+          [id]="item.optionId"
+          [class.highlighted]="highlightedIndex() === i"
+          [class.current]="item.isCurrent"
+          [attr.aria-selected]="highlightedIndex() === i || item.isCurrent"
+          (mousedown)="$event.preventDefault()"
+          (mouseenter)="highlightedIndex.set(i)"
+          (click)="selectOption(item.option)"
+        >
+          <span class="option-label">
+            @if (item.isCurrent) {
+              <lucide-icon [img]="CheckIcon" size="13" class="option-check"></lucide-icon>
+            }
+            <span>{{ item.option.label }}</span>
+          </span>
+          @if (item.option.badgeLabel) {
+            <span [class]="item.badgeClass">
+              @if (item.option.badgeVariant === 'cold') {
+                <lucide-icon [img]="SnowflakeIcon" size="11"></lucide-icon>
+              } @else if (item.option.badgeVariant === 'warm') {
+                <lucide-icon [img]="FlameIcon" size="11"></lucide-icon>
+              } @else if (item.option.badgeVariant === 'both') {
+                <lucide-icon [img]="DropletsIcon" size="11"></lucide-icon>
+              }
+              <span>{{ item.option.badgeLabel }}</span>
+            </span>
+          }
+        </button>
+      }
+    </div>
+  }
+</div>

@@ -1,5 +1,9 @@
 @use 'variables' as *;
 
+:host {
+  display: block;
+}
+
 .excel-settings {
   background: var(--card-bg);
   border-radius: 12px;

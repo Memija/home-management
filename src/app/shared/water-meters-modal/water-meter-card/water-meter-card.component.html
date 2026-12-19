@@ -1,0 +1,97 @@
+<div
+  class="meter-card"
+  [class.locked]="meter().isLocked"
+  [class.has-error]="!!meter().error"
+  [class.suggestions-open]="isDropdownOpen()"
+>
+  <div class="meter-card-top">
+    <span class="meter-color-dot" [style.background]="meter().accentColor"></span>
+    <app-autocomplete-input
+      [inputId]="'water-meter-name-' + meter().id"
+      [inputName]="'water-meter-name-' + meter().id"
+      [value]="meter().name"
+      [options]="meter().locationOptions"
+      [maxLength]="maxNameLength()"
+      [placeholder]="'WATER.METERS.NAME_PLACEHOLDER' | translate"
+      [ariaLabel]="'WATER.METERS.NAME_PLACEHOLDER' | translate"
+      [suggestionsLabel]="'WATER.METERS.SUGGESTIONS_LABEL' | translate"
+      [disabled]="meter().isLocked"
+      [hasError]="!!meter().error"
+      (valueChange)="nameChange.emit($event)"
+      (optionSelected)="locationSelected.emit($event)"
+      (dropdownOpenChange)="dropdownOpenChange.emit($event)"
+    ></app-autocomplete-input>
+    <div class="meter-card-actions">
+      @if (meter().hasData) {
+        <button
+          type="button"
+          class="icon-action-btn lock-btn"
+          (click)="meter().isLocked ? unlockRequest.emit() : lock.emit()"
+          title="{{
+            (meter().isLocked ? 'WATER.METERS.LOCKED_TOOLTIP' : 'WATER.METERS.UNLOCKED_TOOLTIP')
+              | translate
+          }}"
+          aria-label="{{
+            (meter().isLocked ? 'WATER.METERS.LOCKED_TOOLTIP' : 'WATER.METERS.UNLOCKED_TOOLTIP')
+              | translate
+          }}"
+        >
+          <lucide-icon [img]="meter().isLocked ? LockIcon : LockOpenIcon" size="15"></lucide-icon>
+        </button>
+      }
+      <button
+        type="button"
+        class="icon-action-btn delete-action-btn"
+        (click)="remove.emit()"
+        [disabled]="meter().isLocked"
+        title="{{ 'WATER.METERS.REMOVE_METER' | translate }}"
+        aria-label="{{ 'WATER.METERS.REMOVE_METER' | translate }}"
+      >
+        <lucide-icon [img]="DeleteIcon" size="15"></lucide-icon>
+      </button>
+    </div>
+  </div>
+
+  <div class="mode-pills" role="group" [attr.aria-label]="'WATER.METERS.TYPE_LABEL' | translate">
+    <button
+      type="button"
+      class="mode-pill mode-pill--cold"
+      [class.active]="meter().mode === 'cold'"
+      [attr.aria-pressed]="meter().mode === 'cold'"
+      [disabled]="meter().isLocked"
+      (click)="modeChange.emit('cold')"
+    >
+      <lucide-icon [img]="SnowflakeIcon" size="13"></lucide-icon>
+      <span>{{ 'WATER.METERS.MODE_COLD' | translate }}</span>
+    </button>
+    <button
+      type="button"
+      class="mode-pill mode-pill--warm"
+      [class.active]="meter().mode === 'warm'"
+      [attr.aria-pressed]="meter().mode === 'warm'"
+      [disabled]="meter().isLocked"
+      (click)="modeChange.emit('warm')"
+    >
+      <lucide-icon [img]="FlameIcon" size="13"></lucide-icon>
+      <span>{{ 'WATER.METERS.MODE_WARM' | translate }}</span>
+    </button>
+    <button
+      type="button"
+      class="mode-pill mode-pill--both"
+      [class.active]="meter().mode === 'both'"
+      [attr.aria-pressed]="meter().mode === 'both'"
+      [disabled]="meter().isLocked"
+      (click)="modeChange.emit('both')"
+    >
+      <lucide-icon [img]="DropletsIcon" size="13"></lucide-icon>
+      <span>{{ 'WATER.METERS.MODE_BOTH' | translate }}</span>
+    </button>
+  </div>
+
+  @if (meter().error) {
+    <div class="inline-error">
+      <lucide-icon [img]="TriangleAlertIcon" size="14"></lucide-icon>
+      <span>{{ meter().error! | translate }}</span>
+    </div>
+  }
+</div>

@@ -14,8 +14,11 @@ describe('LocalStorageService', () => {
   };
 
   const mockPlatformId = 'browser';
+  let originalLocalStorageDescriptor: PropertyDescriptor | undefined;
 
   beforeEach(() => {
+    originalLocalStorageDescriptor = Object.getOwnPropertyDescriptor(window, 'localStorage');
+
     // Mock localStorage
     mockLocalStorage = {
       getItem: vi.fn(),
@@ -29,6 +32,7 @@ describe('LocalStorageService', () => {
     Object.defineProperty(window, 'localStorage', {
       value: mockLocalStorage,
       writable: true,
+      configurable: true,
     });
 
     TestBed.configureTestingModule({
@@ -38,6 +42,9 @@ describe('LocalStorageService', () => {
   });
 
   afterEach(() => {
+    if (originalLocalStorageDescriptor) {
+      Object.defineProperty(window, 'localStorage', originalLocalStorageDescriptor);
+    }
     vi.restoreAllMocks();
   });
 

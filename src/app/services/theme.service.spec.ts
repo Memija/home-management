@@ -17,7 +17,13 @@ describe('ThemeService', () => {
     removeEventListener: ReturnType<typeof vi.fn>;
   };
 
+  let originalLocalStorageDescriptor: PropertyDescriptor | undefined;
+  let originalMatchMediaDescriptor: PropertyDescriptor | undefined;
+
   beforeEach(() => {
+    originalLocalStorageDescriptor = Object.getOwnPropertyDescriptor(window, 'localStorage');
+    originalMatchMediaDescriptor = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+
     // Mock localStorage
     mockLocalStorage = {
       getItem: vi.fn(),
@@ -28,6 +34,7 @@ describe('ThemeService', () => {
     Object.defineProperty(window, 'localStorage', {
       value: mockLocalStorage,
       writable: true,
+      configurable: true,
     });
 
     // Mock matchMedia
@@ -41,6 +48,7 @@ describe('ThemeService', () => {
     Object.defineProperty(window, 'matchMedia', {
       value: mockMatchMedia,
       writable: true,
+      configurable: true,
     });
 
     // Reset theme attribute
@@ -48,6 +56,14 @@ describe('ThemeService', () => {
   });
 
   afterEach(() => {
+    if (originalLocalStorageDescriptor) {
+      Object.defineProperty(window, 'localStorage', originalLocalStorageDescriptor);
+    }
+    if (originalMatchMediaDescriptor) {
+      Object.defineProperty(window, 'matchMedia', originalMatchMediaDescriptor);
+    } else {
+      delete (window as { matchMedia?: unknown }).matchMedia;
+    }
     delete document.documentElement.dataset['theme'];
     vi.restoreAllMocks();
   });

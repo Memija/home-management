@@ -44,9 +44,11 @@ describe('StorageSettingsComponent', () => {
 
   // Stub window.location.reload to prevent actual reloads
   let reloadSpy: ReturnType<typeof vi.fn>;
+  let originalLocationDescriptor: PropertyDescriptor | undefined;
 
   beforeEach(() => {
     vi.useFakeTimers();
+    originalLocationDescriptor = Object.getOwnPropertyDescriptor(window, 'location');
 
     // Reset mock service signals
     mockStorage.mode.set('local');
@@ -83,6 +85,9 @@ describe('StorageSettingsComponent', () => {
   });
 
   afterEach(() => {
+    if (originalLocationDescriptor) {
+      Object.defineProperty(window, 'location', originalLocationDescriptor);
+    }
     vi.useRealTimers();
   });
 

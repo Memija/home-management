@@ -21,6 +21,7 @@ describe('DemoService', () => {
   let mockLocalStorageService: MockLocalStorageService;
   let originalFetch: typeof window.fetch;
   let originalLocation: Location;
+  let originalLocalStorageDescriptor: PropertyDescriptor | undefined;
   let mockPlatformId: string;
 
   beforeEach(() => {
@@ -70,9 +71,11 @@ describe('DemoService', () => {
       },
     } as unknown as Storage;
 
+    originalLocalStorageDescriptor = Object.getOwnPropertyDescriptor(window, 'localStorage');
     Object.defineProperty(window, 'localStorage', {
       value: mockLocalStorage,
       writable: true,
+      configurable: true,
     });
 
     mockPlatformId = 'browser';
@@ -97,6 +100,9 @@ describe('DemoService', () => {
       configurable: true,
       writable: true,
     });
+    if (originalLocalStorageDescriptor) {
+      Object.defineProperty(window, 'localStorage', originalLocalStorageDescriptor);
+    }
     vi.restoreAllMocks();
   });
 

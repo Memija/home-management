@@ -23,6 +23,18 @@ const CATEGORY_LABELS = Object.freeze({
   feedback: 'Feedback',
 });
 
+const CATEGORY_BADGE_STYLES = Object.freeze({
+  question: { bg: '#eaf3fc', color: '#0052a3', darkClass: 'hm-badge-question' },
+  bug: { bg: '#fef2f2', color: '#b91c1c', darkClass: 'hm-badge-bug' },
+  feature: { bg: '#fffbeb', color: '#92400e', darkClass: 'hm-badge-feature' },
+  feedback: { bg: '#ecfdf5', color: '#15803d', darkClass: 'hm-badge-feedback' },
+});
+
+const SITE_URL = 'https://home-management.dev';
+const BRAND_LOGO_URL = `${SITE_URL}/assets/logo-128.png?v=2`;
+const EMAIL_FONT_STACK =
+  "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Segoe UI', system-ui, Roboto, Helvetica, Arial, sans-serif";
+
 /** Per-isolate sliding-window IP rate limiter */
 const ipRequestTimestamps = new Map();
 
@@ -200,28 +212,101 @@ function parseAndValidatePayload(raw) {
   };
 }
 
-function buildEmailHtml({ name, email, categoryLabel, subject, message }) {
+function buildEmailHtml({ name, email, category, categoryLabel, subject, message }) {
   const safeName = escapeHtml(name);
   const safeEmail = escapeHtml(email);
   const safeCategory = escapeHtml(categoryLabel);
   const safeSubject = escapeHtml(subject);
   const safeMessage = escapeHtml(message).replaceAll('\n', '<br />');
+  const replySubject = encodeURIComponent(`Re: ${subject}`);
+  const badge = CATEGORY_BADGE_STYLES[category] ?? CATEGORY_BADGE_STYLES.question;
 
   return `<!DOCTYPE html>
 <html lang="en">
-  <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0f172a; line-height: 1.6; max-width: 640px; margin: 0 auto; padding: 24px;">
-    <div style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
-      <div style="background: linear-gradient(135deg, #0f766e, #0369a1); color: #ffffff; padding: 18px 24px;">
-        <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.9;">Home Management Inquiry</div>
-        <h2 style="margin: 6px 0 0; font-size: 18px;">[${safeCategory}] ${safeSubject}</h2>
-      </div>
-      <div style="padding: 24px; background: #ffffff;">
-        <p style="margin: 0 0 12px;"><strong>From:</strong> ${safeName} &lt;<a href="mailto:${safeEmail}" style="color: #0369a1;">${safeEmail}</a>&gt;</p>
-        <p style="margin: 0 0 16px;"><strong>Category:</strong> ${safeCategory}</p>
-        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 16px 0;" />
-        <div style="white-space: normal; color: #1e293b;">${safeMessage}</div>
-      </div>
-    </div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>${safeSubject}</title>
+    <style>
+      :root { color-scheme: light dark; }
+      @media (prefers-color-scheme: dark) {
+        .hm-body { background-color: #14161a !important; color: #f3f4f6 !important; }
+        .hm-card { background-color: #22252d !important; border-color: #323642 !important; }
+        .hm-header { border-color: #2e323d !important; }
+        .hm-inset, .hm-footer { background-color: #1d2027 !important; border-color: #2e323d !important; }
+        .hm-ink { color: #f3f4f6 !important; }
+        .hm-muted { color: #939aa8 !important; }
+        .hm-link { color: #3b9eff !important; }
+        .hm-btn { background-color: #3b9eff !important; color: #0c1320 !important; }
+        .hm-badge-question { background-color: #233349 !important; color: #7cc0ff !important; }
+        .hm-badge-bug { background-color: #3c2428 !important; color: #fca5a5 !important; }
+        .hm-badge-feature { background-color: #3b311e !important; color: #fde68a !important; }
+        .hm-badge-feedback { background-color: #1d352e !important; color: #86efac !important; }
+      }
+    </style>
+  </head>
+  <body class="hm-body" style="margin: 0; padding: 0; background-color: #f5f5f7; color: #1d1d1f; font-family: ${EMAIL_FONT_STACK}; -webkit-font-smoothing: antialiased;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="hm-body" style="background-color: #f5f5f7;">
+      <tr>
+        <td align="center" style="padding: 32px 16px;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="hm-card" style="max-width: 560px; background-color: #ffffff; border: 1px solid #e5e5ea; border-radius: 20px; overflow: hidden;">
+            <tr>
+              <td class="hm-header" style="padding: 20px 28px; border-bottom: 1px solid #ececef;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                  <tr>
+                    <td style="vertical-align: middle;">
+                      <img src="${BRAND_LOGO_URL}" alt="Home Management" width="28" height="28" style="display: inline-block; vertical-align: middle; border-radius: 7px; margin-right: 10px;" /><span class="hm-ink" style="vertical-align: middle; font-size: 15px; font-weight: 600; letter-spacing: -0.025em; color: #1d1d1f;">Home Management</span>
+                    </td>
+                    <td align="right" style="vertical-align: middle;">
+                      <span class="hm-muted" style="font-size: 12px; font-weight: 500; color: #6e6e73;">Contact Inquiry</span>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 28px;">
+                <h1 class="hm-ink" style="margin: 0 0 18px; font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -0.025em; color: #1d1d1f;">${safeSubject}</h1>
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="hm-inset" style="background-color: #f5f5f7; border: 1px solid #ececef; border-radius: 12px; margin-bottom: 24px;">
+                  <tr>
+                    <td style="padding: 14px 16px;">
+                      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                        <tr>
+                          <td class="hm-muted" width="76" style="font-size: 12px; font-weight: 500; color: #6e6e73; padding-bottom: 8px; vertical-align: top;">From</td>
+                          <td style="font-size: 13px; line-height: 1.45; padding-bottom: 8px; vertical-align: top;">
+                            <strong class="hm-ink" style="font-weight: 600; color: #1d1d1f;">${safeName}</strong>
+                            <span class="hm-muted" style="color: #6e6e73;"> &middot; </span>
+                            <a class="hm-link" href="mailto:${safeEmail}" style="color: #0066cc; text-decoration: none;">${safeEmail}</a>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="hm-muted" width="76" style="font-size: 12px; font-weight: 500; color: #6e6e73; vertical-align: middle;">Category</td>
+                          <td style="vertical-align: middle;">
+                            <span class="${badge.darkClass}" style="display: inline-block; padding: 2px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; background-color: ${badge.bg}; color: ${badge.color};">${safeCategory}</span>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+                <div class="hm-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #6e6e73; margin-bottom: 8px;">Message</div>
+                <div class="hm-ink" style="font-size: 15px; line-height: 1.65; color: #1d1d1f; word-break: break-word;">${safeMessage}</div>
+              </td>
+            </tr>
+            <tr>
+              <td class="hm-footer" style="padding: 16px 28px; background-color: #f5f5f7; border-top: 1px solid #ececef;">
+                <a class="hm-btn" href="mailto:${safeEmail}?subject=${replySubject}" style="display: inline-block; padding: 9px 18px; background-color: #0066cc; color: #ffffff; font-size: 13px; font-weight: 600; text-decoration: none; border-radius: 10px; letter-spacing: -0.01em;">Reply to ${safeName}</a>
+              </td>
+            </tr>
+          </table>
+          <p class="hm-muted" style="margin: 16px 0 0; font-size: 12px; line-height: 1.5; color: #6e6e73; text-align: center;">
+            Sent via <a class="hm-link" href="${SITE_URL}" style="color: #0066cc; text-decoration: none;">home-management.dev</a>
+          </p>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>`;
 }
@@ -385,9 +470,9 @@ export default {
       console.error('Missing CONTACT_TO_EMAIL configuration');
       return jsonResponse({ ok: false, error: 'server_error' }, 500, corsHeaders);
     }
-    const subjectLine = `[${categoryLabel}] ${subject} — ${name}`;
+    const subjectLine = `${categoryLabel}: ${subject} — ${name}`;
     const html = buildEmailHtml(validation.data);
-    const text = `From: ${name} <${email}>\nCategory: ${categoryLabel}\nSubject: ${subject}\n\n${message}`;
+    const text = `Home Management — Contact Inquiry\n\nSubject: ${subject}\nFrom: ${name} <${email}>\nCategory: ${categoryLabel}\n\n${message}`;
 
     if (env.SEND_EMAIL && typeof env.SEND_EMAIL.send === 'function') {
       try {

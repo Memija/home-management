@@ -131,6 +131,7 @@ describe('contact-api Cloudflare Worker', () => {
     expect(sentMsg.raw).toContain('From: "Home Management" <support@home-management.dev>');
     expect(sentMsg.raw).toContain('Reply-To: ada@example.org');
     expect(sentMsg.raw).toContain('Content-Type: multipart/alternative;');
+    expect(sentMsg.raw).not.toContain('[Bug Report]');
 
     const htmlPartHeader =
       'Content-Type: text/html; charset="UTF-8"\r\nContent-Transfer-Encoding: base64\r\n\r\n';
@@ -138,6 +139,12 @@ describe('contact-api Cloudflare Worker', () => {
     const decodedHtml = atob(htmlSection.replaceAll('\r\n', ''));
     expect(decodedHtml).toContain('Ada &lt;Admin&gt;');
     expect(decodedHtml).not.toContain('<Admin>');
+    expect(decodedHtml).not.toContain('[Bug Report]');
+    expect(decodedHtml).toContain('Dark mode contrast');
+    expect(decodedHtml).toContain('Bug Report');
+    expect(decodedHtml).toContain('#f5f5f7');
+    expect(decodedHtml).toContain('#0066cc');
+    expect(decodedHtml).not.toContain('linear-gradient');
   });
 
   it('should also support optional RESEND_API_KEY fallback when SEND_EMAIL binding is absent', async () => {
@@ -156,6 +163,7 @@ describe('contact-api Cloudflare Worker', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     const sentPayload = JSON.parse(fetchSpy.mock.calls[0][1].body);
     expect(sentPayload.reply_to).toBe('ada@example.org');
+    expect(sentPayload.subject).toBe('Bug Report: Dark mode contrast — Ada <Admin>');
 
     const missingToRes = await worker.fetch(buildRequest(JSON.stringify(validBody)), {
       SEND_EMAIL: { send: sendSpy },

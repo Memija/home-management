@@ -1,30 +1,22 @@
 import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ChartConfiguration, ChartType } from 'chart.js';
+import { Chart, ChartConfiguration, ChartType } from 'chart.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ChartCanvasDirective } from './chart-canvas.directive';
+import { CHART_FACTORY, ChartCanvasDirective, ChartFactory } from './chart-canvas.directive';
 
-const { chartCtorMock, chartUpdateMock, chartDestroyMock } = vi.hoisted(() => ({
-  chartCtorMock: vi.fn(),
-  chartUpdateMock: vi.fn(),
-  chartDestroyMock: vi.fn(),
-}));
+const chartCtorMock = vi.fn();
+const chartUpdateMock = vi.fn();
+const chartDestroyMock = vi.fn();
 
-vi.mock('chart.js', () => {
-  class MockChart {
-    data: unknown;
-    options: unknown;
-    update = chartUpdateMock;
-    destroy = chartDestroyMock;
-
-    constructor(canvas: HTMLCanvasElement, config: { data: unknown; options: unknown }) {
-      this.data = config.data;
-      this.options = config.options;
-      chartCtorMock(canvas, config);
-    }
-  }
-  return { Chart: MockChart };
-});
+const mockChartFactory: ChartFactory = (canvas, config) => {
+  chartCtorMock(canvas, config);
+  return {
+    data: config.data,
+    options: config.options,
+    update: chartUpdateMock,
+    destroy: chartDestroyMock,
+  } as unknown as Chart;
+};
 
 @Component({
   standalone: true,
@@ -55,7 +47,10 @@ describe('ChartCanvasDirective', () => {
   it('should create, update, recreate on type change, and destroy Chart instance', () => {
     TestBed.configureTestingModule({
       imports: [TestHostComponent],
-      providers: [{ provide: PLATFORM_ID, useValue: 'browser' }],
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'browser' },
+        { provide: CHART_FACTORY, useValue: mockChartFactory },
+      ],
     });
 
     const fixture = TestBed.createComponent(TestHostComponent);
@@ -93,7 +88,10 @@ describe('ChartCanvasDirective', () => {
   it('should skip chart creation on server platform', () => {
     TestBed.configureTestingModule({
       imports: [TestHostComponent],
-      providers: [{ provide: PLATFORM_ID, useValue: 'server' }],
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'server' },
+        { provide: CHART_FACTORY, useValue: mockChartFactory },
+      ],
     });
 
     const fixture = TestBed.createComponent(TestHostComponent);
@@ -107,7 +105,10 @@ describe('ChartCanvasDirective', () => {
 
     TestBed.configureTestingModule({
       imports: [TestHostComponent],
-      providers: [{ provide: PLATFORM_ID, useValue: 'browser' }],
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'browser' },
+        { provide: CHART_FACTORY, useValue: mockChartFactory },
+      ],
     });
 
     const fixture = TestBed.createComponent(TestHostComponent);

@@ -2,6 +2,7 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
+  InjectionToken,
   PLATFORM_ID,
   effect,
   inject,
@@ -9,6 +10,13 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Chart, ChartConfiguration, ChartType, UpdateMode } from 'chart.js';
+
+export type ChartFactory = (canvas: HTMLCanvasElement, config: ChartConfiguration) => Chart;
+
+export const CHART_FACTORY = new InjectionToken<ChartFactory>('CHART_FACTORY', {
+  providedIn: 'root',
+  factory: () => (canvas, config) => new Chart(canvas, config),
+});
 
 /**
  * Lightweight standalone Angular directive wrapping a Chart.js canvas instance.
@@ -22,6 +30,7 @@ export class ChartCanvasDirective {
   private readonly elementRef = inject<ElementRef<HTMLCanvasElement>>(ElementRef);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly chartFactory = inject(CHART_FACTORY);
 
   readonly data = input<ChartConfiguration['data']>();
   readonly options = input<ChartConfiguration['options']>();
@@ -79,7 +88,7 @@ export class ChartCanvasDirective {
     }
 
     this.activeType = type;
-    this.chart = new Chart(canvas, {
+    this.chart = this.chartFactory(canvas, {
       type,
       data,
       options,

@@ -2,6 +2,25 @@
  * Pure matching, drift evaluation, and CLI report/usage formatters for Cloudflare config.
  */
 
+const CLOUDFLARE_DMARC_RUA_SUFFIX = '@dmarc-reports.cloudflare.net';
+const CLOUDFLARE_MX_DOMAIN = 'mx.cloudflare.net';
+const CLOUDFLARE_SPF_INCLUDE = 'include:_spf.mx.cloudflare.net';
+
+function isCloudflareMxHost(value) {
+  const host = String(value ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/\.$/, '');
+  return host === CLOUDFLARE_MX_DOMAIN || host.endsWith(`.${CLOUDFLARE_MX_DOMAIN}`);
+}
+
+function hasCloudflareSpfInclude(rawContent) {
+  return normalizeTxtContent(rawContent)
+    .toLowerCase()
+    .split(/\s+/)
+    .includes(CLOUDFLARE_SPF_INCLUDE);
+}
+
 export function normalizeTxtContent(value) {
   return String(value ?? '')
     .trim()
@@ -9,8 +28,78 @@ export function normalizeTxtContent(value) {
     .replaceAll('" "', '');
 }
 
+function parseDmarcTags(rawContent) {
+  return normalizeTxtContent(rawContent)
+    .split(';')
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+function splitRuaUris(tag) {
+  return tag
+    .slice(tag.indexOf('=') + 1)
+    .split(',')
+    .map((uri) => uri.trim())
+    .filter(Boolean);
+}
+
+function isCloudflareRuaUri(uri) {
+  return uri.toLowerCase().endsWith(CLOUDFLARE_DMARC_RUA_SUFFIX);
+}
+
+function hasCloudflareRuaTag(tags) {
+  return tags.some(
+    (tag) => tag.toLowerCase().startsWith('rua=') && splitRuaUris(tag).some(isCloudflareRuaUri),
+  );
+}
+
+function normalizeDmarcForComparison(rawContent, { stripCloudflareRua = false } = {}) {
+  const tags = [];
+  for (const tag of parseDmarcTags(rawContent)) {
+    if (stripCloudflareRua && tag.toLowerCase().startsWith('rua=')) {
+      const nonCloudflare = splitRuaUris(tag).filter((uri) => !isCloudflareRuaUri(uri));
+      if (nonCloudflare.length > 0) {
+        tags.push(`rua=${nonCloudflare.join(',')}`);
+      }
+      continue;
+    }
+    tags.push(tag);
+  }
+  return tags.join('; ');
+}
+
+export function mergeCloudflareDmarcRua(desiredContent, existingContent) {
+  const cfRuas = parseDmarcTags(existingContent)
+    .filter((tag) => tag.toLowerCase().startsWith('rua='))
+    .flatMap(splitRuaUris)
+    .filter(isCloudflareRuaUri);
+  if (cfRuas.length === 0) {
+    return desiredContent;
+  }
+
+  const desiredTags = parseDmarcTags(desiredContent);
+  if (hasCloudflareRuaTag(desiredTags)) {
+    return desiredContent;
+  }
+
+  const ruaIdx = desiredTags.findIndex((tag) => tag.toLowerCase().startsWith('rua='));
+  if (ruaIdx >= 0) {
+    desiredTags[ruaIdx] = `${desiredTags[ruaIdx]},${cfRuas.join(',')}`;
+  } else {
+    desiredTags.push(`rua=${cfRuas.join(',')}`);
+  }
+  return `"${desiredTags.join('; ')};"`;
+}
+
 export function dnsContentMatches(desired, actual) {
   if (desired.type === 'TXT') {
+    if (desired.matchPrefix?.toLowerCase() === 'v=dmarc1') {
+      const stripCloudflareRua = !hasCloudflareRuaTag(parseDmarcTags(desired.content));
+      return (
+        normalizeDmarcForComparison(desired.content, { stripCloudflareRua }) ===
+        normalizeDmarcForComparison(actual.content, { stripCloudflareRua })
+      );
+    }
     return normalizeTxtContent(desired.content) === normalizeTxtContent(actual.content);
   }
   return (
@@ -115,14 +204,12 @@ function checkEmailRouting(manifest, liveState, destinationEmail) {
   const routing = liveState.emailRouting;
   const routingReady = Boolean(routing?.enabled && routing?.synced);
   const dns = liveState.dnsRecords ?? [];
-  const hasCfMx = dns.some(
-    (r) => r.type === 'MX' && String(r.content).includes('mx.cloudflare.net'),
-  );
+  const hasCfMx = dns.some((r) => r.type === 'MX' && isCloudflareMxHost(r.content));
   const hasCfSpf = dns.some(
     (r) =>
       r.type === 'TXT' &&
       r.name.toLowerCase() === manifest.zoneName.toLowerCase() &&
-      normalizeTxtContent(r.content).includes('_spf.mx.cloudflare.net'),
+      hasCloudflareSpfInclude(r.content),
   );
   const hasCfDkim = dns.some(
     (r) => r.type === 'TXT' && r.name.toLowerCase().includes('._domainkey.'),

@@ -6,6 +6,7 @@ import {
   dnsContentMatches,
   findMatchingDnsRecord,
   hstsMatches,
+  mergeCloudflareDmarcRua,
   redirectRuleMatches,
 } from './evaluator.mjs';
 
@@ -13,19 +14,24 @@ const CLOUDFLARE_API_BASE = 'https://api.cloudflare.com/client/v4';
 
 export function createCloudflareClient(apiToken, fetchImpl = fetch) {
   return async function cfRequest(method, path, body) {
-    const res = await fetchImpl(`${CLOUDFLARE_API_BASE}${path}`, {
-      method,
-      headers: {
-        Authorization: `Bearer ${apiToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    let res;
+    try {
+      res = await fetchImpl(`${CLOUDFLARE_API_BASE}${path}`, {
+        method,
+        headers: {
+          Authorization: `Bearer ${apiToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    } catch {
+      throw new Error(`Cloudflare API ${method} network request failed`);
+    }
     const json = await res.json();
     if (!res.ok || json.success === false) {
       const msg =
         (json.errors ?? []).map((e) => `${e.code}: ${e.message}`).join('; ') || res.statusText;
-      throw new Error(`Cloudflare API ${method} ${path} failed (${res.status}): ${msg}`);
+      throw new Error(`Cloudflare API ${method} request failed (${res.status}): ${msg}`);
     }
     return json.result;
   };
@@ -87,10 +93,14 @@ function planDnsActions(manifest, existingDns) {
   const actions = [];
   for (const desired of manifest.dnsRecords) {
     const existing = findMatchingDnsRecord(desired, existingDns);
+    const content =
+      existing && desired.type === 'TXT' && desired.matchPrefix?.toLowerCase() === 'v=dmarc1'
+        ? mergeCloudflareDmarcRua(desired.content, existing.content)
+        : desired.content;
     const payload = {
       type: desired.type,
       name: desired.name,
-      content: desired.content,
+      content,
       proxied: desired.proxied,
       ttl: desired.ttl,
     };

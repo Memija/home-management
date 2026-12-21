@@ -30,11 +30,11 @@
     {
       "type": "TXT",
       "name": "_dmarc.home-management.dev",
-      "content": "\"v=DMARC1; p=none;\"",
+      "content": "\"v=DMARC1; p=reject; sp=reject;\"",
       "matchPrefix": "v=DMARC1",
       "proxied": false,
       "ttl": 1,
-      "purpose": "DMARC policy record"
+      "purpose": "Enforced DMARC policy record (Cloudflare DMARC Management rua preserved automatically)"
     }
   ],
   "zoneSettings": {

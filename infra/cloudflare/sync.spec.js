@@ -42,7 +42,8 @@ function buildHealthyLiveState(destinationEmail = 'inbox@example.com') {
         id: 'dns-dmarc',
         type: 'TXT',
         name: '_dmarc.home-management.dev',
-        content: '"v=DMARC1; p=none;"',
+        content:
+          '"v=DMARC1; p=reject; sp=reject; rua=mailto:00000000000000000000000000000000@dmarc-reports.cloudflare.net;"',
         proxied: false,
         ttl: 1,
       },
@@ -227,6 +228,36 @@ describe('infra/cloudflare sync & pre-flight suite', () => {
     expect(usage).not.toContain('.md');
   });
 
+  it('should detect weak DMARC policy or foreign rua as drift and preserve Cloudflare rua on update', () => {
+    const manifest = loadManifest();
+    const cfRua = 'mailto:00000000000000000000000000000000@dmarc-reports.cloudflare.net';
+
+    const weakLive = buildHealthyLiveState('inbox@example.com');
+    const weakDmarc = weakLive.dnsRecords.find((r) => r.id === 'dns-dmarc');
+    weakDmarc.content = `"v=DMARC1; p=none; rua=${cfRua};"`;
+
+    const weakEval = evaluateLiveState(manifest, weakLive, {
+      destinationEmail: 'inbox@example.com',
+    });
+    expect(weakEval.readyForCutover).toBe(false);
+    expect(weakEval.failures.map((f) => f.label)).toContain('TXT _dmarc.home-management.dev');
+
+    const updatePlan = buildApplyPlan(manifest, weakLive, {
+      destinationEmail: 'inbox@example.com',
+    });
+    expect(updatePlan).toHaveLength(1);
+    expect(updatePlan[0].kind).toBe('update_dns');
+    expect(updatePlan[0].payload.content).toBe(`"v=DMARC1; p=reject; sp=reject; rua=${cfRua};"`);
+
+    const foreignRuaLive = buildHealthyLiveState('inbox@example.com');
+    foreignRuaLive.dnsRecords.find((r) => r.id === 'dns-dmarc').content =
+      '"v=DMARC1; p=reject; sp=reject; rua=mailto:other@example.com;"';
+    const foreignEval = evaluateLiveState(manifest, foreignRuaLive, {
+      destinationEmail: 'inbox@example.com',
+    });
+    expect(foreignEval.readyForCutover).toBe(false);
+  });
+
   it('should dispatch expected Cloudflare API requests when executing an apply plan', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
@@ -258,5 +289,35 @@ describe('infra/cloudflare sync & pre-flight suite', () => {
     expect(fetchMock.mock.calls[0][1].method).toBe('POST');
     expect(fetchMock.mock.calls[1][0]).toContain('/zones/zone-1/settings/ssl');
     expect(fetchMock.mock.calls[1][1].method).toBe('PATCH');
+  });
+
+  it('should reject spoofed MX hostnames and omit sensitive path IDs from API error messages', async () => {
+    const manifest = loadManifest();
+    const spoofedLive = buildHealthyLiveState('inbox@example.com');
+    spoofedLive.dnsRecords.find((r) => r.id === 'dns-mx').content = 'mx.cloudflare.net.evil.com';
+    const spoofedEval = evaluateLiveState(manifest, spoofedLive, {
+      destinationEmail: 'inbox@example.com',
+    });
+    expect(spoofedEval.readyForCutover).toBe(false);
+    expect(spoofedEval.failures.map((f) => f.label)).toContain(
+      'Email Routing DNS (MX / SPF / DKIM)',
+    );
+
+    const failingFetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 403,
+      statusText: 'Forbidden',
+      json: async () => ({
+        success: false,
+        errors: [{ code: 10000, message: 'Authentication error' }],
+      }),
+    });
+    const cfRequest = createCloudflareClient('secret-token', failingFetch);
+    await expect(
+      cfRequest('GET', '/accounts/sensitive-account-id/email/routing/addresses'),
+    ).rejects.toThrow('Cloudflare API GET request failed (403): 10000: Authentication error');
+    await expect(
+      cfRequest('GET', '/accounts/sensitive-account-id/email/routing/addresses'),
+    ).rejects.not.toThrow('sensitive-account-id');
   });
 });

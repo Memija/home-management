@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HelpModalComponent, HelpStep } from './help-modal.component';
 import { Signal, WritableSignal, signal } from '@angular/core';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { Lock } from 'lucide-angular';
 import { LanguageService } from '../../services/language.service';
 
 interface HelpModalInternal {
@@ -43,6 +44,33 @@ describe('HelpModalComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should render an SVG icon badge when step provides an icon without imageUrl', () => {
+    fixture.componentRef.setInput('steps', [
+      { titleKey: 'STEP.LOCK', descriptionKey: 'DESC.LOCK', icon: Lock },
+    ]);
+    fixture.detectChanges();
+
+    const badge = fixture.nativeElement.querySelector('.step-icon-badge') as HTMLElement;
+    expect(badge).toBeTruthy();
+    expect(badge.querySelector('lucide-icon')).toBeTruthy();
+  });
+
+  it('should render fallback icon badge when step omits both icon and imageUrl', () => {
+    const badge = fixture.nativeElement.querySelector('.step-icon-badge') as HTMLElement;
+    expect(badge).toBeTruthy();
+    expect(badge.querySelector('lucide-icon')).toBeTruthy();
+  });
+
+  it('should jump to a valid step via goToStep and ignore out-of-range indices', () => {
+    const internal = component as unknown as HelpModalInternal;
+    component.goToStep(1);
+    expect(internal.currentStep()).toBe(1);
+    component.goToStep(99);
+    expect(internal.currentStep()).toBe(1);
+    component.goToStep(-1);
+    expect(internal.currentStep()).toBe(1);
   });
 
   describe('Initial state', () => {

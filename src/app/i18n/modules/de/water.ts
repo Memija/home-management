@@ -33,7 +33,7 @@ export const water = {
       SETTINGS_TITLE: 'Zusätzliche Wasserzähler',
       SETTINGS_DESCRIPTION: 'Fügen Sie zusätzliche Wasserzähler neben Küche und Badezimmer hinzu.',
       BUILTIN_NOTE: 'Standardmäßig enthalten',
-      EMPTY_HINT: 'Noch keine zusätzlichen Zähler — Vorlage wählen oder eigenen hinzufügen:',
+      EMPTY_HINT: 'Noch keine zusätzlichen Zähler. Vorlage wählen oder eigenen hinzufügen:',
       NAME_PLACEHOLDER: 'Zählername (z. B. Waschmaschine Keller)',
       TYPE_LABEL: 'Art des Wasserzählers',
       MODE_COLD: 'Kaltwasser',

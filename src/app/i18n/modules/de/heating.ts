@@ -80,7 +80,7 @@ export const heating = {
     RECORD_HELP_TITLE: 'Heizungsverbrauch erfassen - Anleitung',
     RECORD_HELP_STEP_1_TITLE: 'Räume konfigurieren',
     RECORD_HELP_STEP_1_DESC:
-      'Klicken Sie auf das Zahnrad-Symbol (⚙️), um die zu überwachenden Räume hinzuzufügen oder zu ändern. Sie können bis zu 10 Räume mit benutzerdefinierten Namen hinzufügen.',
+      'Klicken Sie auf das Zahnrad-Symbol, um die zu überwachenden Räume hinzuzufügen oder zu ändern. Sie können bis zu 10 Räume mit benutzerdefinierten Namen hinzufügen.',
     RECORD_HELP_STEP_2_TITLE: 'Datum auswählen',
     RECORD_HELP_STEP_2_DESC:
       'Wählen Sie das Datum für Ihre Ablesung. Die Datumsauswahl verhindert zukünftige Daten, um genaue Aufzeichnungen zu gewährleisten.',
@@ -92,7 +92,7 @@ export const heating = {
       'Klicken Sie auf "Speichern", um Ihre Heizungsverbrauchsdaten zu speichern. Der Eintrag erscheint im Verlaufsbereich oben.',
     RECORD_HELP_STEP_5_TITLE: 'Gesperrte Räume',
     RECORD_HELP_STEP_5_DESC:
-      'Räume werden gesperrt, wenn ihnen Daten zugeordnet sind, um versehentliche Änderungen zu verhindern. Sie können in den Einstellungen (⚙️) entsperrt werden, es wird jedoch empfohlen, sie gesperrt zu lassen, um die Datenintegrität zu wahren.',
+      'Räume werden gesperrt, wenn ihnen Daten zugeordnet sind, um versehentliche Änderungen zu verhindern. Sie können in den Einstellungen entsperrt werden, es wird jedoch empfohlen, sie gesperrt zu lassen, um die Datenintegrität zu wahren.',
     // Chart Hilfe
     CHART_HELP_STEP_1_TITLE: 'Was das Diagramm zeigt',
     CHART_HELP_STEP_1_DESC:
@@ -130,7 +130,7 @@ export const heating = {
       'Sortieren Sie Datensätze nach Datum oder Gesamtverbrauch über das Dropdown-Menü. Steuern Sie, wie viele Datensätze pro Seite angezeigt werden (5, 10, 20 oder 50) und navigieren Sie mit den Schaltflächen Zurück/Weiter.',
     RECORDS_HELP_STEP_3_TITLE: 'Bearbeiten & Löschen',
     RECORDS_HELP_STEP_3_DESC:
-      'Klicken Sie auf das Bearbeitungssymbol (✏️), um einen Datensatz zu ändern, oder auf das Papierkorbsymbol (🗑️), um ihn zu löschen. Sie können auch alle sichtbaren gefilterten Datensätze auf einmal löschen.',
+      'Klicken Sie auf das Bearbeitungssymbol, um einen Datensatz zu ändern, oder auf das Papierkorbsymbol, um ihn zu löschen. Sie können auch alle sichtbaren gefilterten Datensätze auf einmal löschen.',
     RECORDS_HELP_STEP_4_TITLE: 'Exportieren & Importieren',
     RECORDS_HELP_STEP_4_DESC:
       'Exportieren Sie Ihre Daten als JSON-Dateien, Excel-Dateien oder PDF-Dateien. Importieren Sie zuvor exportierte JSON-Dateien oder Excel-Dateien, um Ihre Heizungsverbrauchsdaten wiederherzustellen. Es werden nur Datensätze mit Werten ungleich Null importiert.',
@@ -140,7 +140,7 @@ export const heating = {
       ROOM_MANAGEMENT_TITLE: 'Räume verwalten',
       ROOM_MANAGEMENT_DESC:
         'Fügen Sie Räume hinzu, bearbeiten oder entfernen Sie sie, um anzupassen, welche Bereiche Sie verfolgen möchten. Sie können bis zu 10 Räume haben. Jeder Raumname muss eindeutig sein und mindestens einen Buchstaben oder eine Zahl enthalten.',
-      LOCKED_ROOMS_TITLE: 'Gesperrte Räume (🔒)',
+      LOCKED_ROOMS_TITLE: 'Gesperrte Räume',
       LOCKED_ROOMS_DESC:
         'Räume mit vorhandenen Heizdaten werden automatisch gesperrt, um versehentliche Änderungen zu verhindern, die Ihre Aufzeichnungen beeinträchtigen könnten. Sie können sie bei Bedarf entsperren, es wird jedoch empfohlen, sie gesperrt zu lassen, um die Datenintegrität zu wahren.',
       IMPORT_EXPORT_TITLE: 'Konfiguration importieren & exportieren',

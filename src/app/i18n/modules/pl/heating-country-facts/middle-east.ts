@@ -178,7 +178,7 @@ export const middleEastHeatingFacts = {
 
   // Iran
   IR: [
-    'Iran ma bardzo zróżnicowany klimat — od upalnego południa po mroźną północ.',
+    'Iran ma bardzo zróżnicowany klimat, od upalnego południa po mroźną północ.',
     'Gaz ziemny jest zdecydowanie głównym paliwem grzewczym w irańskich domach.',
     'Domy w Teheranie zużywają znaczące ilości energii na cele grzewcze zimą.',
     'Typowe irańskie gospodarstwo wydaje 50-100 mln IRR na ogrzewanie rocznie.',

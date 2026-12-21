@@ -7,23 +7,36 @@
 
 // Form validation styling (.warning-message, input.error) defined globally in _forms.scss
 
+.button-group {
+  justify-content: flex-end;
+  padding-top: 1rem;
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--border-light);
+
+  .save-btn,
+  .cancel-btn {
+    height: 38px;
+    padding: 0 1.05rem;
+  }
+}
+
 :host-context([data-theme='dark']) {
   button.save-btn {
-    background: #38bdf8;
-    color: #0f172a;
+    background: var(--theme-primary);
+    color: var(--theme-primary-contrast);
 
     .btn-text,
     lucide-icon {
-      color: #0f172a;
+      color: var(--theme-primary-contrast);
     }
 
     &:hover:not(:disabled) {
-      background: #7dd3fc;
-      color: #0f172a;
+      background: var(--theme-primary-dark);
+      color: var(--theme-primary-contrast);
 
       .btn-text,
       lucide-icon {
-        color: #0f172a;
+        color: var(--theme-primary-contrast);
       }
     }
   }

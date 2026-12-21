@@ -10,6 +10,39 @@ const path = require('node:path');
 
 const ESLINT_EXTS = new Set(['.ts', '.html']);
 const PRETTIER_EXTS = new Set(['.ts', '.html', '.scss', '.json']);
+// Keep each spawned command well below Windows cmd.exe's 8,191-character limit.
+const MAX_ARG_CHARS = 4000;
+
+/**
+ * Splits a list of file paths into batches whose combined argument length
+ * stays within safe cross-platform command-line limits.
+ * @param {string[]} files
+ * @param {number} [maxChars=MAX_ARG_CHARS]
+ * @returns {string[][]}
+ */
+function chunkFileArgs(files, maxChars = MAX_ARG_CHARS) {
+  const chunks = [];
+  let current = [];
+  let currentLength = 0;
+
+  for (const file of files) {
+    // Account for quotes and separating space added by the shell.
+    const argLength = file.length + 3;
+    if (current.length > 0 && currentLength + argLength > maxChars) {
+      chunks.push(current);
+      current = [];
+      currentLength = 0;
+    }
+    current.push(file);
+    currentLength += argLength;
+  }
+
+  if (current.length > 0) {
+    chunks.push(current);
+  }
+
+  return chunks;
+}
 
 /**
  * Filters staged repository paths into ESLint and Prettier target groups.
@@ -36,11 +69,9 @@ function partitionStagedFiles(stagedFiles) {
  * @returns {string[]}
  */
 function getStagedFiles() {
-  const raw = execFileSync(
-    'git',
-    ['diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z'],
-    { encoding: 'utf8' },
-  );
+  const raw = execFileSync('git', ['diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z'], {
+    encoding: 'utf8',
+  });
   return raw.split('\0').filter(Boolean);
 }
 
@@ -59,6 +90,21 @@ function runLocalBin(binName, args) {
   return res.status ?? (res.error ? 1 : 0);
 }
 
+/**
+ * Runs a local npm binary over chunked file batches to avoid OS command-line limits.
+ * @param {string} binName
+ * @param {string[]} baseArgs
+ * @param {string[]} files
+ * @returns {number}
+ */
+function runLocalBinInBatches(binName, baseArgs, files) {
+  for (const chunk of chunkFileArgs(files)) {
+    const code = runLocalBin(binName, [...baseArgs, ...chunk]);
+    if (code !== 0) return code;
+  }
+  return 0;
+}
+
 function runLintStaged() {
   const staged = getStagedFiles();
   const { eslintFiles, prettierFiles } = partitionStagedFiles(staged);
@@ -68,18 +114,18 @@ function runLintStaged() {
   }
 
   if (eslintFiles.length > 0) {
-    const code = runLocalBin('eslint', ['--fix', ...eslintFiles]);
+    const code = runLocalBinInBatches('eslint', ['--fix'], eslintFiles);
     if (code !== 0) return code;
   }
 
   if (prettierFiles.length > 0) {
-    const code = runLocalBin('prettier', ['--write', ...prettierFiles]);
+    const code = runLocalBinInBatches('prettier', ['--write'], prettierFiles);
     if (code !== 0) return code;
   }
 
   const touched = [...new Set([...eslintFiles, ...prettierFiles])];
-  if (touched.length > 0) {
-    execFileSync('git', ['add', '--', ...touched], { stdio: 'inherit' });
+  for (const chunk of chunkFileArgs(touched)) {
+    execFileSync('git', ['add', '--', ...chunk], { stdio: 'inherit' });
   }
 
   return 0;
@@ -90,6 +136,8 @@ if (require.main === module) {
 }
 
 module.exports = {
+  MAX_ARG_CHARS,
+  chunkFileArgs,
   partitionStagedFiles,
   getStagedFiles,
   runLintStaged,

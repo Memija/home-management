@@ -404,4 +404,49 @@ describe('I18n — English as baseline', () => {
 
     expect(violations, violations.join('\n')).toEqual([]);
   });
+
+  it('should not contain Unicode emojis in any translation string across all locales', () => {
+    const emojiPattern = /[\p{Extended_Pictographic}\p{Regional_Indicator}]/u;
+    const violations: string[] = [];
+
+    for (const [code, modSet] of Object.entries(ALL_LANG_MODULES)) {
+      const leaves = collectLeaves(modSet as unknown as TranslationObject);
+      for (const [key, val] of leaves.entries()) {
+        const texts = Array.isArray(val)
+          ? val.filter((item): item is string => typeof item === 'string')
+          : typeof val === 'string'
+            ? [val]
+            : [];
+        for (const text of texts) {
+          if (emojiPattern.test(text)) {
+            violations.push(`[${code}] ${key}: "${text}"`);
+          }
+        }
+      }
+    }
+
+    expect(violations, violations.join('\n')).toEqual([]);
+  });
+
+  it('should not contain em dashes in any translation string across all locales', () => {
+    const violations: string[] = [];
+
+    for (const [code, modSet] of Object.entries(ALL_LANG_MODULES)) {
+      const leaves = collectLeaves(modSet as unknown as TranslationObject);
+      for (const [key, val] of leaves.entries()) {
+        const texts = Array.isArray(val)
+          ? val.filter((item): item is string => typeof item === 'string')
+          : typeof val === 'string'
+            ? [val]
+            : [];
+        for (const text of texts) {
+          if (text.includes('\u2014')) {
+            violations.push(`[${code}] ${key}: "${text}"`);
+          }
+        }
+      }
+    }
+
+    expect(violations, violations.join('\n')).toEqual([]);
+  });
 });

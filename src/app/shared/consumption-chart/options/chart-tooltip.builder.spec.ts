@@ -98,7 +98,7 @@ describe('chart-tooltip.builder', () => {
       chartType: 'electricity',
       getData: () => [makePoint('2026-01-15'), makePoint('2026-02-15')],
       mobile: true,
-      compactLabel: (lbl) => lbl.replace('Consumption prediction', '🔮'),
+      compactLabel: (lbl) => lbl.replace('Consumption prediction', '~'),
       onMobileTooltip: (readout) => {
         captured = readout;
       },
@@ -143,7 +143,7 @@ describe('chart-tooltip.builder', () => {
       periodNote: '30.0d avg',
       items: [
         {
-          label: '🔮',
+          label: '~',
           valueText: '210 kWh (180–240)',
           color: '#f59e0b',
         },

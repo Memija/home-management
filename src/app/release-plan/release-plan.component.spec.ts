@@ -107,4 +107,9 @@ describe('ReleasePlanComponent', () => {
     expect(component.activeFilter()).toBe('all');
     expect(component.filteredFeatures()).toHaveLength(7);
   });
+
+  it('should render the community CTA section', () => {
+    const cta = fixture.nativeElement.querySelector('app-community-cta') as HTMLElement;
+    expect(cta).toBeTruthy();
+  });
 });

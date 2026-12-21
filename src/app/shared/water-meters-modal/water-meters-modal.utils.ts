@@ -1,3 +1,4 @@
+import { ArrowUpDown, Droplet, Droplets, Lock } from 'lucide-angular';
 import { HelpStep } from '../help-modal/help-modal.component';
 import { AutocompleteOption } from '../autocomplete-input/autocomplete-input.component';
 import {
@@ -23,18 +24,22 @@ export const WATER_METERS_HELP_STEPS: readonly HelpStep[] = [
   {
     titleKey: 'WATER.METERS.HELP.OVERVIEW_TITLE',
     descriptionKey: 'WATER.METERS.HELP.OVERVIEW_DESC',
+    icon: Droplets,
   },
   {
     titleKey: 'WATER.METERS.HELP.TYPES_TITLE',
     descriptionKey: 'WATER.METERS.HELP.TYPES_DESC',
+    icon: Droplet,
   },
   {
     titleKey: 'WATER.METERS.HELP.LOCKED_TITLE',
     descriptionKey: 'WATER.METERS.HELP.LOCKED_DESC',
+    icon: Lock,
   },
   {
     titleKey: 'WATER.METERS.HELP.IMPORT_EXPORT_TITLE',
     descriptionKey: 'WATER.METERS.HELP.IMPORT_EXPORT_DESC',
+    icon: ArrowUpDown,
   },
 ];
 

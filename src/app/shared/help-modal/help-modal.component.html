@@ -6,8 +6,10 @@
     (keydown.escape)="onClose()"
   >
     <div class="modal-content help-modal">
-      <div class="modal-header">
-        <lucide-icon [img]="HelpIcon" size="28" class="help-icon"></lucide-icon>
+      <div class="modal-header modal-header-premium">
+        <span class="header-icon-chip" aria-hidden="true">
+          <lucide-icon [img]="HelpIcon" [size]="18"></lucide-icon>
+        </span>
         <h3>{{ titleKey() | translate }}</h3>
         <button
           type="button"
@@ -16,7 +18,7 @@
           title="{{ 'ACTIONS.CLOSE' | translate }}"
           aria-label="{{ 'ACTIONS.CLOSE' | translate }}"
         >
-          <lucide-icon [img]="CloseIcon" size="20"></lucide-icon>
+          <lucide-icon [img]="CloseIcon" [size]="18"></lucide-icon>
         </button>
       </div>
 
@@ -32,6 +34,10 @@
                   [attr.title]="(step.titleKey | translate) || 'Help step image'"
                 />
               </div>
+            } @else {
+              <div class="step-icon-badge" aria-hidden="true">
+                <lucide-icon [img]="step.icon ?? HelpIcon" [size]="24"></lucide-icon>
+              </div>
             }
             <div class="step-text">
               <h4 class="step-title">{{ step.titleKey | translate }}</h4>
@@ -40,24 +46,33 @@
           </div>
         }
 
-        <div class="step-indicator">
-          @for (step of steps(); track $index) {
-            <span class="dot" [class.active]="$index === currentStep()"></span>
-          }
-        </div>
+        @if (totalSteps() > 1) {
+          <div class="step-indicator">
+            @for (step of steps(); track $index) {
+              <button
+                type="button"
+                class="dot"
+                [class.active]="$index === currentStep()"
+                (click)="goToStep($index)"
+                title="{{ 'DEMO.STEP' | translate }} {{ $index + 1 }}"
+                aria-label="{{ 'DEMO.STEP' | translate }} {{ $index + 1 }}"
+              ></button>
+            }
+          </div>
+        }
       </div>
 
       <div class="modal-footer">
         <button
           type="button"
-          class="btn-primary"
+          class="btn-secondary nav-btn"
           (click)="previousStep()"
           [style.visibility]="isFirstStep() ? 'hidden' : 'visible'"
           title="{{ 'SETTINGS.FAMILY_HELP_PREVIOUS' | translate }}"
           aria-label="{{ 'SETTINGS.FAMILY_HELP_PREVIOUS' | translate }}"
         >
-          <lucide-icon [img]="PrevIcon" size="16"></lucide-icon>
-          {{ 'SETTINGS.FAMILY_HELP_PREVIOUS' | translate }}
+          <lucide-icon [img]="PrevIcon" [size]="16"></lucide-icon>
+          <span>{{ 'SETTINGS.FAMILY_HELP_PREVIOUS' | translate }}</span>
         </button>
 
         <span class="step-counter">{{ currentStep() + 1 }} / {{ totalSteps() }}</span>
@@ -65,23 +80,23 @@
         @if (isLastStep()) {
           <button
             type="button"
-            class="btn-primary"
+            class="btn-primary nav-btn"
             (click)="onClose()"
             title="{{ 'SETTINGS.FAMILY_HELP_DONE' | translate }}"
             aria-label="{{ 'SETTINGS.FAMILY_HELP_DONE' | translate }}"
           >
-            {{ 'SETTINGS.FAMILY_HELP_DONE' | translate }}
+            <span>{{ 'SETTINGS.FAMILY_HELP_DONE' | translate }}</span>
           </button>
         } @else {
           <button
             type="button"
-            class="btn-primary"
+            class="btn-primary nav-btn"
             (click)="nextStep()"
             title="{{ 'SETTINGS.FAMILY_HELP_NEXT' | translate }}"
             aria-label="{{ 'SETTINGS.FAMILY_HELP_NEXT' | translate }}"
           >
-            {{ 'SETTINGS.FAMILY_HELP_NEXT' | translate }}
-            <lucide-icon [img]="NextIcon" size="16"></lucide-icon>
+            <span>{{ 'SETTINGS.FAMILY_HELP_NEXT' | translate }}</span>
+            <lucide-icon [img]="NextIcon" [size]="16"></lucide-icon>
           </button>
         }
       </div>

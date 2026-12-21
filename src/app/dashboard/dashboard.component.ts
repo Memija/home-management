@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NgTemplateOutlet } from '@angular/common';
 import { TranslatePipe } from '../pipes/translate.pipe';
+import { BrandIconComponent, type BrandIconName } from '../shared/brand-icon/brand-icon.component';
 import {
   LucideAngularModule,
   LucideIconData,
@@ -10,12 +10,10 @@ import {
   Play,
   X,
   Zap,
-  CirclePlay,
   RefreshCw,
+  ArrowUpRight,
 } from 'lucide-angular';
 import { DemoService } from '../services/demo.service';
-import { AuthService } from '../services/auth.service';
-import { HybridStorageService } from '../services/hybrid-storage.service';
 import { NotificationService, getMotivationNotificationId } from '../services/notification.service';
 import { ConsumptionMotivationService } from '../services/consumption-motivation.service';
 import { FragmentNavigationService } from '../services/fragment-navigation.service';
@@ -36,6 +34,7 @@ export interface DashboardTrackerCard {
   readonly route: string;
   readonly insightHref: string;
   readonly cardClass: string;
+  readonly brandIcon: BrandIconName;
   readonly icon: LucideIconData;
   readonly titleKey: string;
   readonly descKey: string;
@@ -47,15 +46,13 @@ export interface DashboardTrackerCard {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, TranslatePipe, LucideAngularModule, NgTemplateOutlet],
+  imports: [RouterLink, TranslatePipe, LucideAngularModule, BrandIconComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardComponent {
   protected readonly demoService = inject(DemoService);
-  protected readonly authService = inject(AuthService);
-  protected readonly hybridStorageService = inject(HybridStorageService);
   protected readonly notificationService = inject(NotificationService);
   protected readonly motivationService = inject(ConsumptionMotivationService);
   private readonly fragmentNavigation = inject(FragmentNavigationService);
@@ -65,8 +62,8 @@ export class DashboardComponent {
   protected readonly PlayIcon = Play;
   protected readonly XIcon = X;
   protected readonly ZapIcon = Zap;
-  protected readonly CirclePlayIcon = CirclePlay;
   protected readonly RefreshCwIcon = RefreshCw;
+  protected readonly ArrowUpRightIcon = ArrowUpRight;
 
   protected readonly trackerCards = computed<DashboardTrackerCard[]>(() => {
     const waterMotivation = this.notificationService.waterMotivation();
@@ -78,6 +75,7 @@ export class DashboardComponent {
         route: getMotivationTrackerRoute('water'),
         insightHref: `${getMotivationTrackerRoute('water')}#${PREDICTIONS_SECTION_FRAGMENT}`,
         cardClass: 'water-card',
+        brandIcon: 'water',
         icon: this.DropletsIcon,
         titleKey: 'DASHBOARD.WATER_TRACKER',
         descKey: 'DASHBOARD.WATER_DESC',
@@ -90,6 +88,7 @@ export class DashboardComponent {
         route: getMotivationTrackerRoute('heating'),
         insightHref: `${getMotivationTrackerRoute('heating')}#${PREDICTIONS_SECTION_FRAGMENT}`,
         cardClass: 'heating-card',
+        brandIcon: 'heating',
         icon: this.FlameIcon,
         titleKey: 'DASHBOARD.HEATING_TRACKER',
         descKey: 'DASHBOARD.HEATING_DESC',
@@ -102,6 +101,7 @@ export class DashboardComponent {
         route: getMotivationTrackerRoute('electricity'),
         insightHref: `${getMotivationTrackerRoute('electricity')}#${PREDICTIONS_SECTION_FRAGMENT}`,
         cardClass: 'electricity-card',
+        brandIcon: 'electricity',
         icon: this.ZapIcon,
         titleKey: 'DASHBOARD.ELECTRICITY_TRACKER',
         descKey: 'DASHBOARD.ELECTRICITY_DESC',

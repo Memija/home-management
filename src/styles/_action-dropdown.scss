@@ -11,7 +11,8 @@
     height: 36px;
     background: var(--card-bg);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: 10px;
+    font-family: inherit;
     font-size: 0.85rem;
     font-weight: 500;
     color: var(--text-primary);
@@ -21,23 +22,22 @@
     justify-content: center;
     gap: 0.4rem;
     transition:
-      background 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-      border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-      color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-      box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-      transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-      opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      color 0.18s ease,
+      box-shadow 0.18s ease,
+      transform 0.14s ease,
+      opacity 0.18s ease;
     box-shadow: var(--shadow-sm);
     white-space: nowrap;
     flex-shrink: 0;
 
     &:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: var(--shadow);
+      background: var(--bg-secondary);
     }
 
     &:active:not(:disabled) {
-      transform: translateY(0) scale(0.98);
+      transform: scale(0.985);
     }
 
     &:disabled {
@@ -54,13 +54,13 @@
       }
     }
 
-    .chevron-icon {
+    lucide-icon.chevron-icon {
       transition: transform 0.2s ease;
       color: var(--text-muted);
       flex-shrink: 0;
     }
 
-    &.open .chevron-icon {
+    &.open lucide-icon.chevron-icon {
       transform: rotate(180deg);
     }
   }
@@ -220,39 +220,41 @@
   .btn-primary,
   .save-btn,
   .btn-confirm,
-  .submit-add-btn {
-    color: #0f172a;
+  .submit-add-btn,
+  .add-btn,
+  .btn-cloud-upload {
+    color: var(--theme-primary-contrast, #000000);
     font-weight: 600;
 
     lucide-icon {
-      color: #0f172a;
+      color: var(--theme-primary-contrast, #000000);
     }
 
     &:hover:not(:disabled) {
-      color: #0f172a;
+      color: var(--theme-primary-contrast, #000000);
 
       lucide-icon {
-        color: #0f172a;
+        color: var(--theme-primary-contrast, #000000);
       }
     }
   }
 
   .delete-all-btn {
-    background: #450a0a;
-    border-color: rgba(248, 113, 113, 0.3);
-    color: #fecaca;
+    background: rgba(255, 69, 58, 0.14);
+    border-color: rgba(255, 69, 58, 0.3);
+    color: #fca5a5;
 
     lucide-icon {
-      color: #fecaca;
+      color: #fca5a5;
     }
 
     &:hover:not(:disabled) {
       background: #dc2626;
       border-color: #dc2626;
-      color: white;
+      color: #ffffff;
 
       lucide-icon {
-        color: white;
+        color: #ffffff;
       }
     }
   }
@@ -296,7 +298,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .action-dropdown .action-dropdown-trigger,
-  .action-dropdown .action-dropdown-trigger .chevron-icon,
+  .action-dropdown .action-dropdown-trigger lucide-icon.chevron-icon,
   .action-dropdown .action-dropdown-menu {
     transition: none;
   }

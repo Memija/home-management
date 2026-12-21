@@ -59,7 +59,7 @@ export const electricity = {
       'Sortieren Sie Datensätze nach Datum oder Verbrauchswert über das Dropdown-Menü. Steuern Sie, wie viele Datensätze pro Seite angezeigt werden (5, 10, 20 oder 50) und navigieren Sie mit den Schaltflächen Zurück/Weiter.',
     RECORDS_HELP_STEP_3_TITLE: 'Bearbeiten & Löschen',
     RECORDS_HELP_STEP_3_DESC:
-      'Klicken Sie auf das Bearbeitungssymbol (✏️), um einen Datensatz zu ändern, oder auf das Papierkorbsymbol (🗑️), um ihn zu löschen. Sie können auch alle sichtbaren gefilterten Datensätze auf einmal löschen.',
+      'Klicken Sie auf das Bearbeitungssymbol, um einen Datensatz zu ändern, oder auf das Papierkorbsymbol, um ihn zu löschen. Sie können auch alle sichtbaren gefilterten Datensätze auf einmal löschen.',
     RECORDS_HELP_STEP_4_TITLE: 'Exportieren & Importieren',
     RECORDS_HELP_STEP_4_DESC:
       'Exportieren Sie Ihre Daten als JSON-Dateien, Excel-Dateien oder PDF-Dateien. Importieren Sie zuvor exportierte JSON-Dateien oder Excel-Dateien, um Ihre Stromverbrauchsdaten wiederherzustellen. Es werden nur Datensätze mit Werten ungleich Null importiert.',

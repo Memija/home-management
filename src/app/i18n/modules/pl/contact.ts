@@ -26,7 +26,7 @@ export const contact = {
     EMAIL_COPIED: 'Skopiowano!',
     SUCCESS_TITLE: 'Wiadomość wysłana',
     SUCCESS_MESSAGE:
-      'Dziękujemy za kontakt! Twoja wiadomość została dostarczona — odpowiemy najszybciej jak to możliwe.',
+      'Dziękujemy za kontakt! Twoja wiadomość została dostarczona. Odpowiemy najszybciej jak to możliwe.',
     ERROR_RATE_LIMITED:
       'Wysłano zbyt wiele wiadomości w krótkim czasie. Odczekaj kilka minut i spróbuj ponownie.',
     ERROR_CAPTCHA:
@@ -36,7 +36,7 @@ export const contact = {
     HELP_TITLE: 'Jak się z nami skontaktować',
     HELP_STEP_1_TITLE: 'Dlaczego warto pisać?',
     HELP_STEP_1_DESC:
-      'Skontaktuj się z nami w dowolnym celu! 🐛 Zgłoś błąd, 💡 poproś o nową funkcję, ⭐ pochwal nas lub 📝 podziel się konstruktywną opinią.',
+      'Skontaktuj się z nami w dowolnym celu! Zgłoś błąd, poproś o nową funkcję, pochwal nas lub podziel się konstruktywną opinią.',
     HELP_STEP_2_TITLE: 'Wypełnij swoje dane',
     HELP_STEP_2_DESC:
       'Wprowadź swoje imię i adres e-mail, abyśmy mogli bezpośrednio odpowiedzieć na zgłoszenie.',
@@ -48,7 +48,7 @@ export const contact = {
       'Dodaj czytelny temat i napisz wiadomość ze wszystkimi pomocnymi szczegółami.',
     HELP_STEP_5_TITLE: 'Wyślij bezpośrednio',
     HELP_STEP_5_DESC:
-      'Kliknij "Wyślij wiadomość", aby wysłać zgłoszenie prosto z aplikacji — bez otwierania zewnętrznego programu pocztowego!',
+      'Kliknij "Wyślij wiadomość", aby wysłać zgłoszenie prosto z aplikacji, bez otwierania zewnętrznego programu pocztowego!',
     HELP_PREVIOUS: 'Poprzedni',
     HELP_NEXT: 'Następny',
     HELP_DONE: 'Rozumiem!',

@@ -36,44 +36,26 @@
             }
             @if (showYearMonth()) {
               <div class="filter-box">
-                <div class="select-with-icon">
-                  <lucide-icon [img]="CalendarIcon" size="16"></lucide-icon>
-                  <label for="year-filter" class="sr-only">{{
-                    'HOME.FILTER_BY_YEAR' | translate
-                  }}</label>
-                  <select
-                    id="year-filter"
-                    name="year-filter"
-                    [ngModel]="searchYear() ?? ''"
-                    (ngModelChange)="searchYear.set($event === '' ? null : +$event)"
-                    title="{{ 'HOME.FILTER_BY_YEAR' | translate }}"
-                  >
-                    <option value="">{{ 'HOME.FILTER_YEAR' | translate }}</option>
-                    @for (year of availableYears(); track year) {
-                      <option [value]="year" [disabled]="isYearDisabled(year)">{{ year }}</option>
-                    }
-                  </select>
-                </div>
-                <div class="select-with-icon">
-                  <lucide-icon [img]="CalendarFoldIcon" size="16"></lucide-icon>
-                  <label for="month-filter" class="sr-only">
-                    {{ 'HOME.FILTER_BY_MONTH' | translate }}
-                  </label>
-                  <select
-                    id="month-filter"
-                    name="month-filter"
-                    [ngModel]="searchMonth()"
-                    (ngModelChange)="searchMonth.set($event !== 'null' ? +$event : null)"
-                    title="{{ 'HOME.FILTER_BY_MONTH' | translate }}"
-                  >
-                    <option value="null">{{ 'HOME.FILTER_MONTH' | translate }}</option>
-                    @for (monthKey of monthTranslationKeys; track monthKey; let i = $index) {
-                      <option [value]="i" [disabled]="isMonthDisabled(i)">
-                        {{ monthKey | translate }}
-                      </option>
-                    }
-                  </select>
-                </div>
+                <app-select-dropdown
+                  class="year-dropdown"
+                  triggerId="year-filter"
+                  [icon]="CalendarIcon"
+                  [options]="yearDropdownOptions()"
+                  [value]="selectedYearValue()"
+                  [isActiveFilter]="searchYear() !== null"
+                  [ariaLabel]="'HOME.FILTER_BY_YEAR' | translate"
+                  (valueChange)="onYearSelect($event)"
+                ></app-select-dropdown>
+                <app-select-dropdown
+                  class="month-dropdown"
+                  triggerId="month-filter"
+                  [icon]="CalendarFoldIcon"
+                  [options]="monthDropdownOptions()"
+                  [value]="selectedMonthValue()"
+                  [isActiveFilter]="searchMonth() !== null"
+                  [ariaLabel]="'HOME.FILTER_BY_MONTH' | translate"
+                  (valueChange)="onMonthSelect($event)"
+                ></app-select-dropdown>
               </div>
             }
             @if (isFilterActive()) {
@@ -92,25 +74,16 @@
           @if (filteredRecords().length > 0) {
             <div class="sort-group">
               <div class="filter-box">
-                <div class="select-with-icon">
-                  <lucide-icon [img]="SortIcon" size="16"></lucide-icon>
-                  <label for="sort-records" class="sr-only">
-                    {{ 'HOME.SORT_RECORDS' | translate }}
-                  </label>
-                  <select
-                    id="sort-records"
-                    name="sort-records"
-                    [ngModel]="sortOption()"
-                    (ngModelChange)="setSortOption($event)"
-                    title="{{ 'HOME.SORT_RECORDS' | translate }}"
-                  >
-                    @for (option of sortOptions(); track option.value) {
-                      <option [value]="option.value">
-                        {{ option.labelKey | translate }}
-                      </option>
-                    }
-                  </select>
-                </div>
+                <app-select-dropdown
+                  class="sort-dropdown"
+                  triggerId="sort-records"
+                  align="right"
+                  [icon]="SortIcon"
+                  [options]="sortDropdownOptions()"
+                  [value]="sortOption()"
+                  [ariaLabel]="'HOME.SORT_RECORDS' | translate"
+                  (valueChange)="setSortOption($event)"
+                ></app-select-dropdown>
               </div>
             </div>
           }
@@ -217,18 +190,17 @@
       <div class="pagination-container">
         <div class="pagination-info">
           <div class="filter-box pagination-size-selector">
-            <label for="pagination-size">{{ 'HOME.PAGINATION_SIZE' | translate }}:</label>
-            <select
-              id="pagination-size"
-              name="pagination-size"
-              [ngModel]="paginationSize()"
-              (ngModelChange)="onPaginationSizeChange(+$event)"
-              title="{{ 'HOME.PAGINATION_SIZE' | translate }}"
-            >
-              @for (size of paginationSizes; track size) {
-                <option [value]="size">{{ size }}</option>
-              }
-            </select>
+            <span class="pagination-size-label">{{ 'HOME.PAGINATION_SIZE' | translate }}:</span>
+            <app-select-dropdown
+              class="pagination-dropdown"
+              triggerId="pagination-size"
+              placement="up"
+              [compact]="true"
+              [options]="paginationSizeOptions"
+              [value]="selectedPaginationSizeValue()"
+              [ariaLabel]="'HOME.PAGINATION_SIZE' | translate"
+              (valueChange)="onPaginationSizeSelect($event)"
+            ></app-select-dropdown>
           </div>
           <p class="records-info">{{ showingRecordsText() }}</p>
           <p class="page-info">{{ pageOfText() }}</p>

@@ -1,3 +1,4 @@
+import { ArrowUpDown, Lock, Settings } from 'lucide-angular';
 import { HelpStep } from '../help-modal/help-modal.component';
 import { AutocompleteOption } from '../autocomplete-input/autocomplete-input.component';
 import {
@@ -13,14 +14,17 @@ export const HEATING_ROOMS_HELP_STEPS: readonly HelpStep[] = [
   {
     titleKey: 'HEATING.HELP.ROOM_MANAGEMENT_TITLE',
     descriptionKey: 'HEATING.HELP.ROOM_MANAGEMENT_DESC',
+    icon: Settings,
   },
   {
     titleKey: 'HEATING.HELP.LOCKED_ROOMS_TITLE',
     descriptionKey: 'HEATING.HELP.LOCKED_ROOMS_DESC',
+    icon: Lock,
   },
   {
     titleKey: 'HEATING.HELP.IMPORT_EXPORT_TITLE',
     descriptionKey: 'HEATING.HELP.IMPORT_EXPORT_DESC',
+    icon: ArrowUpDown,
   },
 ];
 

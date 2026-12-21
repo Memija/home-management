@@ -92,6 +92,10 @@ export class AutocompleteInputComponent {
     }));
   });
 
+  protected readonly hasCurrentOption = computed(() =>
+    this.displayOptions().some((item) => item.isCurrent),
+  );
+
   protected readonly activeDescendantId = computed(() => {
     const idx = this.highlightedIndex();
     const opts = this.displayOptions();

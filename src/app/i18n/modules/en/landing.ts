@@ -1,7 +1,7 @@
 // English landing page translations
 export const landing = {
   LANDING: {
-    BADGE: 'Source-Available · Free Forever',
+    BADGE: 'Source-Available · Local & Private',
     TITLE_LINE_1: 'Your Home,',
     TITLE_LINE_2: 'Fully Managed.',
     SUBTITLE:
@@ -12,6 +12,13 @@ export const landing = {
     BRAND_LABEL: 'Home Management Home',
     THEME_TOGGLE: 'Toggle color theme',
     SCROLL_PROGRESS: 'Page scroll progress',
+    PREVIEW_STAGE_LABEL: 'Interactive home utility telemetry preview',
+    PREVIEW_PLAY: 'Play preview',
+    PREVIEW_PAUSE: 'Pause preview',
+    HOME_TYPE_LABEL: 'Home type',
+    HOME_TYPE_HOUSE: 'House',
+    HOME_TYPE_APARTMENT: 'Apartment',
+    HOME_TYPE_VILLA: 'Villa',
     STATS: {
       FREE: 'Free and Source-Available',
       TRACKERS: 'Utility Trackers',
@@ -102,7 +109,7 @@ export const landing = {
     CTA: {
       TITLE: 'Ready to Take Control?',
       SUBTITLE:
-        "Start managing your home consumption today. It's free, private, and always will be.",
+        'Start managing your home consumption today. Private, local-first, and ready in seconds.',
       BUTTON: 'Open the App',
     },
     FOOTER: {

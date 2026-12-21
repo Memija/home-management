@@ -34,7 +34,7 @@ export const water = {
       SETTINGS_TITLE: 'Dodatkowe Wodomierze',
       SETTINGS_DESCRIPTION: 'Dodaj dodatkowe wodomierze poza kuchnią i łazienką.',
       BUILTIN_NOTE: 'Domyślnie uwzględnione',
-      EMPTY_HINT: 'Brak dodatkowych wodomierzy — wybierz szablon lub dodaj własny:',
+      EMPTY_HINT: 'Brak dodatkowych wodomierzy. Wybierz szablon lub dodaj własny:',
       NAME_PLACEHOLDER: 'Nazwa wodomierza (np. Pralka w piwnicy)',
       TYPE_LABEL: 'Typ wodomierza',
       MODE_COLD: 'Zimna',

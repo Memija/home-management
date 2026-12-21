@@ -10,9 +10,11 @@ import { DatePipe } from '@angular/common';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import {
   LucideAngularModule,
+  ArrowUpDown,
   Cloud,
   CloudOff,
   RefreshCw,
+  ShieldCheck,
   Upload,
   Download,
   Check,
@@ -81,9 +83,21 @@ export class StorageSettingsComponent implements OnInit {
 
   // Help steps
   readonly helpSteps: HelpStep[] = [
-    { titleKey: 'STORAGE.HELP_STEP1_TITLE', descriptionKey: 'STORAGE.HELP_STEP1_DESC' },
-    { titleKey: 'STORAGE.HELP_STEP2_TITLE', descriptionKey: 'STORAGE.HELP_STEP2_DESC' },
-    { titleKey: 'STORAGE.HELP_STEP3_TITLE', descriptionKey: 'STORAGE.HELP_STEP3_DESC' },
+    {
+      titleKey: 'STORAGE.HELP_STEP1_TITLE',
+      descriptionKey: 'STORAGE.HELP_STEP1_DESC',
+      icon: Cloud,
+    },
+    {
+      titleKey: 'STORAGE.HELP_STEP2_TITLE',
+      descriptionKey: 'STORAGE.HELP_STEP2_DESC',
+      icon: ArrowUpDown,
+    },
+    {
+      titleKey: 'STORAGE.HELP_STEP3_TITLE',
+      descriptionKey: 'STORAGE.HELP_STEP3_DESC',
+      icon: ShieldCheck,
+    },
   ];
 
   private readonly toggleDisabled = computed(() => !this.isAuthenticated() || this.isDemoMode());

@@ -34,7 +34,7 @@ export const contact = {
     HELP_TITLE: 'How to Contact Us',
     HELP_STEP_1_TITLE: 'Why Contact Us?',
     HELP_STEP_1_DESC:
-      'Reach out to us for any reason! 🐛 Report a bug, 💡 request a new feature, ⭐ give us praise, or 📝 share constructive feedback.',
+      'Reach out to us for any reason! Report a bug, request a new feature, give us praise, or share constructive feedback.',
     HELP_STEP_2_TITLE: 'Fill in Your Details',
     HELP_STEP_2_DESC: 'Enter your name and email address so we can reply directly to your inquiry.',
     HELP_STEP_3_TITLE: 'Choose a Category',
@@ -44,7 +44,7 @@ export const contact = {
     HELP_STEP_4_DESC: 'Add a clear subject line and write your message with any helpful details.',
     HELP_STEP_5_TITLE: 'Send Directly',
     HELP_STEP_5_DESC:
-      'Click "Send Message" to deliver your inquiry directly from the app—no external email client required!',
+      'Click "Send Message" to deliver your inquiry directly from the app, with no external email client required!',
     HELP_PREVIOUS: 'Previous',
     HELP_NEXT: 'Next',
     HELP_DONE: 'Got it!',

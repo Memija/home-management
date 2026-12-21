@@ -1,4 +1,4 @@
-import { Injectable, signal, inject, PLATFORM_ID } from '@angular/core';
+import { Injectable, signal, computed, inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { LocalStorageService } from './local-storage.service';
 
@@ -8,9 +8,13 @@ export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
 const SEASON_STORAGE_KEY = 'season';
 /** Storage key for last synced day to detect new days */
 const SEASON_SYNC_KEY = 'season_sync';
+/** Storage key for opt-in background nature tree visibility */
+const NATURE_TREE_ENABLED_KEY = 'nature_tree_enabled';
+/** Storage key for automatic low-FPS performance disablement */
+const NATURE_TREE_DISABLED_KEY = 'nature_tree_disabled';
 
 /** Ordered list of seasons for cycling */
-const SEASON_ORDER: Season[] = ['spring', 'summer', 'autumn', 'winter'];
+export const SEASON_ORDER: readonly Season[] = ['spring', 'summer', 'autumn', 'winter'];
 
 @Injectable({
   providedIn: 'root',
@@ -22,13 +26,28 @@ export class SeasonService {
   /** Current active season */
   readonly currentSeason = signal<Season>(this.getInitialSeason());
 
+  /** Opt-in user preference for the background nature tree (off by default) */
+  readonly natureTreeEnabled = signal<boolean>(this.getInitialNatureTreeEnabled());
+
   /** When true, tree + switcher are disabled due to poor browser performance */
   readonly disabled = signal(this.getInitialDisabled());
+
+  /** True only when explicitly opted-in and not performance-disabled */
+  readonly isNatureTreeVisible = computed(() => this.natureTreeEnabled() && !this.disabled());
+
+  private getInitialNatureTreeEnabled(): boolean {
+    if (!isPlatformBrowser(this.platformId)) return false;
+    try {
+      return this.localStorageService.getPreference(NATURE_TREE_ENABLED_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  }
 
   private getInitialDisabled(): boolean {
     if (!isPlatformBrowser(this.platformId)) return false;
     try {
-      if (this.localStorageService.getPreference('nature_tree_disabled') === 'true') {
+      if (this.localStorageService.getPreference(NATURE_TREE_DISABLED_KEY) === 'true') {
         return true;
       }
       if (
@@ -126,12 +145,35 @@ export class SeasonService {
   }
 
   /**
+   * Enable or disable the opt-in background nature tree and persist the preference.
+   */
+  setNatureTreeEnabled(enabled: boolean): void {
+    this.natureTreeEnabled.set(enabled);
+    if (enabled && this.disabled()) {
+      this.disabled.set(false);
+    }
+    if (isPlatformBrowser(this.platformId)) {
+      this.localStorageService.setPreference(NATURE_TREE_ENABLED_KEY, String(enabled));
+      if (enabled) {
+        this.localStorageService.removePreference(NATURE_TREE_DISABLED_KEY);
+      }
+    }
+  }
+
+  /**
+   * Toggle the background nature tree visibility preference.
+   */
+  toggleNatureTree(): void {
+    this.setNatureTreeEnabled(!this.natureTreeEnabled());
+  }
+
+  /**
    * Disable the nature tree and persist the preference so future reloads skip rendering.
    */
   disableForPerformance(): void {
     this.disabled.set(true);
     if (isPlatformBrowser(this.platformId)) {
-      this.localStorageService.setPreference('nature_tree_disabled', 'true');
+      this.localStorageService.setPreference(NATURE_TREE_DISABLED_KEY, 'true');
     }
   }
 }

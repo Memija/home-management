@@ -200,18 +200,14 @@
 }
 
 .option-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-  color: white;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  color: var(--theme-primary-contrast, #ffffff);
 
   &.camera-gradient,
   &.upload-gradient {
-    background: linear-gradient(
-      135deg,
-      var(--theme-primary, #3b82f6),
-      var(--theme-primary-dark, #1d4ed8)
-    );
+    background: var(--theme-primary, #0066cc);
   }
 }
 

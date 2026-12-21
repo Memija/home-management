@@ -19,7 +19,7 @@ export const middleEastFacts = {
   // UAE
   AE: [
     'UEA memiliki beberapa pabrik desalinasi terbesar di dunia.',
-    'Penduduk UEA menggunakan rata-rata 500 liter air per hari — salah satu yang tertinggi.',
+    'Penduduk UEA menggunakan rata-rata 500 liter air per hari, salah satu yang tertinggi.',
     'Dubai mendaur ulang 100% air limbahnya untuk mengairi taman.',
     'UEA memelopori teknologi "penyemaian awan" (cloud seeding).',
     'Palm Jumeirah di Dubai adalah pulau buatan yang dikelilingi air.',
@@ -66,7 +66,7 @@ export const middleEastFacts = {
 
   // Israel
   IL: [
-    'Israel adalah pemimpin dunia dalam daur ulang air — memulihkan 90% air limbah!',
+    'Israel adalah pemimpin dunia dalam daur ulang air, memulihkan 90% air limbah!',
     'Air desalinasi dari Mediterania memasok 80% air minum di Israel.',
     'Insinyur Israel menemukan irigasi tetes pada 1960-an.',
     'Laut Mati di Israel adalah danau paling asin di dunia.',

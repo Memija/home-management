@@ -187,7 +187,7 @@ describe('ConsumptionInputComponent', () => {
     });
   });
 
-  describe('onKeyDown', () => {
+  describe('NumberInput integration', () => {
     it.each([
       { key: '-', desc: 'minus key' },
       { key: '+', desc: 'plus key' },
@@ -195,37 +195,35 @@ describe('ConsumptionInputComponent', () => {
       { key: 'E', desc: '"E" key' },
       { key: '.', desc: 'decimal point' },
       { key: ',', desc: 'comma' },
-    ])('should prevent $desc', ({ key }) => {
+    ])('should prevent $desc in rendered number inputs', ({ key }) => {
       initWithDefaults();
 
-      const event = { key, preventDefault: vi.fn() };
-      component['onKeyDown'](event as unknown as KeyboardEvent);
-      expect(event.preventDefault).toHaveBeenCalled();
+      const input = fixture.nativeElement.querySelector('input#a') as HTMLInputElement;
+      const event = new KeyboardEvent('keydown', { key, cancelable: true });
+      input.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
     });
 
-    it.each(['5', 'Backspace', 'Tab'])('should allow %s key', (key) => {
+    it.each(['5', 'Backspace', 'Tab'])('should allow %s key in rendered number inputs', (key) => {
       initWithDefaults();
 
-      const event = { key, preventDefault: vi.fn() };
-      component['onKeyDown'](event as unknown as KeyboardEvent);
-      expect(event.preventDefault).not.toHaveBeenCalled();
+      const input = fixture.nativeElement.querySelector('input#a') as HTMLInputElement;
+      const event = new KeyboardEvent('keydown', { key, cancelable: true });
+      input.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
     });
-  });
 
-  describe('onInput', () => {
-    it.each([
-      { input: '12abc34', expected: '1234', desc: 'strip non-numeric characters from input value' },
-      { input: '', expected: '', desc: 'allow empty input' },
-      { input: '-5', expected: '5', desc: 'clear negative values' },
-      { input: '12.5', expected: '125', desc: 'strip decimal points' },
-    ])('should $desc', ({ input, expected }) => {
-      initWithDefaults();
+    it('should emit fieldChange when increment stepper button is clicked', () => {
+      initWithDefaults({ groups: makeGroups([{ a: 10, b: null }]) });
 
-      const inputEl = { value: input } as HTMLInputElement;
-      const event = { target: inputEl } as unknown as Event;
+      const spy = vi.fn();
+      component.fieldChange.subscribe(spy);
 
-      component['onInput'](event);
-      expect(inputEl.value).toBe(expected);
+      const firstNumberInput = fixture.nativeElement.querySelector('app-number-input');
+      const incBtn = firstNumberInput.querySelector('.stepper-btn--increment') as HTMLButtonElement;
+      incBtn.click();
+
+      expect(spy).toHaveBeenCalledWith({ key: 'a', value: 11 });
     });
   });
 

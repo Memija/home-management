@@ -19,6 +19,11 @@ import {
   Upload,
   CircleQuestionMark,
   TriangleAlert,
+  Users,
+  UserPlus,
+  TrendingUp,
+  Image,
+  Check,
 } from 'lucide-angular';
 import { HouseholdService, HouseholdMember } from '../../services/household.service';
 import { LanguageService } from '../../services/language.service';
@@ -69,6 +74,8 @@ export class FamilyComponent {
   private readonly familyImportService = inject(FamilyImportService);
 
   // Icons
+  protected readonly UsersIcon = Users;
+  protected readonly CheckIcon = Check;
   protected readonly EditIcon = Pencil;
   protected readonly SaveIcon = Save;
   protected readonly CancelIcon = X;
@@ -95,30 +102,37 @@ export class FamilyComponent {
     {
       titleKey: 'SETTINGS.FAMILY_HELP_STEP_1_TITLE',
       descriptionKey: 'SETTINGS.FAMILY_HELP_STEP_1_DESC',
+      icon: Users,
     },
     {
       titleKey: 'SETTINGS.FAMILY_HELP_STEP_2_TITLE',
       descriptionKey: 'SETTINGS.FAMILY_HELP_STEP_2_DESC',
+      icon: TrendingUp,
     },
     {
       titleKey: 'SETTINGS.FAMILY_HELP_STEP_3_TITLE',
       descriptionKey: 'SETTINGS.FAMILY_HELP_STEP_3_DESC',
+      icon: UserPlus,
     },
     {
       titleKey: 'SETTINGS.FAMILY_HELP_STEP_4_TITLE',
       descriptionKey: 'SETTINGS.FAMILY_HELP_STEP_4_DESC',
+      icon: Pencil,
     },
     {
       titleKey: 'SETTINGS.FAMILY_HELP_STEP_5_TITLE',
       descriptionKey: 'SETTINGS.FAMILY_HELP_STEP_5_DESC',
+      icon: Image,
     },
     {
       titleKey: 'SETTINGS.FAMILY_HELP_STEP_6_TITLE',
       descriptionKey: 'SETTINGS.FAMILY_HELP_STEP_6_DESC',
+      icon: Save,
     },
     {
       titleKey: 'SETTINGS.FAMILY_HELP_STEP_7_TITLE',
       descriptionKey: 'SETTINGS.FAMILY_HELP_STEP_7_DESC',
+      icon: Download,
     },
   ];
 

@@ -1,9 +1,6 @@
 <div class="page-container privacy-page">
-  <!-- Hero Section -->
+  <!-- Page Header -->
   <div class="privacy-hero">
-    <div class="hero-icon">
-      <lucide-icon [img]="ShieldIcon" [size]="48"></lucide-icon>
-    </div>
     <h1>{{ 'FOOTER.PRIVACY_POLICY' | translate }}</h1>
     <p class="shared-card-text">{{ 'PRIVACY.HERO_SUBTITLE' | translate }}</p>
   </div>
@@ -39,7 +36,10 @@
         <h2>{{ 'PRIVACY.STORAGE_TITLE' | translate }}</h2>
         <p>{{ 'PRIVACY.STORAGE_P1' | translate }}</p>
         <div class="shared-computer-warning">
-          <strong>⚠️ {{ 'PRIVACY.SECURITY_NOTE_TITLE' | translate }}</strong>
+          <strong class="warning-heading">
+            <app-brand-icon name="warning" [size]="15" />
+            <span>{{ 'PRIVACY.SECURITY_NOTE_TITLE' | translate }}</span>
+          </strong>
           {{ 'PRIVACY.SECURITY_NOTE_TEXT' | translate }}
         </div>
       </div>

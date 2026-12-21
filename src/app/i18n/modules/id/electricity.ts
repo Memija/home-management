@@ -54,7 +54,7 @@ export const electricity = {
       'Urutkan catatan berdasarkan tanggal atau nilai penggunaan menggunakan dropdown.',
     RECORDS_HELP_STEP_3_TITLE: 'Mengedit & Menghapus',
     RECORDS_HELP_STEP_3_DESC:
-      'Klik ikon edit (✏️) untuk mengubah catatan atau ikon sampah (🗑️) untuk menghapusnya.',
+      'Klik ikon edit untuk mengubah catatan atau ikon sampah untuk menghapusnya.',
     RECORDS_HELP_STEP_4_TITLE: 'Ekspor & Impor',
     RECORDS_HELP_STEP_4_DESC: 'Ekspor data Anda sebagai file JSON, Excel, atau PDF.',
     RECORDS_HELP_STEP_5_TITLE: 'Impor Pintar',

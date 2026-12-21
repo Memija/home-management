@@ -18,13 +18,17 @@ import {
   ChevronDown,
   CircleQuestionMark,
   Copy,
+  FileText,
   Lightbulb,
   LoaderCircle,
   LucideAngularModule,
   LucideIconData,
+  MessageSquare,
   Send,
   Star,
+  Tag,
   TriangleAlert,
+  User,
   X,
 } from 'lucide-angular';
 import {
@@ -87,11 +91,31 @@ export class ContactModalComponent implements AfterViewInit, OnDestroy {
 
   protected readonly showHelpModal = signal(false);
   protected readonly helpSteps: HelpStep[] = [
-    { titleKey: 'CONTACT.HELP_STEP_1_TITLE', descriptionKey: 'CONTACT.HELP_STEP_1_DESC' },
-    { titleKey: 'CONTACT.HELP_STEP_2_TITLE', descriptionKey: 'CONTACT.HELP_STEP_2_DESC' },
-    { titleKey: 'CONTACT.HELP_STEP_3_TITLE', descriptionKey: 'CONTACT.HELP_STEP_3_DESC' },
-    { titleKey: 'CONTACT.HELP_STEP_4_TITLE', descriptionKey: 'CONTACT.HELP_STEP_4_DESC' },
-    { titleKey: 'CONTACT.HELP_STEP_5_TITLE', descriptionKey: 'CONTACT.HELP_STEP_5_DESC' },
+    {
+      titleKey: 'CONTACT.HELP_STEP_1_TITLE',
+      descriptionKey: 'CONTACT.HELP_STEP_1_DESC',
+      icon: MessageSquare,
+    },
+    {
+      titleKey: 'CONTACT.HELP_STEP_2_TITLE',
+      descriptionKey: 'CONTACT.HELP_STEP_2_DESC',
+      icon: User,
+    },
+    {
+      titleKey: 'CONTACT.HELP_STEP_3_TITLE',
+      descriptionKey: 'CONTACT.HELP_STEP_3_DESC',
+      icon: Tag,
+    },
+    {
+      titleKey: 'CONTACT.HELP_STEP_4_TITLE',
+      descriptionKey: 'CONTACT.HELP_STEP_4_DESC',
+      icon: FileText,
+    },
+    {
+      titleKey: 'CONTACT.HELP_STEP_5_TITLE',
+      descriptionKey: 'CONTACT.HELP_STEP_5_DESC',
+      icon: Send,
+    },
   ];
 
   // Form state

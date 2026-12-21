@@ -1,7 +1,7 @@
 // Serbian (Cyrillic) landing page translations
 export const landing = {
   LANDING: {
-    BADGE: 'Јаван Изворни Код · Заувек Бесплатно',
+    BADGE: 'Јаван Изворни Код · Локално и Приватно',
     TITLE_LINE_1: 'Ваш Дом,',
     TITLE_LINE_2: 'Потпуно Управљан.',
     SUBTITLE:
@@ -12,6 +12,13 @@ export const landing = {
     BRAND_LABEL: 'Home Management Почетна',
     THEME_TOGGLE: 'Промени тему боја',
     SCROLL_PROGRESS: 'Напредак померања странице',
+    PREVIEW_STAGE_LABEL: 'Интерактивни преглед потрошње дома',
+    PREVIEW_PLAY: 'Покрени преглед',
+    PREVIEW_PAUSE: 'Паузирај преглед',
+    HOME_TYPE_LABEL: 'Тип дома',
+    HOME_TYPE_HOUSE: 'Кућа',
+    HOME_TYPE_APARTMENT: 'Стан',
+    HOME_TYPE_VILLA: 'Вила',
     STATS: {
       FREE: 'Бесплатно и Јаван Изворни Код',
       TRACKERS: 'Модула Праћења',
@@ -100,7 +107,8 @@ export const landing = {
     },
     CTA: {
       TITLE: 'Спремни Преузети Контролу?',
-      SUBTITLE: 'Почните управљати домаћинством већ данас. Бесплатно је, приватно, и увек ће бити.',
+      SUBTITLE:
+        'Почните управљати потрошњом дома већ данас. Приватно, локално и спремно за неколико секунди.',
       BUTTON: 'Отвори Апликацију',
     },
     FOOTER: {

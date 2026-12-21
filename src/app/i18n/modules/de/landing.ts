@@ -1,7 +1,7 @@
 // German landing page translations
 export const landing = {
   LANDING: {
-    BADGE: 'Quellcode verfügbar · Für immer kostenlos',
+    BADGE: 'Quellcode verfügbar · Lokal & Privat',
     TITLE_LINE_1: 'Dein Zuhause,',
     TITLE_LINE_2: 'Voll verwaltet.',
     SUBTITLE:
@@ -12,6 +12,13 @@ export const landing = {
     BRAND_LABEL: 'Home Management Startseite',
     THEME_TOGGLE: 'Farbdesign umschalten',
     SCROLL_PROGRESS: 'Seitenscrollfortschritt',
+    PREVIEW_STAGE_LABEL: 'Interaktive Verbrauchsvorschau für dein Zuhause',
+    PREVIEW_PLAY: 'Vorschau abspielen',
+    PREVIEW_PAUSE: 'Vorschau pausieren',
+    HOME_TYPE_LABEL: 'Haustyp',
+    HOME_TYPE_HOUSE: 'Haus',
+    HOME_TYPE_APARTMENT: 'Wohnung',
+    HOME_TYPE_VILLA: 'Villa',
     STATS: {
       FREE: 'Kostenlos mit verfügbarem Quellcode',
       TRACKERS: 'Verbrauchszähler',
@@ -103,7 +110,7 @@ export const landing = {
     CTA: {
       TITLE: 'Bereit die Kontrolle zu übernehmen?',
       SUBTITLE:
-        'Beginne noch heute mit dem Verbrauchsmanagement. Kostenlos, privat, und das bleibt auch so.',
+        'Beginne noch heute mit dem Verbrauchsmanagement. Privat, lokal gespeichert und in Sekunden startklar.',
       BUTTON: 'App öffnen',
     },
     FOOTER: {

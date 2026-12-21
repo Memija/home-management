@@ -74,7 +74,7 @@ export const heating = {
     DISCARD_BUTTON: 'Buang',
     RECORD_HELP_TITLE: 'Cara Mencatat Konsumsi Pemanas',
     RECORD_HELP_STEP_1_TITLE: 'Konfigurasi Ruangan',
-    RECORD_HELP_STEP_1_DESC: 'Klik ikon (⚙️) di legenda untuk menambah lubau ubah ruangan.',
+    RECORD_HELP_STEP_1_DESC: 'Klik ikon pengaturan di legenda untuk menambah atau ubah ruangan.',
     RECORD_HELP_STEP_2_TITLE: 'Pilih Tanggal',
     RECORD_HELP_STEP_2_DESC: 'Pilih tanggal pengukuran.',
     RECORD_HELP_STEP_3_TITLE: 'Masukkan Pembacaan',
@@ -112,7 +112,7 @@ export const heating = {
     RECORDS_HELP_STEP_2_TITLE: 'Navigasi',
     RECORDS_HELP_STEP_2_DESC: 'Gunakan panah untuk beralih antar periode.',
     RECORDS_HELP_STEP_3_TITLE: 'Tindakan',
-    RECORDS_HELP_STEP_3_DESC: 'Edit (✏️) atau hapus (🗑️) rekaman yang ada.',
+    RECORDS_HELP_STEP_3_DESC: 'Edit atau hapus rekaman yang ada.',
     RECORDS_HELP_STEP_4_TITLE: 'Dokumen Cerdas',
     RECORDS_HELP_STEP_4_DESC: 'Dokumen cerdas menyimpan dan menganalisis secara otomatis.',
     HELP: {
@@ -120,7 +120,7 @@ export const heating = {
       ROOM_MANAGEMENT_TITLE: 'Manajemen Ruangan',
       ROOM_MANAGEMENT_DESC:
         'Anda dapat menambahkan hingga 10 ruangan dan memberi mereka nama khusus.',
-      LOCKED_ROOMS_TITLE: 'Ruangan Terkunci (🔒)',
+      LOCKED_ROOMS_TITLE: 'Ruangan Terkunci',
       LOCKED_ROOMS_DESC: 'Ruangan terkunci secara otomatis jika berisi data.',
       IMPORT_EXPORT_TITLE: 'Ekspor dan Impor Pengaturan',
       IMPORT_EXPORT_DESC: 'Anda dapat mengekspor pengaturan ruangan Anda ke file JSON.',

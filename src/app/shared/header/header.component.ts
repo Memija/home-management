@@ -6,24 +6,16 @@ import {
   ElementRef,
   computed,
   effect,
+  viewChild,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { LanguageSwitcherComponent } from '../../components/language-switcher/language-switcher.component';
+import { ThemeSwitcherComponent } from '../../components/theme-switcher/theme-switcher.component';
 import { AuthButtonComponent } from '../../components/auth-button/auth-button.component';
-import {
-  LucideAngularModule,
-  LucideIconData,
-  Play,
-  X,
-  Bell,
-  ArrowRight,
-  Sun,
-  Moon,
-  Monitor,
-  CirclePlay,
-} from 'lucide-angular';
+import { BrandIconComponent } from '../brand-icon/brand-icon.component';
+import { LucideAngularModule, LucideIconData, Play, X, Bell, ArrowRight } from 'lucide-angular';
 import { DemoService } from '../../services/demo.service';
 import {
   NotificationService,
@@ -37,11 +29,7 @@ import {
   resolveNotificationAccent,
   resolveNotificationCategory,
 } from '../../utils/notification-ui.utils';
-import { ThemeService, Theme } from '../../services/theme.service';
-import { LanguageService } from '../../services/language.service';
-import { AuthService } from '../../services/auth.service';
 import { FragmentNavigationService } from '../../services/fragment-navigation.service';
-import { HybridStorageService } from '../../services/hybrid-storage.service';
 
 export interface DecoratedNotification {
   readonly notification: Notification;
@@ -55,44 +43,31 @@ export interface DecoratedNotification {
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [TranslatePipe, LanguageSwitcherComponent, AuthButtonComponent, LucideAngularModule],
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    LanguageSwitcherComponent,
+    ThemeSwitcherComponent,
+    AuthButtonComponent,
+    LucideAngularModule,
+    BrandIconComponent,
+  ],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HeaderComponent {
-  private static readonly THEME_ORDER: readonly Theme[] = ['light', 'dark', 'system'];
-  private static readonly THEME_KEYS: Record<Theme, string> = {
-    light: 'SETTINGS.THEME_LIGHT',
-    dark: 'SETTINGS.THEME_DARK',
-    system: 'SETTINGS.THEME_SYSTEM',
-  };
-
   private readonly document = inject(DOCUMENT);
   private readonly elementRef = inject(ElementRef);
-  private readonly router = inject(Router);
+  private readonly notificationWrapper = viewChild<ElementRef<HTMLElement>>('notificationWrapper');
   private readonly fragmentNavigation = inject(FragmentNavigationService);
   protected readonly demoService = inject(DemoService);
   protected readonly notificationService = inject(NotificationService);
-  protected readonly themeService = inject(ThemeService);
-  protected readonly authService = inject(AuthService);
-  protected readonly hybridStorageService = inject(HybridStorageService);
-  private readonly languageService = inject(LanguageService);
 
   protected readonly XIcon = X;
   protected readonly PlayIcon = Play;
   protected readonly BellIcon = Bell;
   protected readonly ArrowRightIcon = ArrowRight;
-  protected readonly SunIcon = Sun;
-  protected readonly MoonIcon = Moon;
-  protected readonly MonitorIcon = Monitor;
-  protected readonly CirclePlayIcon = CirclePlay;
-
-  protected isDashboard = computed(() => {
-    const url = this.router.url;
-    // Account for both leading slash and trailing slashes
-    return url === '/' || url === '/dashboard' || url.startsWith('/dashboard/');
-  });
 
   protected readonly isNotificationPanelOpen = signal(false);
 
@@ -111,25 +86,31 @@ export class HeaderComponent {
 
   protected notificationCount = computed(() => this.notificationService.notifications().length);
 
-  protected readonly themeTitle = computed(() => {
-    this.languageService.currentLang();
-    this.languageService.translationVersion?.();
-    return this.getThemeTitle();
-  });
-
   constructor() {
     effect((onCleanup) => {
       if (!this.isNotificationPanelOpen()) return;
-      const handler = (event: MouseEvent) => this.onDocumentClick(event);
-      this.document.addEventListener('click', handler);
-      onCleanup(() => this.document.removeEventListener('click', handler));
+      const onOutside = (event: Event) => this.onDocumentClick(event);
+      const onKeydown = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') {
+          this.isNotificationPanelOpen.set(false);
+        }
+      };
+      this.document.addEventListener('pointerdown', onOutside);
+      this.document.addEventListener('click', onOutside);
+      this.document.addEventListener('keydown', onKeydown);
+      onCleanup(() => {
+        this.document.removeEventListener('pointerdown', onOutside);
+        this.document.removeEventListener('click', onOutside);
+        this.document.removeEventListener('keydown', onKeydown);
+      });
     });
   }
 
-  // Close dropdown when clicking outside
-  onDocumentClick(event: MouseEvent): void {
+  // Close dropdown when clicking or tapping outside the notification wrapper
+  onDocumentClick(event: Event): void {
     if (!this.isNotificationPanelOpen()) return;
-    if (!this.elementRef.nativeElement.contains(event.target)) {
+    const container = this.notificationWrapper()?.nativeElement ?? this.elementRef.nativeElement;
+    if (!container.contains(event.target as Node)) {
       this.isNotificationPanelOpen.set(false);
     }
   }
@@ -164,27 +145,5 @@ export class HeaderComponent {
 
   protected closePanel(): void {
     this.isNotificationPanelOpen.set(false);
-  }
-
-  /**
-   * Cycle through themes: light → dark → system → light
-   */
-  protected cycleTheme(): void {
-    const current = this.themeService.currentTheme();
-    const currentIndex = HeaderComponent.THEME_ORDER.indexOf(current);
-    const nextIndex = (currentIndex + 1) % HeaderComponent.THEME_ORDER.length;
-    this.themeService.setTheme(HeaderComponent.THEME_ORDER[nextIndex]);
-  }
-
-  protected getThemeTitle(): string {
-    const current = this.themeService.currentTheme();
-    const currentName = this.languageService.translate(HeaderComponent.THEME_KEYS[current]);
-
-    if (current === 'system') {
-      const resolved = this.themeService.resolvedTheme();
-      const resolvedName = this.languageService.translate(HeaderComponent.THEME_KEYS[resolved]);
-      return `${currentName} (${resolvedName})`;
-    }
-    return currentName;
   }
 }

@@ -82,8 +82,8 @@
   text-align: center;
 
   &.success-card {
-    background: linear-gradient(135deg, rgba($success, 0.08), rgba($success, 0.02));
-    border: 1px solid rgba($success, 0.2);
+    background: var(--success-bg);
+    border: 1px solid rgba($success, 0.24);
   }
 
   &.error-card {

@@ -8,3 +8,6 @@ export const SITE_NAME = 'Home Management';
 
 /** Canonical production origin (no trailing slash) used for canonical and Open Graph URLs */
 export const SITE_URL = 'https://home-management.dev';
+
+/** Public GitHub repository URL */
+export const GITHUB_REPO_URL = 'https://github.com/Memija/home-management';

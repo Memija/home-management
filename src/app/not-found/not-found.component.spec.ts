@@ -1,117 +1,188 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PLATFORM_ID, signal } from '@angular/core';
-import { describe, it, expect, beforeEach } from 'vitest';
-import { Compass, House, LayoutDashboard } from 'lucide-angular';
+import { provideRouter, Router } from '@angular/router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotFoundComponent } from './not-found.component';
-import {
-  buildAerialScene,
-  computeAerialViewBox,
-  DEFAULT_AERIAL_VIEWBOX,
-  getCarTransformsAtTime,
-} from './not-found-scene.builder';
-import { ThemeService } from '../services/theme.service';
+import { ResolvedTheme, Theme, ThemeService } from '../services/theme.service';
+import { LanguageService } from '../services/language.service';
 
-/**
- * Unit tests for NotFoundComponent and its procedural aerial 404 scene builder.
- *
- * Uses TestBed.runInInjectionContext to create the component class directly,
- * bypassing external template/style resolution issues in the Vitest environment.
- */
 describe('NotFoundComponent', () => {
   let component: NotFoundComponent;
-  const resolvedThemeSignal = signal<'light' | 'dark'>('dark');
+  let fixture: ComponentFixture<NotFoundComponent>;
 
-  beforeEach(() => {
-    resolvedThemeSignal.set('dark');
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    vi.useFakeTimers();
+
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      configurable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    });
+
+    await TestBed.configureTestingModule({
+      imports: [NotFoundComponent],
       providers: [
-        { provide: ThemeService, useValue: { resolvedTheme: resolvedThemeSignal } },
+        provideRouter([]),
         { provide: PLATFORM_ID, useValue: 'browser' },
+        {
+          provide: ThemeService,
+          useValue: {
+            setTheme: vi.fn(),
+            currentTheme: signal<Theme>('light'),
+            resolvedTheme: signal<ResolvedTheme>('light'),
+          },
+        },
+        {
+          provide: LanguageService,
+          useValue: {
+            currentLang: signal('en'),
+            translate: (key: string) => key,
+          },
+        },
       ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(NotFoundComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('should render the 404 cinema stage, home type switcher, 3 station chapters, and autoplay', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('app-not-found-scene')).toBeTruthy();
+    expect(compiled.querySelector('app-home-type-switcher')).toBeTruthy();
+    expect(compiled.querySelector('app-theme-switcher')).toBeTruthy();
+    expect(compiled.querySelectorAll('.home-type-btn')).toHaveLength(3);
+    expect(compiled.querySelectorAll('.stage-chapter-btn')).toHaveLength(3);
+    expect(component.activeStation()).toBe('water');
+    expect(component.activeHome()).toBe('house');
+    expect(component.isPlaying()).toBe(true);
+  });
+
+  it('should auto-cycle all 3 meters in house, then apartment, then villa, and loop back to house', () => {
+    const expectedSequence: readonly { home: string; station: string }[] = [
+      { home: 'house', station: 'water' },
+      { home: 'house', station: 'heating' },
+      { home: 'house', station: 'electricity' },
+      { home: 'apartment', station: 'water' },
+      { home: 'apartment', station: 'heating' },
+      { home: 'apartment', station: 'electricity' },
+      { home: 'villa', station: 'water' },
+      { home: 'villa', station: 'heating' },
+      { home: 'villa', station: 'electricity' },
+      { home: 'house', station: 'water' },
+    ];
+
+    expectedSequence.forEach((step, idx) => {
+      if (idx > 0) {
+        vi.advanceTimersByTime(4500);
+      }
+      expect(component.activeHome()).toBe(step.home);
+      expect(component.activeStation()).toBe(step.station);
+    });
+  });
+
+  it('should keep the current dwelling when switching stations and lock dwelling when manually selected', () => {
+    component.selectStation('electricity');
+    expect(component.activeHome()).toBe('house');
+
+    const homeBtns = fixture.nativeElement.querySelectorAll(
+      '.home-type-btn',
+    ) as NodeListOf<HTMLButtonElement>;
+    homeBtns[1].click();
+    fixture.detectChanges();
+
+    expect(component.activeHome()).toBe('apartment');
+    expect(fixture.nativeElement.querySelector('.iso-dwelling--apartment')).toBeTruthy();
+
+    vi.advanceTimersByTime(4500);
+    expect(component.activeStation()).toBe('water');
+    expect(component.activeHome()).toBe('apartment');
+  });
+
+  it('should pause and resume playback and resume the full dwelling loop on play', () => {
+    component.togglePlayback();
+    expect(component.isPlaying()).toBe(false);
+
+    vi.advanceTimersByTime(9000);
+    expect(component.activeStation()).toBe('water');
+    expect(component.activeHome()).toBe('house');
+
+    component.selectStation('electricity');
+    expect(component.activeStation()).toBe('electricity');
+    expect(component.activeHome()).toBe('house');
+
+    component.togglePlayback();
+    expect(component.isPlaying()).toBe(true);
+    vi.advanceTimersByTime(4500);
+    expect(component.activeStation()).toBe('water');
+    expect(component.activeHome()).toBe('apartment');
+  });
+
+  it('should strip query strings and hash fragments from the requested route readout', () => {
+    const router = TestBed.inject(Router);
+    Object.defineProperty(router, 'url', {
+      value: '/unknown/meter?tab=1#top',
+      configurable: true,
     });
 
-    component = TestBed.runInInjectionContext(() => new NotFoundComponent());
+    const freshFixture = TestBed.createComponent(NotFoundComponent);
+    expect(freshFixture.componentInstance.requestedPath()).toBe('/unknown/meter');
+    freshFixture.destroy();
   });
 
-  it('should create the component instance', () => {
-    expect(component).toBeInstanceOf(NotFoundComponent);
-  });
-
-  it('should expose the compass, home and dashboard icons', () => {
-    expect(component.CompassIcon).toBe(Compass);
-    expect(component.HomeIcon).toBe(House);
-    expect(component.DashboardIcon).toBe(LayoutDashboard);
-  });
-
-  it('should expose the reactive resolvedTheme signal for day/night scene switching', () => {
-    expect(component.resolvedTheme()).toBe('dark');
-    resolvedThemeSignal.set('light');
-    expect(component.resolvedTheme()).toBe('light');
-  });
-
-  it('should deterministically build the aerial forest, houses, docks, two bridges, and driving cars', () => {
-    expect(component.scene.trees.length).toBeGreaterThan(250);
-    expect(component.scene.houses).toHaveLength(17);
-    expect(component.scene.docks).toHaveLength(6);
-    expect(component.scene.bridges).toHaveLength(2);
-    expect(component.scene.cars).toHaveLength(10);
-    expect(buildAerialScene()).toBe(component.scene);
-  });
-
-  it('should advance car transforms along the road waypoints over time', () => {
-    const t0 = getCarTransformsAtTime(component.scene.cars, 0);
-    const t5 = getCarTransformsAtTime(component.scene.cars, 5);
-    expect(t0).toHaveLength(10);
-    expect(t5).toHaveLength(10);
-    expect(t5[0]).not.toBe(t0[0]);
-  });
-
-  it('should sort forest trees back-to-front by Y coordinate for canopy depth', () => {
-    const { trees } = component.scene;
-    for (let i = 1; i < trees.length; i++) {
-      expect(trees[i].y).toBeGreaterThanOrEqual(trees[i - 1].y);
-    }
-  });
-
-  it('should be creatable on the server platform (SSR safe)', () => {
+  it('should stay paused initially when prefers-reduced-motion is enabled', async () => {
+    fixture.destroy();
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      providers: [
-        { provide: ThemeService, useValue: { resolvedTheme: signal<'light' | 'dark'>('light') } },
-        { provide: PLATFORM_ID, useValue: 'server' },
-      ],
+
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      configurable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: query.includes('prefers-reduced-motion'),
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
     });
 
-    const ssrComponent = TestBed.runInInjectionContext(() => new NotFoundComponent());
-    expect(ssrComponent).toBeTruthy();
-    expect(ssrComponent.svgViewBox()).toBe(DEFAULT_AERIAL_VIEWBOX);
-  });
+    await TestBed.configureTestingModule({
+      imports: [NotFoundComponent],
+      providers: [
+        provideRouter([]),
+        { provide: PLATFORM_ID, useValue: 'browser' },
+        {
+          provide: ThemeService,
+          useValue: {
+            setTheme: vi.fn(),
+            currentTheme: signal<Theme>('light'),
+            resolvedTheme: signal<ResolvedTheme>('light'),
+          },
+        },
+        {
+          provide: LanguageService,
+          useValue: {
+            currentLang: signal('en'),
+            translate: (key: string) => key,
+          },
+        },
+      ],
+    }).compileComponents();
 
-  it('should compute a wide-framed portrait viewBox on mobile portrait viewports so all 404 lakes remain visible', () => {
-    expect(computeAerialViewBox(1920, 1080)).toBe(DEFAULT_AERIAL_VIEWBOX);
-    expect(computeAerialViewBox(844, 390)).toBe(DEFAULT_AERIAL_VIEWBOX);
-    expect(computeAerialViewBox(0, 0)).toBe(DEFAULT_AERIAL_VIEWBOX);
-
-    const portraitBox = computeAerialViewBox(390, 844);
-    const [minX, minY, width, height] = portraitBox.split(' ').map(Number);
-    expect(minX).toBe(200);
-    expect(width).toBe(1520);
-    expect(minX + width).toBe(1720);
-    expect(minY).toBeLessThan(0);
-    expect(height).toBeGreaterThan(3000);
-  });
-
-  it('should update svgViewBox dynamically when window resizes to portrait mobile', () => {
-    const origW = window.innerWidth;
-    const origH = window.innerHeight;
-    Object.defineProperty(window, 'innerWidth', { value: 375, configurable: true });
-    Object.defineProperty(window, 'innerHeight', { value: 812, configurable: true });
-
-    window.dispatchEvent(new Event('resize'));
-    expect(component.svgViewBox()).toBe(computeAerialViewBox(375, 812));
-
-    Object.defineProperty(window, 'innerWidth', { value: origW, configurable: true });
-    Object.defineProperty(window, 'innerHeight', { value: origH, configurable: true });
-    window.dispatchEvent(new Event('resize'));
+    const reducedFixture = TestBed.createComponent(NotFoundComponent);
+    reducedFixture.detectChanges();
+    expect(reducedFixture.componentInstance.isPlaying()).toBe(false);
+    reducedFixture.destroy();
   });
 });

@@ -1,18 +1,12 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ArrowUpRight, Heart, LucideAngularModule, LucideIconData } from 'lucide-angular';
+import { APP_VERSION, GITHUB_REPO_URL } from '../../app.constants';
 import { TranslatePipe } from '../../pipes/translate.pipe';
-import {
-  LucideAngularModule,
-  Globe,
-  Heart,
-  Rocket,
-  History,
-  Shield,
-  LucideIconData,
-} from 'lucide-angular';
-
+import { BrandIconComponent } from '../brand-icon/brand-icon.component';
 import { SupportModalComponent } from '../support-modal/support-modal.component';
-import { APP_VERSION } from '../../app.constants';
+
+export type FooterVariant = 'compact' | 'full';
 
 const GITHUB_ICON: LucideIconData = [
   [
@@ -25,28 +19,43 @@ const GITHUB_ICON: LucideIconData = [
   ['path', { d: 'M9 18c-4.51 2-5-2-7-2', key: '9comsn' }],
 ];
 
-const VERSION_PARAMS = { version: APP_VERSION };
+const VERSION_PARAMS = { version: APP_VERSION } as const;
 
+/**
+ * Shared architectural footer for both the public landing page (`variant="full"`)
+ * and the application workspace (`variant="compact"`).
+ */
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [TranslatePipe, LucideAngularModule, RouterLink, SupportModalComponent],
+  imports: [
+    TranslatePipe,
+    LucideAngularModule,
+    RouterLink,
+    BrandIconComponent,
+    SupportModalComponent,
+  ],
   templateUrl: './footer.component.html',
   styleUrl: './footer.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FooterComponent {
-  readonly GlobeIcon = Globe;
+  readonly variant = input<FooterVariant>('compact');
+
+  readonly ArrowUpRightIcon = ArrowUpRight;
   readonly HeartIcon = Heart;
-  readonly RocketIcon = Rocket;
-  readonly HistoryIcon = History;
   readonly GithubIcon = GITHUB_ICON;
-  readonly ShieldIcon = Shield;
+  readonly githubUrl = GITHUB_REPO_URL;
   readonly appVersion = APP_VERSION;
+  readonly versionParams = VERSION_PARAMS;
 
-  showSupportModal = false;
+  readonly showSupportModal = signal<boolean>(false);
 
-  get versionParams(): { readonly version: string } {
-    return VERSION_PARAMS;
+  openSupportModal(): void {
+    this.showSupportModal.set(true);
+  }
+
+  closeSupportModal(): void {
+    this.showSupportModal.set(false);
   }
 }

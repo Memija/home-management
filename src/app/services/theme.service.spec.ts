@@ -103,6 +103,32 @@ describe('ThemeService', () => {
     expect(document.documentElement.dataset['theme']).toBe('dark');
   });
 
+  it('should support loading and applying the sand theme', () => {
+    mockLocalStorage.getItem.mockReturnValue('sand');
+    service = setupService();
+    expect(service.currentTheme()).toBe('sand');
+    expect(service.resolvedTheme()).toBe('sand');
+    expect(document.documentElement.dataset['theme']).toBe('sand');
+  });
+
+  it('should cycle through light, sand, dark, and system themes', () => {
+    mockLocalStorage.getItem.mockReturnValue('light');
+    service = setupService();
+
+    service.cycleTheme();
+    expect(service.currentTheme()).toBe('sand');
+    expect(document.documentElement.dataset['theme']).toBe('sand');
+
+    service.cycleTheme();
+    expect(service.currentTheme()).toBe('dark');
+
+    service.cycleTheme();
+    expect(service.currentTheme()).toBe('system');
+
+    service.cycleTheme();
+    expect(service.currentTheme()).toBe('light');
+  });
+
   it('should toggle theme', () => {
     mockLocalStorage.getItem.mockReturnValue('light');
     service = setupService();

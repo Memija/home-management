@@ -153,6 +153,81 @@ function findPredictedPeriods(chart: Chart, historyLength: number): SummerSunPer
   return predictedPeriods;
 }
 
+const VECTOR_SUN_RAY_COUNT = 8;
+const VECTOR_SUN_CORE_RADIUS = 3.8;
+const VECTOR_SUN_RAY_INNER = 6.2;
+const VECTOR_SUN_RAY_OUTER = 8.4;
+
+const VECTOR_STAR_POINTS = 5;
+const VECTOR_STAR_OUTER_RADIUS = 6.5;
+const VECTOR_STAR_INNER_RADIUS = 2.9;
+
+/**
+ * Draws a crisp vector sun emblem on Canvas 2D instead of a Unicode text glyph.
+ */
+function drawVectorSun(ctx: CanvasRenderingContext2D, cx: number, cy: number, color: string): void {
+  ctx.setLineDash([]);
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 1.65;
+  ctx.lineCap = 'round';
+
+  // Soft tinted core fill
+  ctx.globalAlpha = 0.2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, VECTOR_SUN_CORE_RADIUS, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Crisp core outline
+  ctx.globalAlpha = 1;
+  ctx.beginPath();
+  ctx.arc(cx, cy, VECTOR_SUN_CORE_RADIUS, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // 8 symmetric rounded rays
+  for (let i = 0; i < VECTOR_SUN_RAY_COUNT; i++) {
+    const angle = (i * Math.PI * 2) / VECTOR_SUN_RAY_COUNT;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    ctx.beginPath();
+    ctx.moveTo(cx + cos * VECTOR_SUN_RAY_INNER, cy + sin * VECTOR_SUN_RAY_INNER);
+    ctx.lineTo(cx + cos * VECTOR_SUN_RAY_OUTER, cy + sin * VECTOR_SUN_RAY_OUTER);
+    ctx.stroke();
+  }
+}
+
+/**
+ * Draws a crisp vector 5-point star marker on Canvas 2D for year boundaries.
+ */
+function drawVectorStar(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  fillColor: string,
+  strokeColor: string,
+): void {
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  for (let i = 0; i < VECTOR_STAR_POINTS * 2; i++) {
+    const radius = i % 2 === 0 ? VECTOR_STAR_OUTER_RADIUS : VECTOR_STAR_INNER_RADIUS;
+    const angle = (i * Math.PI) / VECTOR_STAR_POINTS - Math.PI / 2;
+    const px = cx + Math.cos(angle) * radius;
+    const py = cy + Math.sin(angle) * radius;
+    if (i === 0) {
+      ctx.moveTo(px, py);
+    } else {
+      ctx.lineTo(px, py);
+    }
+  }
+  ctx.closePath();
+  ctx.fillStyle = fillColor;
+  ctx.fill();
+  ctx.strokeStyle = strokeColor;
+  ctx.lineWidth = 1.15;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+}
+
 function drawHistoricalPeriod(
   ctx: CanvasRenderingContext2D,
   xScale: { getPixelForValue: (val: number) => number },
@@ -186,12 +261,7 @@ function drawHistoricalPeriod(
   const centerX = (xStart + xEnd) / 2;
   const centerY = chartArea.top + 20;
 
-  ctx.setLineDash([]);
-  ctx.fillStyle = '#FFA500';
-  ctx.font = 'bold 20px Arial';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('☼', centerX, centerY);
+  drawVectorSun(ctx, centerX, centerY, '#D97706');
 
   ctx.restore();
 }
@@ -240,12 +310,7 @@ function drawPredictedPeriod(
   const centerX = (xStart + xEnd) / 2;
   const centerY = chartArea.top + 20;
 
-  ctx.setLineDash([]);
-  ctx.fillStyle = '#EA580C';
-  ctx.font = 'bold 20px Arial';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('☼', centerX, centerY);
+  drawVectorSun(ctx, centerX, centerY, '#EA580C');
 
   ctx.restore();
 }
@@ -312,12 +377,7 @@ function drawMergedPeriod(
   const centerX = (xStart + xEnd) / 2;
   const centerY = chartArea.top + 20;
 
-  ctx.setLineDash([]);
-  ctx.fillStyle = '#F59E0B';
-  ctx.font = 'bold 20px Arial';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('☼', centerX, centerY);
+  drawVectorSun(ctx, centerX, centerY, '#F59E0B');
 
   ctx.restore();
 }
@@ -426,10 +486,8 @@ export const newYearMarkerPlugin = {
       ctx.textBaseline = 'middle';
       ctx.fillText(label, x, boxY + boxHeight / 2);
 
-      // Draw star icon at top
-      ctx.fillStyle = '#FFD700'; // Gold
-      ctx.font = 'bold 16px Arial';
-      ctx.fillText('★', x, chartArea.top + 12);
+      // Draw vector star marker at top
+      drawVectorStar(ctx, x, chartArea.top + 12, '#F59E0B', '#B45309');
 
       ctx.restore();
     });

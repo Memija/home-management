@@ -1,7 +1,7 @@
 // Polish landing page translations
 export const landing = {
   LANDING: {
-    BADGE: 'Dostępny Kod Źródłowy · Na Zawsze Darmowe',
+    BADGE: 'Dostępny Kod Źródłowy · Lokalnie i Prywatnie',
     TITLE_LINE_1: 'Twój Dom,',
     TITLE_LINE_2: 'W Pełni Zarządzany.',
     SUBTITLE:
@@ -12,6 +12,13 @@ export const landing = {
     BRAND_LABEL: 'Strona główna Home Management',
     THEME_TOGGLE: 'Przełącz motyw kolorystyczny',
     SCROLL_PROGRESS: 'Postęp przewijania strony',
+    PREVIEW_STAGE_LABEL: 'Interaktywny podgląd zużycia mediów w domu',
+    PREVIEW_PLAY: 'Odtwórz podgląd',
+    PREVIEW_PAUSE: 'Wstrzymaj podgląd',
+    HOME_TYPE_LABEL: 'Typ domu',
+    HOME_TYPE_HOUSE: 'Dom',
+    HOME_TYPE_APARTMENT: 'Mieszkanie',
+    HOME_TYPE_VILLA: 'Willa',
     STATS: {
       FREE: 'Darmowe z Dostępnym Kodem Źródłowym',
       TRACKERS: 'Liczniki Mediów',
@@ -100,7 +107,8 @@ export const landing = {
     },
     CTA: {
       TITLE: 'Gotowy na Przejęcie Kontroli?',
-      SUBTITLE: 'Zacznij zarządzać domem już dziś. To darmowe, prywatne i zawsze takie będzie.',
+      SUBTITLE:
+        'Zacznij zarządzać zużyciem w domu już dziś. Prywatnie, lokalnie i gotowe w kilka sekund.',
       BUTTON: 'Otwórz Aplikację',
     },
     FOOTER: {

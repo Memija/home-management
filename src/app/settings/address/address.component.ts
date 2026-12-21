@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import {
   LucideAngularModule,
+  MapPin,
   Pencil,
   Save,
   X,
@@ -73,18 +74,22 @@ export class AddressComponent {
     {
       titleKey: 'SETTINGS.ADDRESS_HELP_STEP_1_TITLE',
       descriptionKey: 'SETTINGS.ADDRESS_HELP_STEP_1_DESC',
+      icon: MapPin,
     },
     {
       titleKey: 'SETTINGS.ADDRESS_HELP_STEP_2_TITLE',
       descriptionKey: 'SETTINGS.ADDRESS_HELP_STEP_2_DESC',
+      icon: Pencil,
     },
     {
       titleKey: 'SETTINGS.ADDRESS_HELP_STEP_3_TITLE',
       descriptionKey: 'SETTINGS.ADDRESS_HELP_STEP_3_DESC',
+      icon: Save,
     },
     {
       titleKey: 'SETTINGS.ADDRESS_HELP_STEP_4_TITLE',
       descriptionKey: 'SETTINGS.ADDRESS_HELP_STEP_4_DESC',
+      icon: Download,
     },
   ];
 

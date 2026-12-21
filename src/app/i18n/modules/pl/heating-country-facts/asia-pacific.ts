@@ -293,7 +293,7 @@ export const asiaPacificHeatingFacts = {
     'Mongolia ma jedne z najmroźniejszych zim na całej kuli ziemskiej.',
     'Ułan Bator to jedna z najzimniejszych stolic, ze średnią -20°C w styczniu.',
     'Węgiel jest głównym paliwem grzewczym, co powoduje smog zimą.',
-    'Mongolskie domy zużywają średnio 250 kWh/m² na ogrzewanie — światowy rekord.',
+    'Mongolskie domy zużywają średnio 250 kWh/m² na ogrzewanie, co stanowi światowy rekord.',
     'Typowe mongolskie gospodarstwo wydaje 2.000.000-4.000.000 MNT na ogrzewanie rocznie.',
     'Mieszkańcy jurty (ger) używają tradycyjnych pieców na węgiel i nawóz.',
     'Ogrzewanie miejskie służy blokom mieszkalnym w dużych miastach.',

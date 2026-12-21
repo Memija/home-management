@@ -65,23 +65,29 @@
           (click)="selectOption(item.option)"
         >
           <span class="option-label">
-            @if (item.isCurrent) {
-              <lucide-icon [img]="CheckIcon" size="13" class="option-check"></lucide-icon>
-            }
             <span>{{ item.option.label }}</span>
           </span>
-          @if (item.option.badgeLabel) {
-            <span [class]="item.badgeClass">
-              @if (item.option.badgeVariant === 'cold') {
-                <lucide-icon [img]="SnowflakeIcon" size="11"></lucide-icon>
-              } @else if (item.option.badgeVariant === 'warm') {
-                <lucide-icon [img]="FlameIcon" size="11"></lucide-icon>
-              } @else if (item.option.badgeVariant === 'both') {
-                <lucide-icon [img]="DropletsIcon" size="11"></lucide-icon>
-              }
-              <span>{{ item.option.badgeLabel }}</span>
-            </span>
-          }
+          <span class="option-trailing">
+            @if (item.option.badgeLabel) {
+              <span [class]="item.badgeClass">
+                @if (item.option.badgeVariant === 'cold') {
+                  <lucide-icon [img]="SnowflakeIcon" size="11"></lucide-icon>
+                } @else if (item.option.badgeVariant === 'warm') {
+                  <lucide-icon [img]="FlameIcon" size="11"></lucide-icon>
+                } @else if (item.option.badgeVariant === 'both') {
+                  <lucide-icon [img]="DropletsIcon" size="11"></lucide-icon>
+                }
+                <span>{{ item.option.badgeLabel }}</span>
+              </span>
+            }
+            @if (hasCurrentOption()) {
+              <span class="option-check-slot" aria-hidden="true">
+                @if (item.isCurrent) {
+                  <lucide-icon [img]="CheckIcon" size="14" class="option-check"></lucide-icon>
+                }
+              </span>
+            }
+          </span>
         </button>
       }
     </div>

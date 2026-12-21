@@ -1,5 +1,14 @@
 import { Component, ChangeDetectionStrategy, input, output } from '@angular/core';
-import { Baby, LucideAngularModule, Mars, Pencil, Trash2, User, Venus } from 'lucide-angular';
+import {
+  Baby,
+  LucideAngularModule,
+  Mars,
+  Pencil,
+  Trash2,
+  User,
+  Users,
+  Venus,
+} from 'lucide-angular';
 import { HouseholdMember } from '../../../services/household.service';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 
@@ -28,6 +37,7 @@ export class FamilyMemberListComponent {
   protected readonly KidIcon = Baby;
   protected readonly MaleIcon = Mars;
   protected readonly FemaleIcon = Venus;
+  protected readonly UsersIcon = Users;
 
   protected readonly typeKeys = MEMBER_TYPE_KEYS;
   protected readonly genderKeys = MEMBER_GENDER_KEYS;

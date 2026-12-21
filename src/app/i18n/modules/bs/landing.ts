@@ -1,6 +1,6 @@
 export const landing = {
   LANDING: {
-    BADGE: 'Javan Izvorni Kod · Zauvijek Besplatno',
+    BADGE: 'Javan Izvorni Kod · Lokalno i Privatno',
     TITLE_LINE_1: 'Vaš Dom,',
     TITLE_LINE_2: 'Potpuno Upravljan.',
     SUBTITLE:
@@ -11,6 +11,13 @@ export const landing = {
     BRAND_LABEL: 'Home Management Početna',
     THEME_TOGGLE: 'Promijeni temu boja',
     SCROLL_PROGRESS: 'Napredak pomicanja stranice',
+    PREVIEW_STAGE_LABEL: 'Interaktivni pregled potrošnje doma',
+    PREVIEW_PLAY: 'Pokreni pregled',
+    PREVIEW_PAUSE: 'Pauziraj pregled',
+    HOME_TYPE_LABEL: 'Tip doma',
+    HOME_TYPE_HOUSE: 'Kuća',
+    HOME_TYPE_APARTMENT: 'Stan',
+    HOME_TYPE_VILLA: 'Vila',
     STATS: {
       FREE: 'Besplatno i Javan Izvorni Kod',
       TRACKERS: 'Modula Praćenja',
@@ -100,7 +107,7 @@ export const landing = {
     CTA: {
       TITLE: 'Spremni Preuzeti Kontrolu?',
       SUBTITLE:
-        'Počnite upravljati domaćinstvom već danas. Besplatno je, privatno, i uvijek će biti.',
+        'Počnite upravljati potrošnjom doma već danas. Privatno, lokalno i spremno za nekoliko sekundi.',
       BUTTON: 'Otvori Aplikaciju',
     },
     FOOTER: {

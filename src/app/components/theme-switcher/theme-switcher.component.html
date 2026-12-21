@@ -1,0 +1,55 @@
+<div class="theme-switcher-container">
+  <div class="dropdown">
+    <button
+      type="button"
+      class="dropdown-trigger theme-trigger--{{ themeService.currentTheme() }}"
+      (click)="toggleDropdown()"
+      title="{{ triggerTitle() }}"
+      aria-label="{{ triggerTitle() }}"
+      aria-haspopup="menu"
+      [attr.aria-expanded]="isDropdownOpen()"
+    >
+      <lucide-icon [img]="activeIcon()" [size]="16" class="trigger-icon" aria-hidden="true" />
+      <lucide-icon
+        [img]="ChevronDownIcon"
+        [size]="13"
+        class="chevron"
+        [class.open]="isDropdownOpen()"
+        aria-hidden="true"
+      />
+    </button>
+
+    <div
+      class="dropdown-menu"
+      [class.show]="isDropdownOpen()"
+      role="menu"
+      aria-label="{{ 'SETTINGS.THEME_LABEL' | translate }}"
+    >
+      @for (option of themeOptions; track option.id) {
+        <button
+          type="button"
+          class="dropdown-item theme-option--{{ option.id }}"
+          [class.active]="themeService.currentTheme() === option.id"
+          (click)="selectTheme(option.id)"
+          role="menuitemradio"
+          aria-checked="false"
+          [attr.aria-checked]="themeService.currentTheme() === option.id"
+        >
+          <span class="theme-option-main">
+            <span class="theme-swatch {{ option.swatchClass }}" aria-hidden="true"></span>
+            <lucide-icon
+              [img]="option.icon"
+              [size]="15"
+              class="theme-item-icon"
+              aria-hidden="true"
+            />
+            <span class="theme-name">{{ option.labelKey | translate }}</span>
+          </span>
+          @if (themeService.currentTheme() === option.id) {
+            <lucide-icon [img]="CheckIcon" [size]="15" class="check-icon" aria-hidden="true" />
+          }
+        </button>
+      }
+    </div>
+  </div>
+</div>

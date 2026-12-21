@@ -1,0 +1,17 @@
+<div
+  class="blueprint-home-switcher"
+  role="group"
+  [attr.aria-label]="'LANDING.HOME_TYPE_LABEL' | translate"
+>
+  @for (home of homeTypes; track home.id) {
+    <button
+      type="button"
+      class="home-type-btn"
+      [class.active]="activeHome() === home.id"
+      [attr.aria-pressed]="activeHome() === home.id"
+      (click)="selectHome(home.id)"
+    >
+      {{ home.labelKey | translate }}
+    </button>
+  }
+</div>

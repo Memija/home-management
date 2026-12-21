@@ -1,7 +1,7 @@
 // Indonesian landing page translations
 export const landing = {
   LANDING: {
-    BADGE: 'Kode Sumber Tersedia · Gratis Selamanya',
+    BADGE: 'Kode Sumber Tersedia · Lokal & Privat',
     TITLE_LINE_1: 'Rumah Anda,',
     TITLE_LINE_2: 'Terkelola Sepenuhnya.',
     SUBTITLE:
@@ -12,6 +12,13 @@ export const landing = {
     BRAND_LABEL: 'Beranda Home Management',
     THEME_TOGGLE: 'Ganti tema warna',
     SCROLL_PROGRESS: 'Kemajuan gulir halaman',
+    PREVIEW_STAGE_LABEL: 'Pratinjau interaktif konsumsi rumah',
+    PREVIEW_PLAY: 'Putar pratinjau',
+    PREVIEW_PAUSE: 'Jeda pratinjau',
+    HOME_TYPE_LABEL: 'Tipe rumah',
+    HOME_TYPE_HOUSE: 'Rumah',
+    HOME_TYPE_APARTMENT: 'Apartemen',
+    HOME_TYPE_VILLA: 'Vila',
     STATS: {
       FREE: 'Gratis dan Kode Sumber Tersedia',
       TRACKERS: 'Pelacak Utilitas',
@@ -98,7 +105,7 @@ export const landing = {
     CTA: {
       TITLE: 'Siap untuk Mengambil Kendali?',
       SUBTITLE:
-        'Mulai mengelola konsumsi rumah Anda hari ini. Gratis, pribadi, dan akan selalu begitu.',
+        'Mulai mengelola konsumsi rumah Anda hari ini. Privat, lokal, dan siap digunakan dalam hitungan detik.',
       BUTTON: 'Buka Aplikasi',
     },
     FOOTER: {

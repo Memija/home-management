@@ -36,7 +36,7 @@ export const contact = {
     HELP_TITLE: 'So kontaktieren Sie uns',
     HELP_STEP_1_TITLE: 'Warum uns kontaktieren?',
     HELP_STEP_1_DESC:
-      'Schreiben Sie uns aus jedem Grund! 🐛 Fehler melden, 💡 neue Funktion anfragen, ⭐ Lob geben oder 📝 konstruktive Rückmeldung teilen.',
+      'Schreiben Sie uns aus jedem Grund! Fehler melden, neue Funktion anfragen, Lob geben oder konstruktive Rückmeldung teilen.',
     HELP_STEP_2_TITLE: 'Ihre Daten eingeben',
     HELP_STEP_2_DESC:
       'Geben Sie Ihren Namen und Ihre E-Mail-Adresse ein, damit wir direkt auf Ihre Anfrage antworten können.',

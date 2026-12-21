@@ -1,0 +1,33 @@
+<section class="community-cta" aria-labelledby="community-cta-heading">
+  <div class="community-cta-content">
+    <div class="community-cta-icon" aria-hidden="true">
+      <lucide-icon [img]="HeartIcon" [size]="20"></lucide-icon>
+    </div>
+    <div class="community-cta-copy">
+      <h2 id="community-cta-heading">{{ titleKey() | translate }}</h2>
+      <p>{{ textKey() | translate }}</p>
+    </div>
+  </div>
+
+  <div class="community-cta-actions">
+    <a
+      [href]="githubUrl"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="cta-btn cta-btn--secondary"
+    >
+      <span>{{ 'FOOTER.CONTRIBUTE' | translate }}</span>
+      <lucide-icon [img]="ArrowUpRightIcon" [size]="15" aria-hidden="true"></lucide-icon>
+    </a>
+    <button type="button" class="cta-btn cta-btn--primary" (click)="openSupportModal()">
+      <lucide-icon [img]="HeartIcon" [size]="15" aria-hidden="true"></lucide-icon>
+      <span>{{ 'FOOTER.SUPPORT_PROJECT' | translate }}</span>
+    </button>
+  </div>
+</section>
+
+@defer (when showSupportModal()) {
+  @if (showSupportModal()) {
+    <app-support-modal (closeModal)="closeSupportModal()"></app-support-modal>
+  }
+}

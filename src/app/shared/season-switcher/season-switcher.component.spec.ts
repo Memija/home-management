@@ -96,21 +96,24 @@ describe('SeasonSwitcherComponent', () => {
     expect(mockSeasonService.nextSeason).toHaveBeenCalled();
   });
 
-  it('should display the correct emoji for summer', () => {
+  it('should display bespoke SVG icons for summer', () => {
     currentSeasonSignal.set('summer');
     fixture.detectChanges();
 
-    const emojis = fixture.debugElement.queryAll(By.css('.season-emoji'));
-    expect(emojis).toHaveLength(2);
-    expect(emojis[0].nativeElement.textContent.trim()).toBe('☀️');
+    const icons = fixture.debugElement.queryAll(By.css('.season-icon'));
+    expect(icons).toHaveLength(2);
+    expect(icons[0].nativeElement.classList.contains('season-icon--summer')).toBe(true);
+    expect(icons[0].nativeElement.querySelector('svg.brand-svg')).toBeTruthy();
   });
 
-  it('should display the correct emoji for winter (edge case verifying mapping)', () => {
+  it('should display bespoke SVG icons for winter (edge case verifying mapping)', () => {
     currentSeasonSignal.set('winter');
     fixture.detectChanges();
 
-    const emojis = fixture.debugElement.queryAll(By.css('.season-emoji'));
-    expect(emojis[0].nativeElement.textContent.trim()).toBe('❄️');
+    const icons = fixture.debugElement.queryAll(By.css('.season-icon'));
+    expect(icons).toHaveLength(2);
+    expect(icons[0].nativeElement.classList.contains('season-icon--winter')).toBe(true);
+    expect(icons[0].nativeElement.querySelector('svg.brand-svg')).toBeTruthy();
 
     // Check translated text output relies on current season
     const nameEl = fixture.debugElement.query(By.css('.season-name'));

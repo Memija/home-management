@@ -19,7 +19,7 @@ export const middleEastFacts = {
   // UAE
   AE: [
     'ZEA posiadają jedne z największych na świecie zakładów odsalania.',
-    'Mieszkaniec ZEA zużywa średnio 500 litrów wody dziennie — jeden z najwyższych wyników.',
+    'Mieszkaniec ZEA zużywa średnio 500 litrów wody dziennie, co jest jednym z najwyższych wyników.',
     'Dubaj recyklinguje 100% swojej wody ściekowej do nawadniania parków.',
     'ZEA są pionierami technologii "zasiewania chmur" (cloud seeding).',
     'Palma Jumeirah v Dubaju to sztuczna wyspa stworzona w całości w otoczeniu wody.',
@@ -66,7 +66,7 @@ export const middleEastFacts = {
 
   // Israel
   IL: [
-    'Izrael jest światowym liderem w recyklingu wody — odzyskuje 90% ścieków!',
+    'Izrael jest światowym liderem w recyklingu wody, odzyskując 90% ścieków!',
     'Woda odsolona z Morza Śródziemnego dostarcza 80% wody pitnej w Izraelu.',
     'Izraelscy inżynierowie wynaleźli nawadnianie kropelkowe w latach 60. XX wieku.',
     'Morze Martwe w Izraelu to najbardziej słone jezioro świata.',

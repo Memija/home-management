@@ -20,7 +20,7 @@ export const americasHeatingFacts = {
   CA: [
     'Kanada ma jedne z najmroźniejszych zim, wymagające intensywnego ogrzewania.',
     'Gaz ziemny ogrzewa 47% kanadyjskich domów.',
-    'Kanadyjskie domy zużywają średnio 200 kWh/m² na ogrzewanie — to jeden z najwyższych wyników na świecie.',
+    'Kanadyjskie domy zużywają średnio 200 kWh/m² na ogrzewanie, co jest jednym z najwyższych wyników na świecie.',
     'Typowe kanadyjskie gospodarstwo domowe wydaje 2.500-3.500 CAD na ogrzewanie rocznie.',
     'Ogrzewanie drewnem i peletem jest powszechne na obszarach wiejskich Kanady.',
     'Kolumbia Brytyjska ma wysokie zużycie ogrzewania elektrycznego dzięki hydroenergii.',
@@ -36,7 +36,7 @@ export const americasHeatingFacts = {
   MX: [
     'Meksykańskie domy zazwyczaj potrzebują minimalnego ogrzewania ze względu na ciepły klimat.',
     'Północny Meksyk ma mroźne zimy wymagające stosowania ogrzewania.',
-    'Meksykańskie domy zużywają średnio 20 kWh/m² na ogrzewanie — to jedne z najniższych wartości.',
+    'Meksykańskie domy zużywają średnio 20 kWh/m² na ogrzewanie, co należy do najniższych wartości.',
     'Typowe meksykańskie gospodarstwo domowe wydaje 2.000-5.000 MXN na ogrzewanie rocznie.',
     'LPG jest powszechny do gotowania i ogrzewania wody w Meksyku.',
     'Grzejniki elektryczne są używane podczas krótkich okresów chłodu.',

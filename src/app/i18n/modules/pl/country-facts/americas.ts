@@ -19,7 +19,7 @@ export const americasFacts = {
   // Canada
   CA: [
     'Kanada posiada 20% zasobów wody słodkiej na świecie!',
-    'W kraju znajduje się 2 miliony jezior — więcej niż we wszystkich innych krajach razem wziętych.',
+    'W kraju znajduje się 2 miliony jezior, więcej niż we wszystkich innych krajach razem wziętych.',
     'Kanadyjczycy zużywają 274 litry na osobę dziennie.',
     'Wodospad Niagara przepływa z prędkością 750.000 galonów wody na sekundę.',
     'Kanada posiada najdłuższą linię brzegową na świecie o długości 243.042 km.',

@@ -14,6 +14,7 @@ import { AddressComponent } from './address/address.component';
 import { FamilyComponent } from './family/family.component';
 import { ExcelSettingsComponent } from './excel-settings/excel-settings.component';
 import { StorageSettingsComponent } from './storage-settings/storage-settings.component';
+import { AppearanceSettingsComponent } from './appearance-settings/appearance-settings.component';
 import { DemoWizardComponent } from '../shared/demo-wizard/demo-wizard.component';
 import { DemoTourComponent } from '../shared/demo-tour/demo-tour.component';
 import { DEMO_WIZARD_STEPS, DEMO_TOUR_STEPS } from './settings.constants';
@@ -33,6 +34,7 @@ interface ComponentWithUnsavedChanges {
     AddressComponent,
     FamilyComponent,
     StorageSettingsComponent,
+    AppearanceSettingsComponent,
     ExcelSettingsComponent,
     DemoWizardComponent,
     DemoTourComponent,

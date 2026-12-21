@@ -2,11 +2,12 @@ import { Component, ChangeDetectionStrategy, computed, inject } from '@angular/c
 import { LucideAngularModule, ChevronLeft, ChevronRight } from 'lucide-angular';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { SeasonService, Season } from '../../services/season.service';
+import { BrandIconComponent, type BrandIconName } from '../brand-icon/brand-icon.component';
 
 @Component({
   selector: 'app-season-switcher',
   standalone: true,
-  imports: [LucideAngularModule, TranslatePipe],
+  imports: [LucideAngularModule, TranslatePipe, BrandIconComponent],
   templateUrl: './season-switcher.component.html',
   styleUrl: './season-switcher.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -17,16 +18,16 @@ export class SeasonSwitcherComponent {
   protected readonly ChevronLeftIcon = ChevronLeft;
   protected readonly ChevronRightIcon = ChevronRight;
 
-  /** Season emoji for visual flair */
-  protected readonly seasonEmojis: Record<Season, string> = {
-    spring: '🌸',
-    summer: '☀️',
-    autumn: '🍂',
-    winter: '❄️',
+  /** Maps each season to its bespoke BrandIcon vector emblem */
+  protected readonly seasonIcons: Readonly<Record<Season, BrandIconName>> = {
+    spring: 'spring',
+    summer: 'summer',
+    autumn: 'autumn',
+    winter: 'winter',
   };
 
-  protected readonly seasonEmoji = computed(
-    () => this.seasonEmojis[this.seasonService.currentSeason()],
+  protected readonly seasonIcon = computed<BrandIconName>(
+    () => this.seasonIcons[this.seasonService.currentSeason()],
   );
   protected readonly seasonNameKey = computed(
     () => `SEASONS.${this.seasonService.currentSeason().toUpperCase()}.NAME`,
@@ -41,9 +42,5 @@ export class SeasonSwitcherComponent {
 
   protected nextSeason(): void {
     this.seasonService.nextSeason();
-  }
-
-  protected getSeasonEmoji(): string {
-    return this.seasonEmoji();
   }
 }

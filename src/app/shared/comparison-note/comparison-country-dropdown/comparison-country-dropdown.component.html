@@ -1,0 +1,125 @@
+<div class="country-dropdown-root" [class.disabled]="disabled()">
+  <button
+    #triggerButton
+    type="button"
+    class="dropdown-trigger"
+    [class.open]="isOpen()"
+    [id]="triggerId()"
+    [disabled]="disabled()"
+    (click)="toggleDropdown()"
+    (keydown)="onTriggerKeydown($event)"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="listboxId()"
+    [attr.aria-labelledby]="labelId()"
+  >
+    @if (selectedOption(); as current) {
+      <span class="flag-frame" aria-hidden="true">
+        <img
+          [src]="current.flagUrl"
+          [alt]="flagAlt()"
+          [title]="flagAlt()"
+          width="22"
+          height="15"
+          class="country-flag"
+        />
+      </span>
+      <span class="trigger-name">{{ current.name }}</span>
+      <span class="trigger-metric">{{ current.averageLabel }}</span>
+    }
+    <lucide-icon
+      [img]="ChevronDownIcon"
+      [size]="14"
+      class="chevron"
+      [class.open]="isOpen()"
+      aria-hidden="true"
+    ></lucide-icon>
+  </button>
+
+  @if (isOpen()) {
+    <div
+      class="country-dropdown-panel open"
+      (keydown)="onPanelKeydown($event)"
+      role="dialog"
+      aria-label="{{ 'CHART.COMPARE_WITH' | translate }}"
+      [attr.aria-labelledby]="labelId()"
+    >
+      <div class="search-bar">
+        <lucide-icon
+          [img]="SearchIcon"
+          [size]="14"
+          class="search-icon"
+          aria-hidden="true"
+        ></lucide-icon>
+        <input
+          #searchInput
+          type="text"
+          class="search-input"
+          [id]="searchInputId()"
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+          placeholder="{{ 'SETTINGS.SEARCH_COUNTRY' | translate }}"
+          title="{{ 'SETTINGS.SEARCH_COUNTRY' | translate }}"
+          aria-label="{{ 'SETTINGS.SEARCH_COUNTRY' | translate }}"
+          autocomplete="off"
+        />
+        @if (searchQuery()) {
+          <button
+            type="button"
+            class="clear-search-btn"
+            (click)="clearSearch()"
+            aria-label="{{ 'ACTIONS.CLOSE' | translate }}"
+            title="{{ 'ACTIONS.CLOSE' | translate }}"
+          >
+            <lucide-icon [img]="ClearIcon" [size]="13" aria-hidden="true"></lucide-icon>
+          </button>
+        }
+      </div>
+
+      <div
+        class="options-list"
+        [id]="listboxId()"
+        role="listbox"
+        aria-label="{{ 'CHART.COMPARE_WITH' | translate }}"
+        [attr.aria-labelledby]="labelId()"
+      >
+        @if (filteredOptions().length === 0) {
+          <div class="empty-results">{{ 'SEO.BENCHMARKS.NO_RESULTS' | translate }}</div>
+        } @else {
+          @for (country of filteredOptions(); track country.code; let i = $index) {
+            <button
+              type="button"
+              class="country-option"
+              role="option"
+              [attr.data-index]="i"
+              [class.active]="country.codeLower === selectedCodeLower()"
+              [class.highlighted]="i === highlightedIndex()"
+              [attr.aria-selected]="country.codeLower === selectedCodeLower()"
+              (click)="selectOption(country)"
+              (mouseenter)="highlightedIndex.set(i)"
+            >
+              <span class="flag-frame" aria-hidden="true">
+                <img
+                  [src]="country.flagUrl"
+                  alt=""
+                  width="22"
+                  height="15"
+                  loading="lazy"
+                  decoding="async"
+                  class="country-flag"
+                />
+              </span>
+              <span class="option-name">{{ country.name }}</span>
+              <span class="option-metric">{{ country.averageLabel }}</span>
+              <span class="option-check" aria-hidden="true">
+                @if (country.codeLower === selectedCodeLower()) {
+                  <lucide-icon [img]="CheckIcon" [size]="14"></lucide-icon>
+                }
+              </span>
+            </button>
+          }
+        }
+      </div>
+    </div>
+  }
+</div>

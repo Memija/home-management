@@ -7,7 +7,6 @@ import {
   computed,
   inject,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { LanguageService } from '../../services/language.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import {
@@ -25,12 +24,14 @@ import {
   type MeterField,
   type MeterReadingOutput,
 } from '../meter-reader-modal/meter-reader-modal.component';
+import { NumberInputComponent } from '../number-input/number-input.component';
 
 export interface ConsumptionField {
   key: string;
   label: string;
   value: number | null;
   icon?: LucideIconData;
+  unit?: string;
 }
 
 export interface ConsumptionGroup {
@@ -43,8 +44,6 @@ export interface ConsumptionData {
   date: string;
   fields: Record<string, number>;
 }
-
-const DISALLOWED_NUMBER_KEYS = new Set(['-', '+', 'e', 'E', '.', ',']);
 
 interface GroupsEvaluation {
   fields: Record<string, number>;
@@ -121,12 +120,12 @@ function evaluateGroups(groups: ConsumptionGroup[]): GroupsEvaluation {
   selector: 'app-consumption-input',
   standalone: true,
   imports: [
-    FormsModule,
     TranslatePipe,
     LucideAngularModule,
     DatePickerComponent,
     HelpModalComponent,
     MeterReaderModalComponent,
+    NumberInputComponent,
   ],
   templateUrl: './consumption-input.component.html',
   styleUrl: './consumption-input.component.scss',
@@ -195,6 +194,9 @@ export class ConsumptionInputComponent {
       transform: (val) => val || 'HOME.INCOMPLETE_ROOM_ERROR',
     },
   );
+  readonly unit = input<string, string | null | undefined>('', {
+    transform: (val) => val || '',
+  });
 
   // State
   protected readonly errorMessage = signal<string | null>(null);
@@ -226,31 +228,6 @@ export class ConsumptionInputComponent {
       value = null;
     }
     this.fieldChange.emit({ key, value });
-  }
-
-  protected onKeyDown(event: KeyboardEvent) {
-    // Prevent typing minus, plus, 'e', decimal point and comma
-    if (DISALLOWED_NUMBER_KEYS.has(event.key)) {
-      event.preventDefault();
-    }
-  }
-
-  protected onInput(event: Event) {
-    // Handle all input methods (typing, pasting, etc.)
-    const inputEl = event.target as HTMLInputElement;
-
-    // Remove any non-numeric characters (except keeping empty string)
-    // This catches pastings with disallowed chars
-    if (inputEl.value) {
-      inputEl.value = inputEl.value.replace(/\D/g, '');
-    }
-
-    const value = Number.parseFloat(inputEl.value);
-
-    // If the value is negative, clear it immediately (double safety)
-    if (value < 0) {
-      inputEl.value = '';
-    }
   }
 
   private getSaveValidationError(evaluation: GroupsEvaluation): string | null {

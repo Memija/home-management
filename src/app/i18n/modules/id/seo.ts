@@ -77,6 +77,10 @@ export const seo = {
     NOT_FOUND: {
       TITLE: 'Halaman Tidak Ditemukan',
       DESCRIPTION: 'Halaman yang Anda cari tidak ada atau telah dipindahkan.',
+      STATION_WATER: 'Meteran Air · Saluran Utama',
+      STATION_HEATING: 'Meteran Pemanas · Ruang Tamu',
+      STATION_ELECTRICITY: 'Panel Listrik · Lorong',
+      SIGNAL_LOST: 'Rute tidak ditemukan',
     },
   },
 };

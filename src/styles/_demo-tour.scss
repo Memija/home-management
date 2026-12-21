@@ -177,11 +177,13 @@
   .tour-nav-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.3rem;
     padding: 0.4rem 0.9rem;
     border-radius: 8px;
     font-size: 0.82rem;
     font-weight: 600;
+    line-height: 1.2;
     cursor: pointer;
     transition:
       background 0.15s ease,

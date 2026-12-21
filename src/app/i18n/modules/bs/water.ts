@@ -32,7 +32,7 @@ export const water = {
       SETTINGS_TITLE: 'Dodatni vodomjeri',
       SETTINGS_DESCRIPTION: 'Dodajte dodatne vodomjere pored kuhinje i kupatila.',
       BUILTIN_NOTE: 'Uključeno po defaultu',
-      EMPTY_HINT: 'Još nema dodatnih vodomjera — odaberite predložak ili dodajte svoj:',
+      EMPTY_HINT: 'Još nema dodatnih vodomjera. Odaberite predložak ili dodajte svoj:',
       NAME_PLACEHOLDER: 'Naziv vodomjera (npr. Veš mašina)',
       TYPE_LABEL: 'Vrsta vodomjera',
       MODE_COLD: 'Hladna',

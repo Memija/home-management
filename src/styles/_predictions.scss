@@ -4,20 +4,23 @@
 @use 'predictions-breakdown';
 
 .predictions-section {
-  max-width: 800px;
-  margin: 2rem auto;
-  padding: 1.5rem;
-  border-radius: 12px;
+  max-width: 1080px;
+  margin: 1.75rem auto;
+  padding: 1.5rem 1.75rem;
+  border-radius: 18px;
   background: var(--card-bg);
-  box-shadow: var(--shadow);
-  scroll-margin-top: 220px;
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-specular), var(--shadow-card);
+  scroll-margin-top: 140px;
   transition:
-    background 0.3s ease,
-    box-shadow 0.3s ease;
-  border-left: 4px solid var(--accent);
+    background-color 0.25s ease,
+    border-color 0.2s ease,
+    box-shadow 0.25s ease;
 
   @media (max-width: 768px) {
-    scroll-margin-top: 160px;
+    scroll-margin-top: 120px;
+    padding: 1.25rem;
+    border-radius: 16px;
   }
 }
 
@@ -32,14 +35,15 @@
 }
 
 .header-icon {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   border-radius: 12px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--accent-light), var(--accent-muted));
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
   color: var(--accent);
 }
 
@@ -141,7 +145,6 @@
   > lucide-icon:first-child {
     flex-shrink: 0;
     margin-top: 1px;
-    animation: spin 8s linear infinite;
   }
 
   > span:not(.info-tooltip-container) {
@@ -270,13 +273,11 @@ button.prediction-card {
     top: 0;
     left: 0;
     right: 0;
-    height: 3px;
+    height: 2px;
     border-radius: 12px 12px 0 0;
     opacity: 0;
-    transition:
-      opacity 0.3s ease,
-      height 0.3s ease;
-    background: linear-gradient(90deg, var(--accent-grad-a), var(--accent-grad-b));
+    transition: opacity 0.2s ease;
+    background: var(--accent);
   }
 
   &.active {
@@ -286,12 +287,10 @@ button.prediction-card {
 
     &::before {
       opacity: 1;
-      height: 4px;
     }
   }
 
   &:hover {
-    transform: translateY(-3px);
     box-shadow: var(--shadow-card-hover);
     border-color: var(--accent);
 

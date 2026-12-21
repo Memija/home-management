@@ -1,6 +1,9 @@
-<div class="section family-section">
+<section class="section-card family-section">
   <div class="title-with-help">
     <div class="title-group">
+      <div class="section-icon" aria-hidden="true">
+        <lucide-icon [img]="UsersIcon" [size]="18"></lucide-icon>
+      </div>
       <h2>{{ 'SETTINGS.FAMILY_TITLE' | translate }}</h2>
       <span class="member-count-badge" [class.max-reached]="isAtMaxMembers()">
         {{ isEditing() ? draftMembers().length : safeMembers().length }} / {{ MAX_FAMILY_MEMBERS }}
@@ -13,12 +16,17 @@
       title="{{ 'SETTINGS.FAMILY_HELP_TITLE' | translate }}"
       aria-label="{{ 'SETTINGS.FAMILY_HELP_TITLE' | translate }}"
     >
-      <lucide-icon [img]="HelpIcon" size="20"></lucide-icon>
+      <lucide-icon [img]="HelpIcon" [size]="18"></lucide-icon>
     </button>
   </div>
 
   @if (showSaveConfirmation()) {
-    <div class="success-message">✓ {{ 'SETTINGS.FAMILY_SAVED' | translate }}</div>
+    <div class="success-message" role="status">
+      <span class="success-badge" aria-hidden="true">
+        <lucide-icon [img]="CheckIcon" [size]="13"></lucide-icon>
+      </span>
+      <span>{{ 'SETTINGS.FAMILY_SAVED' | translate }}</span>
+    </div>
   }
 
   @if (!isEditing()) {
@@ -33,7 +41,7 @@
     ></app-family-member-list>
 
     <!-- Action buttons for read-only view -->
-    <div class="button-group">
+    <div class="button-group family-actions">
       <button
         type="button"
         class="add-btn"
@@ -50,30 +58,32 @@
             : ('SETTINGS.ADD_MEMBER' | translate)
         }}"
       >
-        <lucide-icon [img]="AddIcon" size="15"></lucide-icon>
+        <lucide-icon [img]="AddIcon" [size]="16"></lucide-icon>
         <span class="btn-text">{{ 'SETTINGS.ADD_MEMBER' | translate }}</span>
       </button>
-      <button
-        type="button"
-        class="export-btn"
-        (click)="exportFamily()"
-        [disabled]="safeMembers().length === 0"
-        title="{{ 'SETTINGS.EXPORT_FAMILY' | translate }}"
-        aria-label="{{ 'SETTINGS.EXPORT_FAMILY' | translate }}"
-      >
-        <lucide-icon [img]="ExportIcon" size="16"></lucide-icon>
-        <span class="btn-text">{{ 'SETTINGS.EXPORT_FAMILY' | translate }}</span>
-      </button>
-      <button
-        type="button"
-        class="import-btn"
-        (click)="importFamily()"
-        title="{{ 'SETTINGS.IMPORT_FAMILY' | translate }}"
-        aria-label="{{ 'SETTINGS.IMPORT_FAMILY' | translate }}"
-      >
-        <lucide-icon [img]="ImportIcon" size="16"></lucide-icon>
-        <span class="btn-text">{{ 'SETTINGS.IMPORT_FAMILY' | translate }}</span>
-      </button>
+      <div class="secondary-actions">
+        <button
+          type="button"
+          class="export-btn"
+          (click)="exportFamily()"
+          [disabled]="safeMembers().length === 0"
+          title="{{ 'SETTINGS.EXPORT_FAMILY' | translate }}"
+          aria-label="{{ 'SETTINGS.EXPORT_FAMILY' | translate }}"
+        >
+          <lucide-icon [img]="ExportIcon" [size]="16"></lucide-icon>
+          <span class="btn-text">{{ 'SETTINGS.EXPORT_FAMILY' | translate }}</span>
+        </button>
+        <button
+          type="button"
+          class="import-btn"
+          (click)="importFamily()"
+          title="{{ 'SETTINGS.IMPORT_FAMILY' | translate }}"
+          aria-label="{{ 'SETTINGS.IMPORT_FAMILY' | translate }}"
+        >
+          <lucide-icon [img]="ImportIcon" [size]="16"></lucide-icon>
+          <span class="btn-text">{{ 'SETTINGS.IMPORT_FAMILY' | translate }}</span>
+        </button>
+      </div>
     </div>
   } @else {
     <!-- ============================================ -->
@@ -129,7 +139,7 @@
       </button>
     </div>
   }
-</div>
+</section>
 
 <!-- ============================================ -->
 <!-- EDIT MEMBER MODAL -->
@@ -143,9 +153,11 @@
       (keydown.escape)="cancelEditMember()"
     >
       <div class="modal-content member-modal-content">
-        <div class="modal-header">
+        <div class="modal-header modal-header-premium">
           <div class="modal-title-with-icon">
-            <lucide-icon [img]="EditIcon" size="20" class="header-icon"></lucide-icon>
+            <span class="modal-header-chip" aria-hidden="true">
+              <lucide-icon [img]="EditIcon" [size]="18"></lucide-icon>
+            </span>
             <h3>
               {{ 'SETTINGS.EDIT_MEMBER' | translate }}: {{ memberToEdit.name }}
               {{ memberToEdit.surname }}
@@ -158,7 +170,7 @@
             title="{{ 'SETTINGS.CANCEL' | translate }}"
             aria-label="{{ 'SETTINGS.CANCEL' | translate }}"
           >
-            &times;
+            <lucide-icon [img]="CancelIcon" [size]="18"></lucide-icon>
           </button>
         </div>
 

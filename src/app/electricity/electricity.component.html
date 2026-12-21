@@ -65,7 +65,12 @@
   } @else if (displayMode() === 'total' && electricityFact()) {
     <div class="notification-card notification-card--info">
       <div class="notification-content">
-        <lucide-icon [img]="LightbulbIcon" class="notification-cat"></lucide-icon>
+        <lucide-icon
+          [img]="LightbulbIcon"
+          [size]="20"
+          class="notification-icon"
+          aria-hidden="true"
+        ></lucide-icon>
         <div class="notification-text">
           <strong>{{ electricityFact()!.title }}</strong>
           <p>{{ electricityFact()!.message }}</p>
@@ -77,8 +82,9 @@
           class="refresh-btn"
           (click)="refreshFact()"
           title="{{ 'CHART.NEW_FACT' | translate }}"
+          aria-label="{{ 'CHART.NEW_FACT' | translate }}"
         >
-          ↻
+          <lucide-icon [img]="RefreshCwIcon" [size]="15" aria-hidden="true"></lucide-icon>
         </button>
       </div>
     </div>
@@ -167,6 +173,7 @@
       [editingMode]="!!editingRecord()"
       [dateExists]="dateExists()"
       [helpSteps]="helpSteps"
+      [unit]="'ELECTRICITY.UNIT' | translate"
       [helpTitleKey]="'ELECTRICITY.RECORD_HELP_TITLE'"
       [noValuesErrorKey]="'ELECTRICITY.PARTIAL_INPUT_ERROR'"
       [incompleteRoomErrorKey]="'ELECTRICITY.INCOMPLETE_INPUT_ERROR'"

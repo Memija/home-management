@@ -53,13 +53,13 @@
   transition: border-color 0.15s ease;
 
   &:hover {
-    border-color: #2dd4bf;
+    border-color: var(--theme-primary);
     color: var(--text-primary);
   }
 
   &.active {
-    background: linear-gradient(135deg, #0f766e, #0369a1);
-    color: #ffffff;
+    background: var(--brand-ink);
+    color: var(--brand-ink-contrast);
     border-color: transparent;
   }
 }
@@ -79,8 +79,8 @@
 :host-context([data-household-size='5'])
   .size-buttons:not([data-hydrated])
   .size-btn[data-size='5'] {
-  background: linear-gradient(135deg, #0f766e, #0369a1);
-  color: #ffffff;
+  background: var(--brand-ink);
+  color: var(--brand-ink-contrast);
   border-color: transparent;
 }
 

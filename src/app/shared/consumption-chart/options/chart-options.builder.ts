@@ -82,12 +82,12 @@ function isMobileViewport(): boolean {
 
 function createLabelReplacements(languageService: LanguageService): CompiledLabelReplacement[] {
   const rawPairs: [string, string][] = [
-    [languageService.translate('CHART.CONSUMPTION_PREDICTION'), '🔮'],
-    [languageService.translate('CHART.TRENDLINE'), '📈'],
-    [languageService.translate('CHART.COUNTRY_AVERAGE'), '🌐'],
-    [languageService.translate('CHART.PAST_FORECAST'), '🎯'],
-    [languageService.translate('CHART.INCREMENTAL_CONSUMPTION'), '📅'],
-    [languageService.translate('CHART.DISPLAY_MODE_INCREMENTAL'), '📅'],
+    [languageService.translate('CHART.CONSUMPTION_PREDICTION'), '~'],
+    [languageService.translate('CHART.TRENDLINE'), '→'],
+    [languageService.translate('CHART.COUNTRY_AVERAGE'), 'Ø'],
+    [languageService.translate('CHART.PAST_FORECAST'), '◎'],
+    [languageService.translate('CHART.INCREMENTAL_CONSUMPTION'), 'Δ'],
+    [languageService.translate('CHART.DISPLAY_MODE_INCREMENTAL'), 'Δ'],
     [languageService.translate('CHART.TOTAL_WEEKLY_CONSUMPTION'), '∑'],
     [languageService.translate('CHART.DISPLAY_MODE_TOTAL'), '∑'],
     [languageService.translate('CHART.TOTAL_CONSUMPTION'), '∑'],

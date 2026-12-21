@@ -1,7 +1,22 @@
 import { Injectable, signal, inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 
-export type Theme = 'light' | 'dark' | 'system';
+export type Theme = 'light' | 'sand' | 'dark' | 'system';
+export type ResolvedTheme = 'light' | 'sand' | 'dark';
+
+export const THEME_ORDER: readonly Theme[] = ['light', 'sand', 'dark', 'system'];
+
+export const THEME_LABEL_KEYS: Readonly<Record<Theme, string>> = {
+  light: 'SETTINGS.THEME_LIGHT',
+  sand: 'SETTINGS.THEME_SAND',
+  dark: 'SETTINGS.THEME_DARK',
+  system: 'SETTINGS.THEME_SYSTEM',
+};
+
+export function getNextTheme(current: Theme): Theme {
+  const currentIndex = THEME_ORDER.indexOf(current);
+  return THEME_ORDER[(currentIndex + 1) % THEME_ORDER.length];
+}
 
 /** Storage key for user's preferred theme (hm = homemanagement) */
 const THEME_STORAGE_KEY = 'hm_theme';
@@ -20,8 +35,8 @@ export class ThemeService {
   /** Current theme preference */
   readonly currentTheme = signal<Theme>(this.getStoredTheme());
 
-  /** Resolved theme (light or dark based on system preference if 'system' is selected) */
-  readonly resolvedTheme = signal<'light' | 'dark'>(this.resolveTheme(this.currentTheme()));
+  /** Resolved theme (light, sand, or dark; resolves system preference when 'system' is selected) */
+  readonly resolvedTheme = signal<ResolvedTheme>(this.resolveTheme(this.currentTheme()));
 
   constructor() {
     if (this.mediaQuery) {
@@ -44,7 +59,7 @@ export class ThemeService {
     if (!this.isBrowser) return 'system';
 
     const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === 'light' || stored === 'dark' || stored === 'system') {
+    if (stored === 'light' || stored === 'sand' || stored === 'dark' || stored === 'system') {
       return stored;
     }
 
@@ -55,7 +70,7 @@ export class ThemeService {
   /**
    * Resolve the actual theme based on preference and system settings
    */
-  private resolveTheme(theme: Theme): 'light' | 'dark' {
+  private resolveTheme(theme: Theme): ResolvedTheme {
     if (theme === 'system') {
       if (!this.isBrowser) return 'light';
       const mq =
@@ -73,7 +88,7 @@ export class ThemeService {
    */
   private handleSystemThemeChange(event: MediaQueryListEvent): void {
     if (this.currentTheme() === 'system') {
-      const resolved = event.matches ? 'dark' : 'light';
+      const resolved: ResolvedTheme = event.matches ? 'dark' : 'light';
       this.resolvedTheme.set(resolved);
       this.applyTheme(resolved);
     }
@@ -82,7 +97,7 @@ export class ThemeService {
   /**
    * Apply theme to the document
    */
-  private applyTheme(theme: 'light' | 'dark'): void {
+  private applyTheme(theme: ResolvedTheme): void {
     if (!this.isBrowser) return;
 
     document.documentElement.dataset['theme'] = theme;
@@ -104,10 +119,19 @@ export class ThemeService {
   }
 
   /**
+   * Cycle through themes: light → sand → dark → system → light
+   */
+  cycleTheme(): void {
+    const currentIndex = THEME_ORDER.indexOf(this.currentTheme());
+    const nextIndex = (currentIndex + 1) % THEME_ORDER.length;
+    this.setTheme(THEME_ORDER[nextIndex]);
+  }
+
+  /**
    * Toggle between light and dark themes
    */
   toggleTheme(): void {
     const current = this.resolvedTheme();
-    this.setTheme(current === 'light' ? 'dark' : 'light');
+    this.setTheme(current === 'dark' ? 'light' : 'dark');
   }
 }

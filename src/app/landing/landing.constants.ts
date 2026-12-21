@@ -1,77 +1,112 @@
-import {
-  BookOpen,
-  Brain,
-  ChartBar,
-  Cloud,
-  Droplets,
-  FileSpreadsheet,
-  Flame,
-  Globe,
-  House,
-  Infinity as LucideInfinity,
-  Layers,
-  Pencil,
-  ShieldCheck,
-  Sparkles,
-  TrendingUp,
-  Users,
-  Zap,
-  type LucideIconData,
-} from 'lucide-angular';
+import type { BrandIconName } from '../shared/brand-icon/brand-icon.component';
+
+export type LandingPreviewUtility = 'water' | 'heating' | 'electricity';
 
 export interface LandingHighlight {
-  icon: LucideIconData;
+  icon: BrandIconName;
   titleKey: string;
   descKey: string;
   tags: string[];
   themeClass: string;
-  color: string;
 }
 
 export interface LandingFeature {
-  icon: LucideIconData;
+  icon: BrandIconName;
   titleKey: string;
   descKey: string;
-  color: string;
+  accentClass: string;
 }
 
 export interface LandingStat {
   value: string;
   labelKey: string;
-  icon: LucideIconData;
-}
-
-export interface SceneryItem {
-  top: number;
-  left: number;
-  delay: number;
-  type: 'tree' | 'house';
-  icon: string;
-  style?: string;
-}
-
-export interface FloatingBadge {
-  icon: LucideIconData;
-  top: string;
-  left: string;
-  right?: string;
-  delay: string;
-  size: string;
-  color: string;
-  style: string;
 }
 
 export interface HowStep {
-  badge: string;
+  id: string;
   iconClass: string;
-  icon: LucideIconData;
+  icon: BrandIconName;
   titleKey: string;
   descKey: string;
 }
 
+export interface HeroPreviewMetric {
+  readonly id: LandingPreviewUtility;
+  readonly labelKey: string;
+  readonly titleKey: string;
+  readonly icon: BrandIconName;
+  readonly currentValue: string;
+  readonly unit: string;
+  readonly dailyAvg: string;
+  readonly forecast30d: string;
+  readonly deltaText: string;
+  readonly trendKey: string;
+  readonly linePath: string;
+  readonly areaPath: string;
+  readonly bars: readonly number[];
+  readonly accentClass: string;
+}
+
+export const HERO_PREVIEW_DATA: readonly HeroPreviewMetric[] = [
+  {
+    id: 'water',
+    labelKey: 'MENU.WATER',
+    titleKey: 'DASHBOARD.WATER_TRACKER',
+    icon: 'water',
+    currentValue: '9,420',
+    unit: 'L',
+    dailyAvg: '314 L',
+    forecast30d: '9,180 L',
+    deltaText: '-6.4%',
+    trendKey: 'PREDICTIONS.TREND_FALLING',
+    linePath:
+      'M 0 118 C 52 104, 88 92, 140 98 C 192 104, 228 74, 280 68 C 332 62, 372 78, 420 56 C 468 38, 512 46, 560 34',
+    areaPath:
+      'M 0 118 C 52 104, 88 92, 140 98 C 192 104, 228 74, 280 68 C 332 62, 372 78, 420 56 C 468 38, 512 46, 560 34 L 560 150 L 0 150 Z',
+    bars: [68, 62, 74, 58, 64, 54, 51, 48],
+    accentClass: 'preview--water',
+  },
+  {
+    id: 'heating',
+    labelKey: 'MENU.HEATING',
+    titleKey: 'DASHBOARD.HEATING_TRACKER',
+    icon: 'heating',
+    currentValue: '412',
+    unit: 'kWh',
+    dailyAvg: '13.7 kWh',
+    forecast30d: '385 kWh',
+    deltaText: '-9.1%',
+    trendKey: 'PREDICTIONS.TREND_FALLING',
+    linePath:
+      'M 0 42 C 56 54, 92 60, 140 72 C 196 86, 232 66, 280 82 C 332 98, 374 92, 420 104 C 468 114, 512 96, 560 108',
+    areaPath:
+      'M 0 42 C 56 54, 92 60, 140 72 C 196 86, 232 66, 280 82 C 332 98, 374 92, 420 104 C 468 114, 512 96, 560 108 L 560 150 L 0 150 Z',
+    bars: [88, 82, 76, 68, 62, 54, 49, 44],
+    accentClass: 'preview--heating',
+  },
+  {
+    id: 'electricity',
+    labelKey: 'MENU.ELECTRICITY',
+    titleKey: 'DASHBOARD.ELECTRICITY_TRACKER',
+    icon: 'electricity',
+    currentValue: '248',
+    unit: 'kWh',
+    dailyAvg: '8.3 kWh',
+    forecast30d: '244 kWh',
+    deltaText: '-2.3%',
+    trendKey: 'PREDICTIONS.TREND_STABLE',
+    linePath:
+      'M 0 88 C 52 80, 92 84, 140 74 C 192 64, 234 78, 280 70 C 332 62, 372 68, 420 58 C 468 50, 512 56, 560 48',
+    areaPath:
+      'M 0 88 C 52 80, 92 84, 140 74 C 192 64, 234 78, 280 70 C 332 62, 372 68, 420 58 C 468 50, 512 56, 560 48 L 560 150 L 0 150 Z',
+    bars: [60, 58, 64, 55, 61, 57, 54, 53],
+    accentClass: 'preview--electricity',
+  },
+];
+
 export const HIGHLIGHT_KEYS: LandingHighlight[] = [
   {
-    icon: ShieldCheck,
+    icon: 'local',
     titleKey: 'LANDING.HIGHLIGHTS.LOCAL_TITLE',
     descKey: 'LANDING.HIGHLIGHTS.LOCAL_DESC',
     tags: [
@@ -80,10 +115,9 @@ export const HIGHLIGHT_KEYS: LandingHighlight[] = [
       'LANDING.HIGHLIGHTS.LOCAL_TAG_3',
     ],
     themeClass: 'highlight--local',
-    color: '#10b981',
   },
   {
-    icon: Brain,
+    icon: 'forecast',
     titleKey: 'LANDING.HIGHLIGHTS.PREDICT_TITLE',
     descKey: 'LANDING.HIGHLIGHTS.PREDICT_DESC',
     tags: [
@@ -92,10 +126,9 @@ export const HIGHLIGHT_KEYS: LandingHighlight[] = [
       'LANDING.HIGHLIGHTS.PREDICT_TAG_3',
     ],
     themeClass: 'highlight--predict',
-    color: '#a855f7',
   },
   {
-    icon: Layers,
+    icon: 'unified',
     titleKey: 'LANDING.HIGHLIGHTS.UNIFIED_TITLE',
     descKey: 'LANDING.HIGHLIGHTS.UNIFIED_DESC',
     tags: [
@@ -104,10 +137,9 @@ export const HIGHLIGHT_KEYS: LandingHighlight[] = [
       'LANDING.HIGHLIGHTS.UNIFIED_TAG_3',
     ],
     themeClass: 'highlight--unified',
-    color: '#0284c7',
   },
   {
-    icon: Globe,
+    icon: 'privacy',
     titleKey: 'LANDING.HIGHLIGHTS.PRIVACY_TITLE',
     descKey: 'LANDING.HIGHLIGHTS.PRIVACY_DESC',
     tags: [
@@ -116,182 +148,95 @@ export const HIGHLIGHT_KEYS: LandingHighlight[] = [
       'LANDING.HIGHLIGHTS.PRIVACY_TAG_3',
     ],
     themeClass: 'highlight--privacy',
-    color: '#f43f5e',
   },
 ];
 
 export const FEATURE_KEYS: LandingFeature[] = [
   {
-    icon: Droplets,
+    icon: 'water',
     titleKey: 'LANDING.FEATURES.WATER_TITLE',
     descKey: 'LANDING.FEATURES.WATER_DESC',
-    color: '#3b82f6',
+    accentClass: 'accent--water',
   },
   {
-    icon: Flame,
+    icon: 'heating',
     titleKey: 'LANDING.FEATURES.HEATING_TITLE',
     descKey: 'LANDING.FEATURES.HEATING_DESC',
-    color: '#f59e0b',
+    accentClass: 'accent--heating',
   },
   {
-    icon: Zap,
+    icon: 'electricity',
     titleKey: 'LANDING.FEATURES.ELECTRICITY_TITLE',
     descKey: 'LANDING.FEATURES.ELECTRICITY_DESC',
-    color: '#8b5cf6',
+    accentClass: 'accent--electricity',
   },
   {
-    icon: Users,
+    icon: 'family',
     titleKey: 'LANDING.FEATURES.FAMILY_TITLE',
     descKey: 'LANDING.FEATURES.FAMILY_DESC',
-    color: '#10b981',
+    accentClass: 'accent--teal',
   },
   {
-    icon: ChartBar,
+    icon: 'analytics',
     titleKey: 'LANDING.FEATURES.ANALYTICS_TITLE',
     descKey: 'LANDING.FEATURES.ANALYTICS_DESC',
-    color: '#ec4899',
+    accentClass: 'accent--water',
   },
   {
-    icon: Brain,
+    icon: 'forecast',
     titleKey: 'LANDING.FEATURES.PREDICTIONS_TITLE',
     descKey: 'LANDING.FEATURES.PREDICTIONS_DESC',
-    color: '#a855f7',
+    accentClass: 'accent--neutral',
   },
   {
-    icon: Globe,
+    icon: 'benchmarks',
     titleKey: 'LANDING.FEATURES.COUNTRY_TITLE',
     descKey: 'LANDING.FEATURES.COUNTRY_DESC',
-    color: '#f97316',
+    accentClass: 'accent--teal',
   },
   {
-    icon: Cloud,
+    icon: 'cloud',
     titleKey: 'LANDING.FEATURES.CLOUD_TITLE',
     descKey: 'LANDING.FEATURES.CLOUD_DESC',
-    color: '#06b6d4',
+    accentClass: 'accent--water',
   },
   {
-    icon: FileSpreadsheet,
+    icon: 'export',
     titleKey: 'LANDING.FEATURES.EXPORT_TITLE',
     descKey: 'LANDING.FEATURES.EXPORT_DESC',
-    color: '#14b8a6',
+    accentClass: 'accent--teal',
   },
 ];
 
 export const STAT_KEYS: LandingStat[] = [
-  { value: '100%', labelKey: 'LANDING.STATS.FREE', icon: Sparkles },
-  { value: '3', labelKey: 'LANDING.STATS.TRACKERS', icon: Layers },
-  { value: '∞', labelKey: 'LANDING.STATS.DATA_POINTS', icon: LucideInfinity },
-  { value: '0', labelKey: 'LANDING.STATS.ADS', icon: ShieldCheck },
-];
-
-export const LEFT_SCENERY: SceneryItem[] = [
-  { top: 8, left: 28, delay: 0.1, type: 'tree', icon: '🌳' },
-  { top: 16, left: 24, delay: 0.15, type: 'house', icon: '🏡' },
-  { top: 24, left: 28, delay: 0.2, type: 'tree', icon: '🌲' },
-  { top: 34, left: 34, delay: 0.25, type: 'tree', icon: '🌳' },
-  { top: 44, left: 38, delay: 0.3, type: 'house', icon: '🏠' },
-  { top: 52, left: 34, delay: 0.35, type: 'tree', icon: '🌲' },
-  { top: 62, left: 28, delay: 0.4, type: 'tree', icon: '🌳' },
-  { top: 72, left: 24, delay: 0.45, type: 'house', icon: '🏡' },
-  { top: 82, left: 28, delay: 0.5, type: 'tree', icon: '🌲' },
-  { top: 92, left: 32, delay: 0.55, type: 'tree', icon: '🌳' },
-];
-
-export const RIGHT_SCENERY: SceneryItem[] = [
-  { top: 10, left: 62, delay: 0.12, type: 'tree', icon: '🌲' },
-  { top: 20, left: 64, delay: 0.18, type: 'house', icon: '🏘️' },
-  { top: 30, left: 66, delay: 0.24, type: 'tree', icon: '🌳' },
-  { top: 40, left: 72, delay: 0.3, type: 'house', icon: '🏠' },
-  { top: 48, left: 74, delay: 0.36, type: 'tree', icon: '🌲' },
-  { top: 58, left: 70, delay: 0.42, type: 'tree', icon: '🌳' },
-  { top: 66, left: 64, delay: 0.48, type: 'house', icon: '🏡' },
-  { top: 76, left: 60, delay: 0.54, type: 'tree', icon: '🌲' },
-  { top: 86, left: 64, delay: 0.6, type: 'tree', icon: '🌳' },
-  { top: 94, left: 66, delay: 0.66, type: 'house', icon: '🏠' },
-];
-
-export const ALL_SCENERY: SceneryItem[] = [...LEFT_SCENERY, ...RIGHT_SCENERY].map((item) => ({
-  ...item,
-  style: `top:${item.top}%;left:${item.left}%;transition-delay:${item.delay}s`,
-}));
-
-export const FLOATING_BADGES: FloatingBadge[] = [
-  {
-    icon: Droplets,
-    top: '16%',
-    left: '8%',
-    delay: '0s',
-    size: '20',
-    color: '#3b82f6',
-    style: 'top:16%;left:8%;right:auto;animation-delay:0s;--badge-color:#3b82f6',
-  },
-  {
-    icon: Flame,
-    top: '24%',
-    left: 'auto',
-    right: '10%',
-    delay: '-4s',
-    size: '18',
-    color: '#f59e0b',
-    style: 'top:24%;left:auto;right:10%;animation-delay:-4s;--badge-color:#f59e0b',
-  },
-  {
-    icon: Zap,
-    top: '62%',
-    left: '10%',
-    delay: '-8s',
-    size: '18',
-    color: '#8b5cf6',
-    style: 'top:62%;left:10%;right:auto;animation-delay:-8s;--badge-color:#8b5cf6',
-  },
-  {
-    icon: ChartBar,
-    top: '72%',
-    left: 'auto',
-    right: '8%',
-    delay: '-12s',
-    size: '18',
-    color: '#ec4899',
-    style: 'top:72%;left:auto;right:8%;animation-delay:-12s;--badge-color:#ec4899',
-  },
-  {
-    icon: House,
-    top: '44%',
-    left: 'auto',
-    right: '18%',
-    delay: '-16s',
-    size: '22',
-    color: '#10b981',
-    style: 'top:44%;left:auto;right:18%;animation-delay:-16s;--badge-color:#10b981',
-  },
+  { value: '100%', labelKey: 'LANDING.STATS.FREE' },
+  { value: '3', labelKey: 'LANDING.STATS.TRACKERS' },
+  { value: '∞', labelKey: 'LANDING.STATS.DATA_POINTS' },
+  { value: '0', labelKey: 'LANDING.STATS.ADS' },
 ];
 
 export const HOW_STEPS: HowStep[] = [
   {
-    badge: '01',
+    id: 'meter',
     iconClass: 'step-icon-1',
-    icon: BookOpen,
+    icon: 'meter',
     titleKey: 'LANDING.HOW.STEP_1_TITLE',
     descKey: 'LANDING.HOW.STEP_1_DESC',
   },
   {
-    badge: '02',
+    id: 'entry',
     iconClass: 'step-icon-2',
-    icon: Pencil,
+    icon: 'entry',
     titleKey: 'LANDING.HOW.STEP_2_TITLE',
     descKey: 'LANDING.HOW.STEP_2_DESC',
   },
   {
-    badge: '03',
+    id: 'insights',
     iconClass: 'step-icon-3',
-    icon: TrendingUp,
+    icon: 'insights',
     titleKey: 'LANDING.HOW.STEP_3_TITLE',
     descKey: 'LANDING.HOW.STEP_3_DESC',
   },
 ];
-
-export const HERO_ROAD_PATH = 'M100,0 C60,200 140,300 100,500 C60,700 140,800 100,800';
-export const PAGE_ROAD_PATH =
-  'M100,0 C60,100 140,200 100,300 C60,400 140,500 100,600 C60,700 140,800 100,900 C80,950 120,1000 100,1000';
 
 export { FAQ_KEYS, type LandingFaqItem } from '../models/seo.model';

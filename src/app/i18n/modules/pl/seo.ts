@@ -77,6 +77,10 @@ export const seo = {
     NOT_FOUND: {
       TITLE: 'Nie znaleziono strony',
       DESCRIPTION: 'Strona, której szukasz, nie istnieje lub została przeniesiona.',
+      STATION_WATER: 'Wodomierz · Przyłącze główne',
+      STATION_HEATING: 'Podzielnik Ciepła · Salon',
+      STATION_ELECTRICITY: 'Licznik Prądu · Przedpokój',
+      SIGNAL_LOST: 'Nieznana ścieżka',
     },
   },
 };

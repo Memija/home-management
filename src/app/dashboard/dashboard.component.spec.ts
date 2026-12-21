@@ -1,8 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DashboardComponent } from './dashboard.component';
 import { DemoService } from '../services/demo.service';
-import { AuthService } from '../services/auth.service';
-import { HybridStorageService } from '../services/hybrid-storage.service';
 import { NotificationService } from '../services/notification.service';
 import { ConsumptionMotivationService } from '../services/consumption-motivation.service';
 import { LanguageService, Language } from '../services/language.service';
@@ -17,8 +15,6 @@ describe('DashboardComponent', () => {
   let component: DashboardComponent;
   let fixture: ComponentFixture<DashboardComponent>;
   let mockDemoService: Partial<DemoService>;
-  let mockAuthService: Partial<AuthService>;
-  let mockHybridStorageService: Partial<HybridStorageService>;
   let mockMotivationService: { nextTip: ReturnType<typeof vi.fn> };
   let mockDismissNotification: ReturnType<typeof vi.fn>;
   let waterMotivationSignal: WritableSignal<MotivationInsight | null>;
@@ -53,14 +49,6 @@ describe('DashboardComponent', () => {
       deactivateDemo: vi.fn(),
     };
 
-    mockAuthService = {
-      isAuthenticated: signal(false),
-    };
-
-    mockHybridStorageService = {
-      hasUserContent: signal(false),
-    };
-
     mockMotivationService = {
       nextTip: vi.fn(),
     };
@@ -72,8 +60,6 @@ describe('DashboardComponent', () => {
       providers: [
         provideRouter([]),
         { provide: DemoService, useValue: mockDemoService },
-        { provide: AuthService, useValue: mockAuthService },
-        { provide: HybridStorageService, useValue: mockHybridStorageService },
         {
           provide: NotificationService,
           useValue: {
@@ -132,6 +118,11 @@ describe('DashboardComponent', () => {
   });
 
   describe('Demo interactions', () => {
+    it('should render the Try Demo card in-page when not in demo mode', () => {
+      const demoCard = fixture.debugElement.query(By.css('.demo-card'));
+      expect(demoCard).toBeTruthy();
+    });
+
     it('should delegate activateDemo to DemoService', () => {
       void component['activateDemo']();
       expect(mockDemoService.activateDemo).toHaveBeenCalled();

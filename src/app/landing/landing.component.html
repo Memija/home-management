@@ -1,172 +1,109 @@
 <div class="landing-page">
-  <div class="ambient-glow-container" aria-hidden="true">
-    @for (orb of heroOrbs; track orb) {
-      <div class="glow-orb {{ orb }}"></div>
-    }
-  </div>
   <header class="landing-toolbar" [class.scrolled]="isScrolled()">
     <div class="toolbar-inner">
       <a routerLink="/" class="toolbar-brand" [attr.aria-label]="'LANDING.BRAND_LABEL' | translate">
-        <picture>
-          <source srcset="/assets/logo.webp" type="image/webp" />
-          <img
-            src="/assets/logo-128.png"
-            alt="Home Management Logo"
-            class="toolbar-logo"
-            width="34"
-            height="34"
-            decoding="async"
-          />
-        </picture>
+        <span class="brand-mark-wrap" aria-hidden="true">
+          <app-brand-icon name="mark" [size]="20" />
+        </span>
         <span class="brand-text">Home Management</span>
       </a>
+
+      <nav class="toolbar-nav" aria-label="Landing navigation">
+        <a href="#features" class="toolbar-nav-link">{{
+          'LANDING.CTA_SEE_FEATURES' | translate
+        }}</a>
+        <a routerLink="/dashboard/benchmarks" class="toolbar-nav-link">{{
+          'LANDING.FOOTER.BENCHMARKS' | translate
+        }}</a>
+      </nav>
+
       <div class="toolbar-actions">
-        <button
-          type="button"
-          class="theme-toggle-btn"
-          (click)="cycleTheme()"
-          title="{{ themeTitle() }}"
-          aria-label="{{ 'LANDING.THEME_TOGGLE' | translate }}"
-        >
-          <span class="theme-icon" aria-hidden="true">{{ themeIcon() }}</span>
-        </button>
+        <app-theme-switcher />
         <app-language-switcher />
+        <a routerLink="/dashboard" class="toolbar-cta">
+          {{ 'LANDING.CTA_OPEN_APP' | translate }}
+        </a>
       </div>
     </div>
   </header>
-  <div
-    class="road-progress"
-    (click)="onRoadClick($event)"
-    (keydown)="onRoadKeydown($event)"
-    tabindex="0"
-    role="scrollbar"
-    aria-label="{{ 'LANDING.SCROLL_PROGRESS' | translate }}"
-    aria-controls="features"
-    aria-orientation="vertical"
-    aria-valuemin="0"
-    aria-valuemax="100"
-    aria-valuenow="0"
-    [attr.aria-valuenow]="roadProgress()"
-    (keyup.enter)="onRoadKeydown($event)"
-  >
-    <div class="road-track">
-      <div class="road-fill" [style.height.%]="roadProgress()"></div>
-      <div
-        class="road-car"
-        [style.top.%]="roadProgress()"
-        (mousedown)="onRoadDragStart($event)"
-        title="Drag to scroll"
-      >
-        <span class="road-car-icon" aria-hidden="true">🏠</span>
-      </div>
-    </div>
-  </div>
+
   <main id="main-content" class="landing-main">
+    <!-- Left-Aligned Editorial Hero -->
     <section class="hero-section">
-      <div class="hero-bg">
-        <div class="hero-road" aria-hidden="true">
-          <svg class="road-svg" viewBox="0 0 200 800" preserveAspectRatio="none">
-            <path
-              [attr.d]="heroRoadPath"
-              stroke="rgba(255,255,255,0.1)"
-              stroke-width="44"
-              fill="none"
-            />
-            <path
-              [attr.d]="heroRoadPath"
-              stroke="rgba(255,255,255,0.15)"
-              stroke-width="2"
-              fill="none"
-              stroke-dasharray="12 8"
-            />
-          </svg>
-        </div>
-        <div class="floating-icons" [style.transform]="floatingIconsParallax()" aria-hidden="true">
-          @for (badge of floatingBadges; track $index) {
-            <div class="float-badge" [style]="badge.style">
-              <lucide-icon [img]="badge.icon" [size]="badge.size" />
-            </div>
-          }
-        </div>
-      </div>
       <div class="hero-content">
-        <div class="hero-badge">
-          <span class="pulse-dot"></span>
-          <span class="badge-text">{{ 'LANDING.BADGE' | translate }}</span>
+        <div class="hero-headline-col">
+          <h1 class="hero-title">
+            <span class="title-line">{{ 'LANDING.TITLE_LINE_1' | translate }}</span>
+            <span class="title-line title-line--muted">{{
+              'LANDING.TITLE_LINE_2' | translate
+            }}</span>
+          </h1>
         </div>
-        <h1 class="hero-title">
-          <span class="title-line">{{ 'LANDING.TITLE_LINE_1' | translate }}</span>
-          <span class="title-line gradient-text">{{ 'LANDING.TITLE_LINE_2' | translate }}</span>
-        </h1>
-        <p class="hero-subtitle">{{ 'LANDING.SUBTITLE' | translate }}</p>
-        <div class="hero-actions">
-          <a routerLink="/dashboard" class="cta-button primary" id="hero-cta">
-            <span>{{ 'LANDING.CTA_OPEN_APP' | translate }}</span>
-            <lucide-icon [img]="ArrowRightIcon" size="18" class="cta-arrow" />
-          </a>
-          <a href="#features" class="cta-button secondary" id="hero-learn-more">
-            <span>{{ 'LANDING.CTA_SEE_FEATURES' | translate }}</span>
-            <lucide-icon [img]="ArrowDownIcon" size="18" class="cta-arrow" />
-          </a>
-        </div>
-        <div
-          class="hero-highlights-container"
-          data-animate="hero-highlights"
-          [class.visible]="isVisible()['hero-highlights']"
-        >
-          <div class="hero-highlights-grid">
-            @for (item of highlightKeys; track item.titleKey) {
-              <div class="highlight-card" [class]="'highlight-card ' + item.themeClass">
-                <div class="highlight-header">
-                  <div class="highlight-icon-wrap">
-                    <lucide-icon [img]="item.icon" [size]="24" />
-                  </div>
-                  <h2 class="highlight-title">{{ item.titleKey | translate }}</h2>
-                </div>
-                <p class="highlight-desc">{{ item.descKey | translate }}</p>
-                <div class="highlight-tags">
-                  @for (tag of item.tags; track tag) {
-                    <span class="highlight-tag-pill">{{ tag | translate }}</span>
-                  }
-                </div>
-              </div>
-            }
+
+        <div class="hero-lead-col">
+          <p class="hero-subtitle">{{ 'LANDING.SUBTITLE' | translate }}</p>
+
+          <div class="hero-actions">
+            <a routerLink="/dashboard" class="cta-button primary" id="hero-cta">
+              <span>{{ 'LANDING.CTA_OPEN_APP' | translate }}</span>
+              <lucide-icon
+                [img]="ArrowRightIcon"
+                [size]="16"
+                class="cta-arrow"
+                aria-hidden="true"
+              />
+            </a>
+            <a href="#features" class="cta-button secondary" id="hero-learn-more">
+              <span>{{ 'LANDING.CTA_SEE_FEATURES' | translate }}</span>
+              <lucide-icon [img]="ArrowDownIcon" [size]="16" class="cta-arrow" aria-hidden="true" />
+            </a>
           </div>
+
+          <p class="hero-meta">{{ 'LANDING.BADGE' | translate }}</p>
         </div>
       </div>
-      <div class="hero-scroll-indicator">
-        <div class="scroll-mouse"><div class="scroll-wheel"></div></div>
-        <span>{{ 'LANDING.SCROLL_TO_EXPLORE' | translate }}</span>
-      </div>
+
+      <!-- Interactive Architectural Home Telemetry Stage -->
+      <app-hero-stage />
     </section>
+
+    <!-- Architectural Spec Strip -->
     <section class="stats-section" data-animate="stats">
       <div class="stats-container" [class.visible]="isVisible()['stats']">
         @for (stat of statKeys; track stat.labelKey) {
           <div class="stat-card">
-            <div class="stat-icon-wrapper">
-              <lucide-icon [img]="stat.icon" size="20" />
-            </div>
-            <div class="stat-content">
-              <span class="stat-value">{{ stat.value }}</span>
-              <span class="stat-label">{{ stat.labelKey | translate }}</span>
-            </div>
+            <span class="stat-value">{{ stat.value }}</span>
+            <span class="stat-label">{{ stat.labelKey | translate }}</span>
           </div>
         }
       </div>
     </section>
-    <div
-      class="page-road-scenery"
-      data-animate="scenery"
-      [class.visible]="isVisible()['scenery']"
-      aria-hidden="true"
-    >
-      <svg class="page-road-svg" viewBox="0 0 200 1000" preserveAspectRatio="none">
-        <path class="road-surface" [attr.d]="pageRoadPath" stroke-width="14" fill="none" />
-      </svg>
-      @for (item of allScenery; track $index) {
-        <span class="scenery-item {{ item.type }}" [style]="item.style">{{ item.icon }}</span>
-      }
-    </div>
+
+    <!-- Core Pillars Bento -->
+    <section class="pillars-section" data-animate="hero-highlights">
+      <div class="hero-highlights-container" [class.visible]="isVisible()['hero-highlights']">
+        <div class="hero-highlights-grid">
+          @for (item of highlightKeys; track item.titleKey) {
+            <article class="highlight-card {{ item.themeClass }}">
+              <div class="highlight-header">
+                <div class="highlight-icon-wrap">
+                  <app-brand-icon [name]="item.icon" [size]="21" />
+                </div>
+                <h2 class="highlight-title">{{ item.titleKey | translate }}</h2>
+              </div>
+              <p class="highlight-desc">{{ item.descKey | translate }}</p>
+              <div class="highlight-tags">
+                @for (tag of item.tags; track tag) {
+                  <span class="highlight-tag-pill">{{ tag | translate }}</span>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Capabilities Grid -->
     <section class="features-section" id="features">
       <div class="section-header" data-animate="features-header">
         <div [class.visible]="isVisible()['features-header']">
@@ -174,121 +111,66 @@
           <p class="section-subtitle">{{ 'LANDING.FEATURES.SECTION_SUBTITLE' | translate }}</p>
         </div>
       </div>
-      <div class="features-road">
-        <div class="road-backbone" aria-hidden="true">
-          <svg viewBox="0 0 100 2400" preserveAspectRatio="none" class="road-line-svg">
-            <path
-              d="M50,0 L50,2400"
-              stroke="var(--border-color)"
-              stroke-width="3"
-              fill="none"
-              stroke-dasharray="8 6"
-              opacity="0.6"
-            />
-          </svg>
-        </div>
+
+      <div class="features-grid" data-animate="features-grid">
         @for (feature of featureKeys; track feature.titleKey; let i = $index) {
-          <div
-            [class]="'feature-stop ' + (i % 2 === 0 ? 'left' : 'right')"
+          <article
+            class="feature-card {{ feature.accentClass }}"
             [attr.data-animate]="'feature-' + i"
-            [class.visible]="isVisible()['feature-' + i]"
+            [class.visible]="isVisible()['feature-' + i] || isVisible()['features-grid']"
           >
-            <div class="milestone-marker">
-              <div class="milestone-dot" [style.border-color]="feature.color">
-                <div class="milestone-inner" [style.background]="feature.color"></div>
-              </div>
+            <div class="feature-icon-wrapper">
+              <app-brand-icon [name]="feature.icon" [size]="22" />
             </div>
-            <div class="feature-card" [style.--accent-color]="feature.color">
-              <div class="feature-card-header">
-                <div
-                  class="feature-icon-wrapper"
-                  [style.background]="feature.color + '1c'"
-                  [style.color]="feature.color"
-                >
-                  <lucide-icon [img]="feature.icon" size="26" />
-                </div>
-                <span class="watermark-number">0{{ i + 1 }}</span>
-              </div>
-              <div class="feature-content">
-                <h3 class="feature-title" [style.color]="feature.color">
-                  {{ feature.titleKey | translate }}
-                </h3>
-                <p class="feature-description">{{ feature.descKey | translate }}</p>
-              </div>
-            </div>
-          </div>
+            <h3 class="feature-title">{{ feature.titleKey | translate }}</h3>
+            <p class="feature-description">{{ feature.descKey | translate }}</p>
+          </article>
         }
       </div>
     </section>
+
+    <!-- Workflow Section (Unnumbered) -->
     <section class="how-section" data-animate="how">
-      <div [class.visible]="isVisible()['how']">
-        <h2 class="section-title">{{ 'LANDING.HOW.TITLE' | translate }}</h2>
-        <p class="section-subtitle">{{ 'LANDING.HOW.SUBTITLE' | translate }}</p>
-      </div>
-      <div class="steps-container" data-animate="steps">
-        <div class="step-row" [class.visible]="isVisible()['steps']">
-          @for (step of howSteps; track step.badge; let last = $last) {
-            <div class="step-card">
-              <div class="step-badge">{{ step.badge }}</div>
-              <div class="step-icon-box {{ step.iconClass }}">
-                <lucide-icon [img]="step.icon" size="28" />
-              </div>
-              <h3>{{ step.titleKey | translate }}</h3>
-              <p>{{ step.descKey | translate }}</p>
-            </div>
-            @if (!last) {
-              <div class="step-connector" aria-hidden="true">
-                <div class="connector-line"></div>
-                <lucide-icon [img]="ArrowRightIcon" size="18" class="connector-arrow" />
-              </div>
+      <div class="how-inner">
+        <div class="how-header" [class.visible]="isVisible()['how']">
+          <h2 class="section-title">{{ 'LANDING.HOW.TITLE' | translate }}</h2>
+          <p class="section-subtitle">{{ 'LANDING.HOW.SUBTITLE' | translate }}</p>
+        </div>
+
+        <div class="steps-container" data-animate="steps">
+          <div class="step-row" [class.visible]="isVisible()['steps']">
+            @for (step of howSteps; track step.id) {
+              <article class="step-card">
+                <div class="step-icon-box {{ step.iconClass }}">
+                  <app-brand-icon [name]="step.icon" [size]="22" />
+                </div>
+                <h3>{{ step.titleKey | translate }}</h3>
+                <p>{{ step.descKey | translate }}</p>
+              </article>
             }
-          }
+          </div>
         </div>
       </div>
     </section>
+
     <app-landing-faq />
+
+    <!-- Closing Horizontal Callout -->
     <section class="cta-section" data-animate="cta">
       <div class="cta-container" [class.visible]="isVisible()['cta']">
-        <div class="cta-bg-decoration" aria-hidden="true">
-          @for (c of ctaRings; track c) {
-            <div class="cta-circle circle-{{ c }}"></div>
-          }
-        </div>
         <div class="cta-content">
           <h2>{{ 'LANDING.CTA.TITLE' | translate }}</h2>
           <p>{{ 'LANDING.CTA.SUBTITLE' | translate }}</p>
+        </div>
+        <div class="cta-action-wrap">
           <a routerLink="/dashboard" class="cta-button primary large" id="final-cta">
             <span>{{ 'LANDING.CTA.BUTTON' | translate }}</span>
-            <lucide-icon [img]="ArrowRightIcon" size="20" class="cta-arrow" />
+            <lucide-icon [img]="ArrowRightIcon" [size]="18" class="cta-arrow" aria-hidden="true" />
           </a>
         </div>
       </div>
     </section>
   </main>
-  <footer class="landing-footer">
-    <div class="footer-inner">
-      <div class="footer-brand">
-        <img
-          src="/assets/logo-128.png"
-          alt="Home Management Logo"
-          class="footer-logo"
-          width="28"
-          height="28"
-          loading="lazy"
-          decoding="async"
-        />
-        <span class="footer-name">Home Management</span>
-      </div>
-      <div class="footer-links">
-        <a routerLink="/dashboard/benchmarks">{{ 'LANDING.FOOTER.BENCHMARKS' | translate }}</a>
-        <a
-          href="https://github.com/Memija/home-management"
-          target="_blank"
-          rel="noopener noreferrer"
-          >{{ 'LANDING.FOOTER.GITHUB' | translate }}</a
-        >
-        <a routerLink="/dashboard">{{ 'LANDING.FOOTER.OPEN_APP' | translate }}</a>
-      </div>
-    </div>
-  </footer>
+
+  <app-footer variant="full" />
 </div>

@@ -6,15 +6,15 @@
   padding: 2.5rem 1.5rem;
 
   .empty-icon {
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
     margin: 0 auto 1rem;
-    opacity: 0.5;
-    background: linear-gradient(135deg, var(--accent-light), var(--accent-muted));
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-light);
     color: var(--accent);
   }
 
@@ -150,7 +150,6 @@
         left: auto;
         right: 0;
         transform: none;
-        text-align: left;
 
         &::after {
           left: auto;
@@ -196,7 +195,6 @@
         max-width: 100%;
         transform: none;
         margin-bottom: 0;
-        text-align: left;
 
         &::after {
           display: none;

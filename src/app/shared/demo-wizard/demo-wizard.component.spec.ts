@@ -44,6 +44,16 @@ describe('DemoWizardComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should render the theme brand SVG icon badge instead of emojis', () => {
+    fixture.componentRef.setInput('theme', 'heating');
+    fixture.detectChanges();
+
+    const badge = fixture.nativeElement.querySelector('.wizard-icon-badge') as HTMLElement;
+    expect(badge).toBeTruthy();
+    expect(badge.querySelector('svg.brand-svg')).toBeTruthy();
+    expect(badge.textContent?.trim()).toBe('');
+  });
+
   describe('Logic', () => {
     it('should handle navigation boundary logic', () => {
       expect(component['isFirstStep']()).toBe(true);

@@ -1,18 +1,14 @@
 import { ComponentFixture, TestBed, DeferBlockState } from '@angular/core/testing';
 import { AppLayoutComponent } from './app-layout.component';
 import { ThemeService } from '../services/theme.service';
-import { Component } from '@angular/core';
-import { RouterOutlet, Router } from '@angular/router';
-import { DemoService } from '../services/demo.service';
-import { AuthService } from '../services/auth.service';
-import { HybridStorageService } from '../services/hybrid-storage.service';
-import { signal } from '@angular/core';
+import { SeasonService } from '../services/season.service';
+import { Component, signal, WritableSignal } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 
 import { HeaderComponent } from '../shared/header/header.component';
 import { FooterComponent } from '../shared/footer/footer.component';
 import { MenuBarComponent } from '../shared/menu-bar/menu-bar.component';
 import { NatureTreeComponent } from '../shared/nature-tree/nature-tree.component';
-import { SeasonSwitcherComponent } from '../shared/season-switcher/season-switcher.component';
 
 @Component({
   selector: 'app-header',
@@ -43,13 +39,6 @@ class MockMenuBarComponent {}
 class MockNatureTreeComponent {}
 
 @Component({
-  selector: 'app-season-switcher',
-  standalone: true,
-  template: '<div class="mock-season-switcher"></div>',
-})
-class MockSeasonSwitcherComponent {}
-
-@Component({
   selector: 'app-router-outlet, router-outlet',
   standalone: true,
   template: '<div class="mock-router-outlet"></div>',
@@ -60,36 +49,24 @@ describe('AppLayoutComponent', () => {
   let component: AppLayoutComponent;
   let fixture: ComponentFixture<AppLayoutComponent>;
   let mockThemeService: unknown;
-  let mockDemoService: unknown;
-  let mockAuthService: unknown;
-  let mockHybridStorageService: unknown;
-  let mockRouter: unknown;
+  let natureTreeVisibleSignal: WritableSignal<boolean>;
 
   beforeEach(async () => {
     TestBed.resetTestingModule();
 
     mockThemeService = {};
-    mockDemoService = {
-      isDemoMode: signal(false),
-    };
-    mockAuthService = {
-      isAuthenticated: signal(false),
-    };
-    mockHybridStorageService = {
-      hasUserContent: signal(true),
-    };
-    mockRouter = {
-      url: '/dashboard',
-    };
+    natureTreeVisibleSignal = signal(false);
 
     await TestBed.configureTestingModule({
       imports: [AppLayoutComponent],
       providers: [
         { provide: ThemeService, useValue: mockThemeService },
-        { provide: DemoService, useValue: mockDemoService },
-        { provide: AuthService, useValue: mockAuthService },
-        { provide: HybridStorageService, useValue: mockHybridStorageService },
-        { provide: Router, useValue: mockRouter },
+        {
+          provide: SeasonService,
+          useValue: {
+            isNatureTreeVisible: natureTreeVisibleSignal,
+          },
+        },
       ],
     })
       .overrideComponent(AppLayoutComponent, {
@@ -100,7 +77,6 @@ describe('AppLayoutComponent', () => {
             FooterComponent,
             MenuBarComponent,
             NatureTreeComponent,
-            SeasonSwitcherComponent,
           ],
         },
         add: {
@@ -110,7 +86,6 @@ describe('AppLayoutComponent', () => {
             MockFooterComponent,
             MockMenuBarComponent,
             MockNatureTreeComponent,
-            MockSeasonSwitcherComponent,
           ],
         },
       })
@@ -130,24 +105,37 @@ describe('AppLayoutComponent', () => {
     expect(injectedService).toBe(mockThemeService);
   });
 
-  it('should render core static components', () => {
+  it('should render core static components and omit nature tree by default', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
 
     expect(compiled.querySelector('.mock-header')).toBeTruthy();
     expect(compiled.querySelector('.mock-menu-bar')).toBeTruthy();
-    expect(compiled.querySelector('.mock-season-switcher')).toBeTruthy();
     expect(compiled.querySelector('.mock-router-outlet')).toBeTruthy();
+    expect(compiled.querySelector('.mock-nature-tree')).toBeNull();
   });
 
-  it('should render deferred nature tree and footer components when blocks resolve', async () => {
+  it('should render deferred footer component when block resolves', async () => {
     const deferBlocks = await fixture.getDeferBlocks();
 
+    expect(deferBlocks).toHaveLength(1);
+
+    await deferBlocks[0].render(DeferBlockState.Complete);
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.mock-footer')).toBeTruthy();
+  });
+
+  it('should render deferred nature tree when opted-in via SeasonService', async () => {
+    natureTreeVisibleSignal.set(true);
+    fixture.detectChanges();
+
+    const deferBlocks = await fixture.getDeferBlocks();
     expect(deferBlocks).toHaveLength(2);
 
     await deferBlocks[0].render(DeferBlockState.Complete);
     await deferBlocks[1].render(DeferBlockState.Complete);
-
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;

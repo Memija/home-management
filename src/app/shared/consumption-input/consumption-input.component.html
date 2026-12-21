@@ -57,17 +57,16 @@
           @for (field of group.fields; track field.key) {
             <div class="input-pair">
               <label [for]="field.key">{{ field.label | translate }}</label>
-              <input
-                type="number"
-                [id]="field.key"
-                [name]="field.key"
-                [ngModel]="field.value"
-                (ngModelChange)="onFieldChange(field.key, $event)"
-                (keydown)="onKeyDown($event)"
-                (input)="onInput($event)"
+              <app-number-input
+                [inputId]="field.key"
+                [inputName]="field.key"
+                [value]="field.value"
+                [unit]="field.unit ?? unit()"
+                [ariaLabel]="field.label | translate"
                 placeholder="0"
-                min="0"
-              />
+                [min]="0"
+                (valueChange)="onFieldChange(field.key, $event)"
+              ></app-number-input>
             </div>
           }
         </div>
@@ -85,17 +84,17 @@
               <lucide-icon [img]="field.icon || HomeIcon" size="16" class="room-icon"></lucide-icon>
               {{ field.label | translate }}
             </label>
-            <input
-              type="number"
-              [id]="field.key"
-              [name]="field.key"
-              [ngModel]="field.value"
-              (ngModelChange)="onFieldChange(field.key, $event)"
-              (keydown)="onKeyDown($event)"
-              (input)="onInput($event)"
+            <app-number-input
+              [inputId]="field.key"
+              [inputName]="field.key"
+              [value]="field.value"
+              [unit]="field.unit ?? unit()"
+              [ariaLabel]="field.label | translate"
+              [compact]="true"
               placeholder="0"
-              min="0"
-            />
+              [min]="0"
+              (valueChange)="onFieldChange(field.key, $event)"
+            ></app-number-input>
           </div>
         }
       }

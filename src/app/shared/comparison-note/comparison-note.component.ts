@@ -1,15 +1,17 @@
 import {
   Component,
   ChangeDetectionStrategy,
+  ElementRef,
   computed,
   inject,
   input,
   output,
   effect,
   linkedSignal,
+  signal,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { LucideAngularModule, Info, Lightbulb } from 'lucide-angular';
+import { DOCUMENT } from '@angular/common';
+import { LucideAngularModule, Info, Lightbulb, RefreshCw } from 'lucide-angular';
 import { HouseholdService } from '../../services/household.service';
 import { WaterAveragesService } from '../../services/water-averages.service';
 import { LanguageService } from '../../services/language.service';
@@ -19,6 +21,10 @@ import { HeatingAveragesService } from '../../services/heating-averages.service'
 import { ElectricityCountryFactsService } from '../../services/electricity-country-facts.service';
 import { ElectricityAveragesService } from '../../services/electricity-averages.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
+import {
+  ComparisonCountryDropdownComponent,
+  type ComparisonCountryOption,
+} from './comparison-country-dropdown/comparison-country-dropdown.component';
 
 export type ComparisonNoteType = 'water' | 'heating' | 'electricity';
 
@@ -35,12 +41,14 @@ export interface ElectricityCountry {
 @Component({
   selector: 'app-comparison-note',
   standalone: true,
-  imports: [FormsModule, LucideAngularModule, TranslatePipe],
+  imports: [LucideAngularModule, TranslatePipe, ComparisonCountryDropdownComponent],
   templateUrl: './comparison-note.component.html',
   styleUrl: './comparison-note.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ComparisonNoteComponent {
+  private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly document = inject(DOCUMENT, { optional: true });
   private readonly householdService = inject(HouseholdService);
   private readonly waterAveragesService = inject(WaterAveragesService);
   private readonly languageService = inject(LanguageService);
@@ -72,6 +80,8 @@ export class ComparisonNoteComponent {
   // Internal State
   protected readonly InfoIcon = Info;
   protected readonly LightbulbIcon = Lightbulb;
+  protected readonly RefreshCwIcon = RefreshCw;
+  protected readonly isInfoTooltipOpen = signal(false);
   readonly comparisonCountry = linkedSignal<string | null>(() => this.country());
   protected readonly factSeed = linkedSignal<{ country: string; view: string }, number>({
     source: () => ({
@@ -96,6 +106,8 @@ export class ComparisonNoteComponent {
         ...item,
         codeLower: item.code.toLowerCase(),
         name: this.languageService.translate(item.translationKey),
+        averageLabel: `${item.average} L`,
+        flagUrl: this.waterAveragesService.getFlagUrl(item.code),
       }))
       .sort((a, b) => a.name.localeCompare(b.name));
   });
@@ -106,13 +118,18 @@ export class ComparisonNoteComponent {
     this.languageService.currentLang();
     const countries = this.heatingFactsService.getAvailableCountries();
     return countries
-      .map((item) => ({
-        ...item,
-        codeLower: item.code.toLowerCase(),
-        translationKey: item.nameKey,
-        name: this.languageService.translate(item.nameKey),
-        average: this.heatingAveragesService.getAverageKwhPerYear(item.code),
-      }))
+      .map((item) => {
+        const average = this.heatingAveragesService.getAverageKwhPerYear(item.code);
+        return {
+          ...item,
+          codeLower: item.code.toLowerCase(),
+          translationKey: item.nameKey,
+          name: this.languageService.translate(item.nameKey),
+          average,
+          averageLabel: `${average} kWh/a`,
+          flagUrl: this.waterAveragesService.getFlagUrl(item.code),
+        };
+      })
       .filter((item) => item.average > 0)
       .sort((a, b) => a.name.localeCompare(b.name));
   });
@@ -123,17 +140,22 @@ export class ComparisonNoteComponent {
     this.languageService.currentLang();
     const countries = this.electricityFactsService.getAvailableCountries();
     return countries
-      .map((item) => ({
-        ...item,
-        codeLower: item.code.toLowerCase(),
-        translationKey: item.nameKey,
-        name: this.languageService.translate(item.nameKey),
-        average: this.electricityAveragesService.getAverageKwhPerPersonPerYear(item.code),
-      }))
+      .map((item) => {
+        const average = this.electricityAveragesService.getAverageKwhPerPersonPerYear(item.code);
+        return {
+          ...item,
+          codeLower: item.code.toLowerCase(),
+          translationKey: item.nameKey,
+          name: this.languageService.translate(item.nameKey),
+          average,
+          averageLabel: `${average} kWh/p/a`,
+          flagUrl: this.waterAveragesService.getFlagUrl(item.code),
+        };
+      })
       .sort((a, b) => a.name.localeCompare(b.name));
   });
 
-  protected availableCountries = computed(() => {
+  protected availableCountries = computed<readonly ComparisonCountryOption[]>(() => {
     if (this.type() === 'heating') {
       return this.sortedHeatingCountries();
     }
@@ -298,6 +320,32 @@ export class ComparisonNoteComponent {
     effect(() => {
       this.countryCodeChange.emit(this.effectiveComparisonCountryCode());
     });
+
+    effect((onCleanup) => {
+      if (!this.isInfoTooltipOpen() || !this.document) return;
+      const handleOutsideClick = (event: MouseEvent) => {
+        const target = event.target as Element | null;
+        if (!target || !this.hostRef.nativeElement.contains(target)) {
+          this.isInfoTooltipOpen.set(false);
+        }
+      };
+      const handleEscape = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') {
+          this.isInfoTooltipOpen.set(false);
+        }
+      };
+      this.document.addEventListener('click', handleOutsideClick);
+      this.document.addEventListener('keydown', handleEscape);
+      onCleanup(() => {
+        this.document?.removeEventListener('click', handleOutsideClick);
+        this.document?.removeEventListener('keydown', handleEscape);
+      });
+    });
+  }
+
+  protected toggleInfoTooltip(event: Event): void {
+    event.stopPropagation();
+    this.isInfoTooltipOpen.update((open) => !open);
   }
 
   protected onComparisonCountryChange(countryCode: string) {

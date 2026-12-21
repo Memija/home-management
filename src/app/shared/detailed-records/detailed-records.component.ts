@@ -13,7 +13,6 @@ import {
   linkedSignal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import {
   LucideAngularModule,
@@ -34,6 +33,10 @@ import {
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { DatePickerComponent } from '../date-picker/date-picker.component';
 import { HelpModalComponent, HelpStep } from '../help-modal/help-modal.component';
+import {
+  SelectDropdownComponent,
+  type SelectDropdownOption,
+} from '../select-dropdown/select-dropdown.component';
 import { LanguageService } from '../../services/language.service';
 import { LocalStorageService } from '../../services/local-storage.service';
 import { STORAGE_SERVICE } from '../../services/storage.service';
@@ -81,12 +84,12 @@ export interface SortOptionConfig {
   selector: 'app-detailed-records',
   standalone: true,
   imports: [
-    FormsModule,
     NgTemplateOutlet,
     LucideAngularModule,
     TranslatePipe,
     DatePickerComponent,
     HelpModalComponent,
+    SelectDropdownComponent,
   ],
   providers: [DatePipe],
   templateUrl: './detailed-records.component.html',
@@ -116,6 +119,12 @@ export class DetailedRecordsComponent {
   protected readonly ChevronUpIcon = ChevronUp;
   protected readonly monthTranslationKeys = MONTH_TRANSLATION_KEYS;
   protected readonly paginationSizes = [5, 10, 20, 50] as const;
+  protected readonly paginationSizeOptions: readonly SelectDropdownOption[] = [
+    { value: '5', label: '5' },
+    { value: '10', label: '10' },
+    { value: '20', label: '20' },
+    { value: '50', label: '50' },
+  ];
   protected readonly getWaterDetailRows = getWaterDetailRows;
 
   private readonly recordDatesCache = new WeakMap<
@@ -321,6 +330,64 @@ export class DetailedRecordsComponent {
   protected readonly disabledMonths = computed<readonly boolean[]>(() =>
     computeDisabledMonths(this.searchYear(), this.yearRangeBounds()),
   );
+
+  protected readonly yearDropdownOptions = computed<readonly SelectDropdownOption[]>(() => {
+    this.currentLang();
+    this.languageService.translationVersion?.();
+    return [
+      { value: '', label: this.languageService.translate('HOME.FILTER_YEAR') },
+      ...this.availableYears().map((year) => ({
+        value: String(year),
+        label: String(year),
+        disabled: this.isYearDisabled(year),
+      })),
+    ];
+  });
+
+  protected readonly monthDropdownOptions = computed<readonly SelectDropdownOption[]>(() => {
+    this.currentLang();
+    this.languageService.translationVersion?.();
+    const disabled = this.disabledMonths();
+    return [
+      { value: '', label: this.languageService.translate('HOME.FILTER_MONTH') },
+      ...this.monthTranslationKeys.map((key, index) => ({
+        value: String(index),
+        label: this.languageService.translate(key),
+        disabled: disabled[index] ?? false,
+      })),
+    ];
+  });
+
+  protected readonly sortDropdownOptions = computed<readonly SelectDropdownOption[]>(() => {
+    this.currentLang();
+    this.languageService.translationVersion?.();
+    return this.sortOptions().map((option) => ({
+      value: option.value,
+      label: this.languageService.translate(option.labelKey),
+    }));
+  });
+
+  protected readonly selectedYearValue = computed(() =>
+    this.searchYear() === null ? '' : String(this.searchYear()),
+  );
+
+  protected readonly selectedMonthValue = computed(() =>
+    this.searchMonth() === null ? '' : String(this.searchMonth()),
+  );
+
+  protected readonly selectedPaginationSizeValue = computed(() => String(this.paginationSize()));
+
+  protected onYearSelect(value: string): void {
+    this.searchYear.set(value === '' ? null : Number(value));
+  }
+
+  protected onMonthSelect(value: string): void {
+    this.searchMonth.set(value === '' ? null : Number(value));
+  }
+
+  protected onPaginationSizeSelect(value: string): void {
+    this.onPaginationSizeChange(Number(value));
+  }
 
   protected isYearDisabled(year: number): boolean {
     const { minYear, maxYear } = this.yearRangeBounds();

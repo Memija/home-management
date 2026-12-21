@@ -1,0 +1,176 @@
+@if (activeData(); as current) {
+  <div
+    class="hero-stage stage--{{ current.id }}"
+    [class.is-playing]="isPlaying()"
+    role="region"
+    [attr.aria-label]="'LANDING.PREVIEW_STAGE_LABEL' | translate"
+  >
+    <div class="stage-grid">
+      <!-- Left: True-Isometric Architectural Cutaway (House / Apartment / Villa) -->
+      <div class="stage-blueprint">
+        <div class="blueprint-corner blueprint-corner--tl" aria-hidden="true"></div>
+        <div class="blueprint-corner blueprint-corner--tr" aria-hidden="true"></div>
+        <div class="blueprint-corner blueprint-corner--bl" aria-hidden="true"></div>
+        <div class="blueprint-corner blueprint-corner--br" aria-hidden="true"></div>
+
+        <!-- Home Type Switcher Pill Bar -->
+        <app-home-type-switcher [activeHome]="activeHome()" (homeSelected)="selectHome($event)" />
+
+        <div class="blueprint-canvas">
+          <!-- Localized Architectural Room Callouts -->
+          <span
+            class="room-pin room-pin--bathroom"
+            [class.active]="current.id === 'water' || current.id === 'heating'"
+          >
+            <span class="room-dot" aria-hidden="true"></span>
+            {{ 'HEATING.BATHROOM' | translate }}
+          </span>
+          <span
+            class="room-pin room-pin--kitchen"
+            [class.active]="current.id === 'water' || current.id === 'electricity'"
+          >
+            <span class="room-dot" aria-hidden="true"></span>
+            {{ 'HEATING.KITCHEN' | translate }}
+          </span>
+          <span
+            class="room-pin room-pin--bedroom"
+            [class.active]="current.id === 'heating' || current.id === 'electricity'"
+          >
+            <span class="room-dot" aria-hidden="true"></span>
+            {{ 'HEATING.BEDROOM' | translate }}
+          </span>
+          <span
+            class="room-pin room-pin--living"
+            [class.active]="current.id === 'heating' || current.id === 'electricity'"
+          >
+            <span class="room-dot" aria-hidden="true"></span>
+            {{ 'HEATING.LIVING_ROOM' | translate }}
+          </span>
+
+          <app-hero-blueprint [homeType]="activeHome()" [activeUtility]="current.id" />
+        </div>
+      </div>
+
+      <!-- Right: Synchronized Live Telemetry Rail -->
+      <div class="stage-telemetry">
+        <div class="telemetry-header">
+          <div class="telemetry-title-group">
+            <span class="telemetry-icon">
+              <app-brand-icon [name]="current.icon" [size]="18" />
+            </span>
+            <span class="telemetry-title">{{ current.titleKey | translate }}</span>
+          </div>
+          <span class="telemetry-local-tag">
+            <span class="live-dot" aria-hidden="true"></span>
+            {{ activeHomeLabelKey() | translate }}
+          </span>
+        </div>
+
+        <div class="telemetry-hero-kpi">
+          <div class="kpi-value-row">
+            <span class="kpi-number">{{ current.currentValue }}</span>
+            <span class="kpi-unit">{{ current.unit }}</span>
+          </div>
+          <div class="kpi-delta-row">
+            <lucide-icon [img]="TrendingDownIcon" [size]="14" aria-hidden="true"></lucide-icon>
+            <span class="kpi-delta">{{ current.deltaText }}</span>
+            <span class="kpi-delta-label">{{ current.trendKey | translate }}</span>
+          </div>
+        </div>
+
+        <div class="telemetry-submetrics">
+          <div class="submetric-cell">
+            <span class="submetric-label">{{ 'PREDICTIONS.DAILY_AVERAGE' | translate }}</span>
+            <span class="submetric-value">{{ current.dailyAvg }}</span>
+          </div>
+          <div class="submetric-cell">
+            <span class="submetric-label">{{ 'PREDICTIONS.NEXT_30_DAYS' | translate }}</span>
+            <span class="submetric-value">{{ current.forecast30d }}</span>
+          </div>
+        </div>
+
+        <!-- Synchronized Vector Trend Plot -->
+        <div class="telemetry-chart" aria-hidden="true">
+          <svg viewBox="0 0 560 156" preserveAspectRatio="none" class="telemetry-svg">
+            <line x1="0" y1="38" x2="560" y2="38" class="telemetry-grid-line" />
+            <line x1="0" y1="78" x2="560" y2="78" class="telemetry-grid-line" />
+            <line x1="0" y1="118" x2="560" y2="118" class="telemetry-grid-line" />
+            <path
+              [attr.d]="current.areaPath"
+              fill="var(--stage-accent)"
+              fill-opacity="0.07"
+              class="telemetry-area"
+              [class.cycle-alt]="isAltCycle()"
+            />
+            <path
+              [attr.d]="current.linePath"
+              fill="none"
+              stroke="var(--stage-accent)"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              pathLength="100"
+              class="telemetry-line"
+              [class.cycle-alt]="isAltCycle()"
+            />
+          </svg>
+          <div class="telemetry-bars">
+            @for (bar of current.bars; track $index) {
+              <span class="telemetry-bar" [style.height.%]="bar"></span>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Cinema Scrubber & Playback Bar -->
+    <div class="stage-controls">
+      <div
+        class="stage-chapters"
+        role="tablist"
+        [attr.aria-label]="'LANDING.PREVIEW_STAGE_LABEL' | translate"
+      >
+        @for (tab of previewTabs; track tab.id) {
+          <button
+            type="button"
+            role="tab"
+            class="stage-chapter-btn"
+            [class.active]="activeUtility() === tab.id"
+            [attr.aria-selected]="activeUtility() === tab.id"
+            (click)="selectUtility(tab.id)"
+          >
+            <span class="chapter-label-row">
+              <app-brand-icon [name]="tab.icon" [size]="15" />
+              <span>{{ tab.labelKey | translate }}</span>
+            </span>
+            <span class="chapter-progress-track" aria-hidden="true">
+              @if (activeUtility() === tab.id) {
+                <span
+                  class="chapter-progress-fill"
+                  [class.running]="isPlaying()"
+                  [class.cycle-alt]="isAltCycle()"
+                ></span>
+              }
+            </span>
+          </button>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="stage-playback-btn"
+        (click)="togglePlayback()"
+        [attr.aria-pressed]="isPlaying()"
+        [attr.aria-label]="
+          (isPlaying() ? 'LANDING.PREVIEW_PAUSE' : 'LANDING.PREVIEW_PLAY') | translate
+        "
+        title="{{ (isPlaying() ? 'LANDING.PREVIEW_PAUSE' : 'LANDING.PREVIEW_PLAY') | translate }}"
+      >
+        @if (isPlaying()) {
+          <lucide-icon [img]="PauseIcon" [size]="14" aria-hidden="true"></lucide-icon>
+        } @else {
+          <lucide-icon [img]="PlayIcon" [size]="14" aria-hidden="true"></lucide-icon>
+        }
+      </button>
+    </div>
+  </div>
+}

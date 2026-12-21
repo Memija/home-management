@@ -18,6 +18,7 @@ import {
   Droplet,
   Droplets,
   Check,
+  X,
 } from 'lucide-angular';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { HelpModalComponent } from '../help-modal/help-modal.component';
@@ -72,6 +73,7 @@ export class WaterMetersModalComponent {
   protected readonly DropletIcon = Droplet;
   protected readonly DropletsIcon = Droplets;
   protected readonly CheckIcon = Check;
+  protected readonly XIcon = X;
 
   readonly MAX_NAME_LENGTH = MAX_WATER_METER_NAME_LENGTH;
   protected readonly quickPresets = WATER_METERS_QUICK_PRESETS;

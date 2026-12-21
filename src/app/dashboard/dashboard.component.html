@@ -12,11 +12,18 @@
           class="tracker-card-link"
           title="{{ card.titleKey | translate }}: {{ card.descKey | translate }}"
         >
-          <div class="icon-wrapper">
-            <lucide-icon [img]="card.icon" [size]="64"></lucide-icon>
+          <div class="tracker-card-top">
+            <div class="icon-wrapper">
+              <app-brand-icon [name]="card.brandIcon" [size]="24" />
+            </div>
+            <span class="card-arrow" aria-hidden="true">
+              <lucide-icon [img]="ArrowUpRightIcon" [size]="18"></lucide-icon>
+            </span>
           </div>
-          <h2>{{ card.titleKey | translate }}</h2>
-          <p class="tracker-desc">{{ card.descKey | translate }}</p>
+          <div class="tracker-card-copy">
+            <h2>{{ card.titleKey | translate }}</h2>
+            <p class="tracker-desc">{{ card.descKey | translate }}</p>
+          </div>
         </a>
 
         @if (card.motivation; as insight) {
@@ -53,39 +60,32 @@
     }
   </div>
 
-  <!-- Try Demo Section (conditionally moved) -->
-  @if (
-    !demoService.isDemoMode() &&
-    (authService.isAuthenticated() || hybridStorageService.hasUserContent())
-  ) {
-    <ng-container *ngTemplateOutlet="demoContent"></ng-container>
+  <!-- Try Demo Card (shown whenever not in demo mode) -->
+  @if (!demoService.isDemoMode()) {
+    <div class="demo-section">
+      <div class="demo-card">
+        <div class="demo-icon">
+          <lucide-icon [img]="PlayIcon" [size]="22" aria-hidden="true"></lucide-icon>
+        </div>
+        <div class="demo-content">
+          <h3>{{ 'DEMO.TITLE' | translate }}</h3>
+          <p>{{ 'DEMO.DESCRIPTION' | translate }}</p>
+        </div>
+        <button
+          type="button"
+          class="try-demo-btn"
+          (click)="activateDemo()"
+          [disabled]="demoService.isLoading()"
+          title="{{ 'DEMO.TRY_BUTTON' | translate }}"
+        >
+          @if (demoService.isLoading()) {
+            <span>{{ 'DEMO.LOADING' | translate }}</span>
+          } @else {
+            <lucide-icon [img]="PlayIcon" [size]="16" aria-hidden="true"></lucide-icon>
+            <span>{{ 'DEMO.TRY_BUTTON' | translate }}</span>
+          }
+        </button>
+      </div>
+    </div>
   }
 </div>
-
-<ng-template #demoContent>
-  <div class="demo-section">
-    <div class="demo-card">
-      <div class="demo-icon">
-        <lucide-icon [img]="PlayIcon" size="32"></lucide-icon>
-      </div>
-      <div class="demo-content">
-        <h3>{{ 'DEMO.TITLE' | translate }}</h3>
-        <p>{{ 'DEMO.DESCRIPTION' | translate }}</p>
-      </div>
-      <button
-        type="button"
-        class="try-demo-btn"
-        (click)="activateDemo()"
-        [disabled]="demoService.isLoading()"
-        title="{{ 'DEMO.TRY_BUTTON' | translate }}"
-      >
-        @if (demoService.isLoading()) {
-          <span>{{ 'DEMO.LOADING' | translate }}</span>
-        } @else {
-          <lucide-icon [img]="PlayIcon" size="18"></lucide-icon>
-          <span>{{ 'DEMO.TRY_BUTTON' | translate }}</span>
-        }
-      </button>
-    </div>
-  </div>
-</ng-template>

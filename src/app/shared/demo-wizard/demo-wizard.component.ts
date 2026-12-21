@@ -4,10 +4,10 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
   type LucideIconData,
 } from 'lucide-angular';
 import { TranslatePipe } from '../../pipes/translate.pipe';
+import { BrandIconComponent } from '../brand-icon/brand-icon.component';
 
 export interface DemoWizardStep {
   titleKey: string;
@@ -20,7 +20,7 @@ export type DemoWizardTheme = 'water' | 'heating' | 'electricity' | 'settings';
 @Component({
   selector: 'app-demo-wizard',
   standalone: true,
-  imports: [LucideAngularModule, TranslatePipe],
+  imports: [LucideAngularModule, TranslatePipe, BrandIconComponent],
   templateUrl: './demo-wizard.component.html',
   styleUrl: './demo-wizard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,7 +41,6 @@ export class DemoWizardComponent {
   protected readonly CloseIcon = X;
   protected readonly PrevIcon = ChevronLeft;
   protected readonly NextIcon = ChevronRight;
-  protected readonly SparklesIcon = Sparkles;
 
   // Current step index
   protected readonly currentStep = signal(0);

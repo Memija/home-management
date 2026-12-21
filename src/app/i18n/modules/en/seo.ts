@@ -76,6 +76,10 @@ export const seo = {
     NOT_FOUND: {
       TITLE: 'Page Not Found',
       DESCRIPTION: 'The page you are looking for does not exist or has been moved.',
+      STATION_WATER: 'Water Meter · Main Supply',
+      STATION_HEATING: 'Radiator Meter · Living Room',
+      STATION_ELECTRICITY: 'Breaker Panel · Hallway',
+      SIGNAL_LOST: 'Route unmapped',
     },
   },
 };

@@ -1,64 +1,60 @@
 // ============================================
-// SCSS Variables (for backward compatibility)
+// Design System Tokens (Apple-Calibrated Precision)
 // ============================================
 
-$primary: #005cbf; // Darkened from #007bff to pass contrast
-$primary-dark: #004085;
-$secondary: #6c757d;
-$success: #28a745;
-$danger: #dc3545;
-$danger-dark: #c82333;
-$warning: #ffc107;
-$info: #17a2b8;
-$light: #f8f9fa;
-$dark: #343a40;
+// Core semantic colors (WCAG AA+ compliant)
+$primary: #0066cc;
+$primary-dark: #0052a3;
+$secondary: #6e6e73;
+$success: #15803d;
+$danger: #d93025;
+$danger-dark: #b91c1c;
+$warning: #b45309;
+$info: #0066cc;
+$light: #f5f5f7;
+$dark: #1d1d1f;
 $white: #ffffff;
 
-$border-color: #dee2e6;
-$border-light: #e9ecef;
+$border-color: rgba(0, 0, 0, 0.1);
+$border-light: rgba(0, 0, 0, 0.06);
 
-$text-color: #2c3e50;
-$text-secondary: #6c757d;
+$text-color: #1d1d1f;
+$text-secondary: #515154;
 
-$shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+$shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
 
-// Modern Typography & Interaction Tokens
+// Typography & Motion Tokens
 $font-family-sans:
-  'Inter',
-  system-ui,
-  -apple-system,
-  BlinkMacSystemFont,
-  'Segoe UI',
-  Roboto,
-  Helvetica,
-  Arial,
-  sans-serif;
-$transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-$transition-base: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-$transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-$border-radius-sm: 6px;
-$border-radius-base: 8px;
-$border-radius-lg: 12px;
-$border-radius-xl: 16px;
+  -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Segoe UI',
+  system-ui, Roboto, Helvetica, Arial, sans-serif;
+$font-family-display:
+  -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', system-ui, sans-serif;
+$transition-fast: 0.16s cubic-bezier(0.25, 0.1, 0.25, 1);
+$transition-base: 0.24s cubic-bezier(0.25, 0.1, 0.25, 1);
+$transition-smooth: 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+$border-radius-sm: 8px;
+$border-radius-base: 10px;
+$border-radius-lg: 14px;
+$border-radius-xl: 20px;
 $border-radius-full: 9999px;
 
 // App Specific
-$primary-light-bg: #e7f3ff;
-$purple: #7c3aed;
-$purple-light: #ede9fe;
-$excel-green: #217346;
-$excel-green-dark: #185c37;
-$gray-400: #ced4da;
-$gray-500: #adb5bd;
-$gray-600: #6c757d;
-$gray-700: #495057;
-$gray-800: #343a40;
-$gray-900: #1f2937; // Used in excel settings
+$primary-light-bg: rgba(0, 102, 204, 0.08);
+$purple: #6d28d9;
+$purple-light: #f5f3ff;
+$excel-green: #1d6f42;
+$excel-green-dark: #155532;
+$gray-400: #d1d1d6;
+$gray-500: #8e8e93;
+$gray-600: #6e6e73;
+$gray-700: #515154;
+$gray-800: #2c2c2e;
+$gray-900: #1d1d1f;
 
 // Alert / Modal Specific
-$alert-danger-bg: #f8d7da;
-$alert-danger-border: #f5c6cb;
-$alert-danger-text: #721c24;
+$alert-danger-bg: #fef2f2;
+$alert-danger-border: #fecaca;
+$alert-danger-text: #991b1b;
 
 $error-bg-light: #fef2f2;
 $error-border-light: #fecaca;
@@ -66,11 +62,11 @@ $error-text-dark: #991b1b;
 $error-text-darker: #7f1d1d;
 
 $warning-bg-light: #fffbeb;
-$warning-border-light: #fcd34d;
-$warning-text-dark: #b45309;
-$warning-text-darker: #92400e;
+$warning-border-light: #fde68a;
+$warning-text-dark: #92400e;
+$warning-text-darker: #78350f;
 
-$info-bg-light: #eff6ff;
-$info-border-light: #bfdbfe;
-$info-text-dark: #1e40af;
-$info-text-darker: #1e3a8a;
+$info-bg-light: #f0f7ff;
+$info-border-light: #cce4ff;
+$info-text-dark: #0052a3;
+$info-text-darker: #003d7a;

@@ -33,7 +33,7 @@ export const water = {
       SETTINGS_TITLE: 'Additional Water Meters',
       SETTINGS_DESCRIPTION: 'Add extra water meters beyond your default Kitchen and Bathroom.',
       BUILTIN_NOTE: 'Included by default',
-      EMPTY_HINT: 'No extra meters yet — pick a quick preset or add your own:',
+      EMPTY_HINT: 'No extra meters yet. Pick a quick preset or add your own:',
       NAME_PLACEHOLDER: 'Meter name (e.g., Washing Machine)',
       TYPE_LABEL: 'Water meter type',
       MODE_COLD: 'Cold',

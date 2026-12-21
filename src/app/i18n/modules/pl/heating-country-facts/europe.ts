@@ -38,7 +38,7 @@ export const europeHeatingFacts = {
     'Wiele szwajcarskich apartamentowców korzysta z ciepła odpadowego ze spalarni śmieci.',
     'Szwajcarskie Alpy wymagają solidnych systemów grzewczych ze względu na długi okres zimowy.',
     'Energia wodna w Szwajcarii sprawia, że ogrzewanie elektryczne jest tam bardziej zrównoważone.',
-    'Domy w Szwajcarii zużywają średnio 120 kWh/m² na ogrzewanie — to mało jak na mroźny kraj.',
+    'Domy w Szwajcarii zużywają średnio 120 kWh/m² na ogrzewanie, co jest niskim wynikiem jak na mroźny kraj.',
     'Szwajcaria zakazała instalacji nowych kotłów olejowych w niektórych swoich kantonach.',
     'Ogrzewanie geotermalne rozwija się dynamicznie w szwajcarskich obszarach miejskich.',
     'Typowe szwajcarskie gospodarstwo domowe wydaje 2.000-3.000 CHF rocznie na ogrzewanie.',
@@ -69,7 +69,7 @@ export const europeHeatingFacts = {
     'Francja w dużym stopniu opiera się na ogrzewaniu elektrycznym (ok. 40% domów).',
     'Francuskie domy korzystają z niskoemisyjnego prądu dzięki krajowej energetyce jądrowej.',
     'Ciepłownictwo miejskie służy dużym miastom, często zasilane energią ze spalania odpadów.',
-    'Pompy ciepła są we Francji niezwykle popularne — rocznie instaluje się ich ponad 600.000.',
+    'Pompy ciepła są we Francji niezwykle popularne, a rocznie instaluje się ich ponad 600.000.',
     'Francuskie domy zużywają średnio około 140 kWh/m² rocznie na cele grzewcze.',
     'Drewno jest obecnie najpopularniejszym odnawialnym źródłem energii cieplnej we Francji.',
     'Przeciętne francuskie gospodarstwo wydaje rocznie 1.100-1.400 € na ogrzewanie.',
@@ -114,11 +114,11 @@ export const europeHeatingFacts = {
 
   // Spain
   ES: [
-    'Hiszpania ma zróżnicowane potrzeby grzewcze — od mroźnych gór po łagodne wybrzeża.',
+    'Hiszpania ma zróżnicowane potrzeby grzewcze, od mroźnych gór po łagodne wybrzeża.',
     'Ogrzewanie gazem ziemnym jest najpowszechniejsze w hiszpańskich miastach.',
     'Wiele hiszpańskich domów nie posiada CO, używając jedynie miejscowych grzejników.',
     'Klimatyzacja służy w Hiszpanii dwóm celom: chłodzeniu latem i dogrzewaniu zimą.',
-    'Hiszpańskie domy zużywają średnio 85 kWh/m² na ogrzewanie — mniej niż na północy Europy.',
+    'Hiszpańskie domy zużywają średnio 85 kWh/m² na ogrzewanie, mniej niż na północy Europy.',
     'Przeciętne hiszpańskie gospodarstwo domowe wydaje 700-1.000 € rocznie na ogrzewanie.',
     'Piece na drewno pozostają niezwykle popularne w wiejskich regionach Hiszpanii.',
     'Solarne podgrzewanie wody użytkowej jest powszechne w całzm nasłonecznionym kraju.',
@@ -244,7 +244,7 @@ export const europeHeatingFacts = {
   PT: [
     'Portugalskie domy rzadko mają centralne ogrzewanie ze względu na łagodny klimat.',
     'Grzejniki elektryczne i klimatyzacja to główne źródła ciepła zimą w Portugalii.',
-    'Domy w Portugalii zużywają średnio 45 kWh/m² na ogrzewanie — najmniej w Europie Zach.',
+    'Domy w Portugalii zużywają średnio 45 kWh/m² na ogrzewanie, najmniej w Europie Zach.',
     'Piece na drewno są nadal powszechnie używane w chłodniejszej, północnej Portugalii.',
     'Typowe portugalskie gospodarstwo domowe wydaje 400-700 € rocznie na ogrzewanie.',
     'Solarne podgrzewanie wody jest szeroko rozpowszechnione w nasłonecznionym kraju.',
@@ -516,7 +516,7 @@ export const europeHeatingFacts = {
   MT: [
     'Malta ma minimalne potrzeby grzewcze ze względu na swój łagodny klimat.',
     'Klimatyzacja zapewnia wystarczające dogrzewanie domów w chłodniejszych miesiącach.',
-    'Domy na Malcie zużywają średnio jedynie 25 kWh/m² na ogrzewanie — najmniej w UE.',
+    'Domy na Malcie zużywają średnio jedynie 25 kWh/m² na ogrzewanie, najmniej w UE.',
     'Typowe maltańskie gospodarstwo domowe wydaje 200-400 € rocznie na energię cieplną.',
     'Przenośne grzejniki elektryczne są używane jedynie podczas krótkich fal zimna.',
     'Na Malcie nie istnieje i nie jest planowana żadna sieć ogrzewania miejskiego.',

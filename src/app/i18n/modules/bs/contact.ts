@@ -34,7 +34,7 @@ export const contact = {
     HELP_TITLE: 'Kako nas kontaktirati',
     HELP_STEP_1_TITLE: 'Zašto nas kontaktirati?',
     HELP_STEP_1_DESC:
-      'Slobodno nam se obratite iz bilo kojeg razloga! 🐛 Prijavite grešku, 💡 zatražite novu funkciju, ⭐ pohvalite nas ili 📝 podijelite povratnu informaciju.',
+      'Slobodno nam se obratite iz bilo kojeg razloga! Prijavite grešku, zatražite novu funkciju, pohvalite nas ili podijelite povratnu informaciju.',
     HELP_STEP_2_TITLE: 'Upišite vaše podatke',
     HELP_STEP_2_DESC: 'Unesite vaše ime i email adresu kako bismo vam mogli direktno odgovoriti.',
     HELP_STEP_3_TITLE: 'Odaberite kategoriju',
@@ -44,7 +44,7 @@ export const contact = {
     HELP_STEP_4_DESC: 'Dodajte jasan naslov i napišite vašu poruku sa svim korisnim detaljima.',
     HELP_STEP_5_TITLE: 'Pošaljite direktno',
     HELP_STEP_5_DESC:
-      'Kliknite na "Pošalji poruku" za direktno slanje iz aplikacije — bez otvaranja vanjskog email klijenta!',
+      'Kliknite na "Pošalji poruku" za direktno slanje iz aplikacije, bez otvaranja vanjskog email klijenta!',
     HELP_PREVIOUS: 'Prethodno',
     HELP_NEXT: 'Sljedeće',
     HELP_DONE: 'Razumijem!',

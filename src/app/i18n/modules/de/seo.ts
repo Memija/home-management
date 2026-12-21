@@ -77,6 +77,10 @@ export const seo = {
     NOT_FOUND: {
       TITLE: 'Seite nicht gefunden',
       DESCRIPTION: 'Die gesuchte Seite existiert nicht oder wurde verschoben.',
+      STATION_WATER: 'Wasserzähler · Hauptanschluss',
+      STATION_HEATING: 'Heizungszähler · Wohnzimmer',
+      STATION_ELECTRICITY: 'Stromzähler · Flur',
+      SIGNAL_LOST: 'Route nicht gefunden',
     },
   },
 };

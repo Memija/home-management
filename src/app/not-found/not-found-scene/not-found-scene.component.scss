@@ -1,267 +1,276 @@
-.aerial-stage {
-  --land: #4a783d;
-  --meadow: #5d8f4d;
-  --hill: #3b6330;
-  --lk-rip: #548244;
-  --lk-bch: #e6d3a7;
-  --lk-shl: #38d9e8;
-  --lk-mid: #1ca3c4;
-  --lk-dep: #106f9c;
-  --lk-aby: #0a4b73;
-  --rd-shd: #9c9686;
-  --rd-asp: #525860;
-  --rd-lin: rgba(255, 255, 255, 0.82);
-  --drv: #8a8578;
-  --br-shd: rgba(8, 38, 54, 0.38);
-  --br-pir: #94a3b8;
-  --br-wak: rgba(255, 255, 255, 0.72);
-  --br-abt: #b5afa6;
-  --br-pl: #f1f5f9;
-  --br-ps: #94a3b8;
-  --br-wlk: #cbd5e1;
-  --br-ng: transparent;
-  --br-lmp: #475569;
-  --tr-shd: rgba(14, 30, 16, 0.3);
-  --pn-b: #1f4d2b;
-  --pn-m: #2f6b3d;
-  --pn-c: #438c52;
-  --pn-t: #62b070;
-  --sp-b: #1a453d;
-  --sp-m: #286358;
-  --sp-c: #3b8577;
-  --ok-b: #315e2e;
-  --ok-m: #468040;
-  --ok-c: #62a357;
-  --bi-b: #4c783a;
-  --bi-m: #68994f;
-  --bi-c: #88bd68;
-  --hs-pat: #c4bfb4;
-  --hs-dck: #ab7d52;
-  --hs-shd: rgba(15, 28, 16, 0.34);
-  --rf-tl: #e0724a;
-  --rf-ts: #a6492a;
-  --rf-sl: #758a9c;
-  --rf-ss: #4c5c6b;
-  --rf-zl: #9badba;
-  --rf-zs: #667885;
-  --rf-cl: #ba784a;
-  --rf-cs: #82502e;
-  --rf-rdg: rgba(255, 255, 255, 0.5);
-  --rf-chm: #805b4d;
-  --rf-sky: #bae6fd;
-  --dk-plk: #b08052;
-  --dk-sem: #6e4d2c;
-  --dk-pil: #4d3319;
-  --bt-hul: #ffffff;
-  --bt-int: #ab7143;
-  --vig: rgba(14, 28, 16, 0.18);
-  --ng-op: 0;
-  --dy-op: 1;
-
-  position: absolute;
-  inset: 0;
+:host {
+  display: block;
   width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
+}
 
-  &.theme-dark {
-    --land: #07110c;
-    --meadow: #0b1912;
-    --hill: #040b07;
-    --lk-rip: #0d1f15;
-    --lk-bch: #423e37;
-    --lk-shl: #0d4654;
-    --lk-mid: #083042;
-    --lk-dep: #051e30;
-    --lk-aby: #020e1a;
-    --rd-shd: #1c2321;
-    --rd-asp: #101519;
-    --rd-lin: rgba(226, 232, 240, 0.36);
-    --drv: #222a27;
-    --br-shd: rgba(0, 4, 8, 0.78);
-    --br-pir: #263240;
-    --br-wak: rgba(251, 191, 36, 0.22);
-    --br-abt: #2b333b;
-    --br-pl: #475569;
-    --br-ps: #1e293b;
-    --br-wlk: #334155;
-    --br-ng: #fbbf24;
-    --br-lmp: #fef08a;
-    --tr-shd: rgba(0, 4, 2, 0.68);
-    --pn-b: #06140c;
-    --pn-m: #0c2416;
-    --pn-c: #153823;
-    --pn-t: #225236;
-    --sp-b: #051210;
-    --sp-m: #0b221f;
-    --sp-c: #143631;
-    --ok-b: #0a1a0d;
-    --ok-m: #132b17;
-    --ok-c: #1e4023;
-    --bi-b: #112111;
-    --bi-m: #1c331a;
-    --bi-c: #2b4a26;
-    --hs-pat: #2d3332;
-    --hs-dck: #3d2c1e;
-    --hs-shd: rgba(0, 4, 2, 0.75);
-    --rf-tl: #8f4128;
-    --rf-ts: #592414;
-    --rf-sl: #3b4954;
-    --rf-ss: #202930;
-    --rf-zl: #4c5b66;
-    --rf-zs: #2b343b;
-    --rf-cl: #694127;
-    --rf-cs: #402514;
-    --rf-rdg: rgba(255, 255, 255, 0.2);
-    --rf-chm: #3d2c26;
-    --rf-sky: #fde047;
-    --dk-plk: #593e25;
-    --dk-sem: #2e1f11;
-    --dk-pil: #21150a;
-    --bt-hul: #cbd5e1;
-    --bt-int: #5e3d22;
-    --vig: rgba(2, 6, 4, 0.68);
-    --ng-op: 1;
-    --dy-op: 0.25;
+.iso-station,
+.iso-dwelling,
+.iso-dwelling-fg {
+  animation: nfStationReveal 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.iso-meter-housing {
+  fill: var(--card-bg);
+  stroke: var(--border-color);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+
+.iso-meter-screen {
+  fill: var(--bg-canvas);
+  stroke: var(--stage-accent);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.iso-404-digit {
+  fill: var(--stage-accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+
+  &--sm {
+    font-size: 16px;
   }
 }
 
-.aerial-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.aerial-vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(circle at 50% 42%, transparent 52%, var(--vig) 100%);
-}
-
-.night-only {
-  opacity: var(--ng-op, 0);
-}
-
-.day-only {
-  opacity: var(--dy-op, 1);
-}
-
-.meadow-patch {
-  fill: var(--meadow);
-  opacity: 0.65;
-}
-
-.hill-contour {
-  fill: var(--hill);
-  opacity: 0.5;
-}
-
-.lake-riparian,
-.river-riparian,
-.lake-beach,
-.river-beach,
-.lake-shallows,
-.river-shallows,
-.lake-mid,
-.river-mid,
-.lake-deep,
-.river-deep,
-.lake-abyss,
-.road-shoulder,
-.road-asphalt,
-.road-centerline,
-.house-driveway {
+.iso-dry-pipe {
   fill: none;
+  stroke: var(--border-color);
+  stroke-width: 2;
+  stroke-dasharray: 4 5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.lake-riparian,
-.river-riparian {
-  stroke: var(--lk-rip);
+.iso-open-node {
+  fill: var(--card-bg);
+  stroke: var(--stage-accent);
+  stroke-width: 2;
 }
 
-.lake-beach,
-.river-beach {
-  stroke: var(--lk-bch);
+.iso-window-mullion {
+  stroke: var(--border-color);
+  stroke-width: 1.1;
 }
 
-.lake-shallows,
-.river-shallows {
-  stroke: var(--lk-shl);
+.iso-rad-fins path {
+  stroke: var(--border-color);
+  stroke-width: 1;
 }
 
-.lake-mid,
-.river-mid {
-  stroke: var(--lk-mid);
+.iso-cold-zone {
+  fill: var(--stage-accent);
+  fill-opacity: 0.06;
+  stroke: var(--stage-accent);
+  stroke-opacity: 0.45;
+  stroke-width: 1.1;
+  stroke-dasharray: 4 4;
 }
 
-.lake-deep,
-.river-deep {
-  stroke: var(--lk-dep);
+.iso-cabinet-door {
+  fill: var(--card-bg);
+  fill-opacity: 0.72;
+  stroke: var(--border-color);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
 }
 
-.lake-riparian {
-  stroke-width: 68;
+.iso-mcb {
+  fill: var(--bg-tertiary);
+  stroke: var(--border-color);
+  stroke-width: 1;
+  stroke-linejoin: round;
+
+  &--tripped {
+    fill: var(--stage-accent);
+    fill-opacity: 0.25;
+    stroke: var(--stage-accent);
+    stroke-width: 1.3;
+  }
 }
 
-.river-riparian,
-.lake-shallows {
-  stroke-width: 48;
+// House Architectural Details (Lawn, Gable, Roof Ribs, Trees, Pathway)
+.iso-yard-top {
+  fill: rgba(22, 163, 74, 0.07);
+  stroke: var(--border-color);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
 }
 
-.lake-beach {
-  stroke-width: 58;
+.iso-yard-side {
+  fill: var(--bg-tertiary);
+  stroke: var(--border-color);
+  stroke-width: 1;
+  stroke-linejoin: round;
 }
 
-.river-beach {
-  stroke-width: 38;
+.iso-gable-wall {
+  fill: var(--bg-secondary);
+  stroke: var(--border-color);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
 }
 
-.river-shallows {
-  stroke-width: 28;
+.iso-roof-ribs line {
+  stroke: var(--border-color);
+  stroke-width: 1;
+  stroke-opacity: 0.55;
 }
 
-.lake-mid {
-  stroke-width: 36;
+.iso-tree-trunk {
+  stroke: var(--text-muted);
+  stroke-width: 2.2;
+  stroke-linecap: round;
 }
 
-.river-mid {
-  stroke-width: 19;
+.iso-foliage {
+  fill: rgba(22, 163, 74, 0.16);
+  stroke: rgba(21, 128, 61, 0.45);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
 }
 
-.lake-deep,
-.road-shoulder {
-  stroke-width: 24;
+.iso-foliage-deep {
+  fill: rgba(21, 128, 61, 0.22);
+  stroke: rgba(21, 128, 61, 0.48);
+  stroke-width: 1;
+  stroke-linejoin: round;
 }
 
-.river-deep {
-  stroke-width: 11;
+.iso-path-stone {
+  fill: var(--card-bg);
+  stroke: var(--border-color);
+  stroke-width: 1;
+  stroke-linejoin: round;
 }
 
-.lake-abyss {
-  stroke: var(--lk-aby);
-  stroke-width: 12;
+// Apartment Architectural Details (Multi-Story Facade, Neighbor Windows, Handrail)
+.iso-apt-facade {
+  fill: var(--bg-tertiary);
+  stroke: var(--border-color);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
 }
 
-.house-driveway {
-  stroke: var(--drv);
-  stroke-width: 7;
+.iso-apt-facade-light {
+  fill: var(--bg-secondary);
+  stroke: var(--border-color);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
 }
 
-.road-shoulder {
-  stroke: var(--rd-shd);
-}
-
-.road-asphalt {
-  stroke: var(--rd-asp);
-  stroke-width: 17;
-}
-
-.road-centerline {
-  stroke: var(--rd-lin);
+.iso-apt-floor-band {
+  stroke: var(--border-color);
   stroke-width: 1.5;
-  stroke-dasharray: 14 14;
+}
+
+.iso-apt-window {
+  fill: rgba(var(--water-color-rgb, 0, 102, 204), 0.12);
+  stroke: var(--border-color);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.iso-balcony-handrail {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+// Villa Architectural Details (Wide Deck, Glass Annex, Infinity Pool, Loungers)
+.iso-villa-deck {
+  fill: var(--bg-secondary);
+  stroke: var(--border-color);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+}
+
+.iso-wing-glass {
+  fill: rgba(var(--water-color-rgb, 0, 102, 204), 0.11);
+  stroke: var(--border-color);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+}
+
+.iso-pool-wall {
+  fill: var(--bg-tertiary);
+  stroke: var(--border-color);
+  stroke-width: 1;
+}
+
+.iso-pool-water {
+  fill: rgba(var(--water-color-rgb, 0, 102, 204), 0.24);
+  stroke: var(--water-color);
+  stroke-opacity: 0.65;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.iso-pool-step {
+  fill: rgba(var(--water-color-rgb, 0, 102, 204), 0.14);
+  stroke: var(--water-color);
+  stroke-opacity: 0.45;
+  stroke-width: 1;
+}
+
+.iso-pool-ripples line {
+  stroke: var(--card-bg);
+  stroke-opacity: 0.72;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+.iso-lounger {
+  fill: var(--card-bg);
+  stroke: var(--border-color);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+:host-context([data-theme='dark']) {
+  .iso-yard-top {
+    fill: rgba(52, 211, 153, 0.08);
+  }
+
+  .iso-foliage {
+    fill: rgba(52, 211, 153, 0.16);
+    stroke: rgba(110, 231, 183, 0.42);
+  }
+
+  .iso-foliage-deep {
+    fill: rgba(16, 185, 129, 0.22);
+    stroke: rgba(110, 231, 183, 0.45);
+  }
+
+  .iso-pool-water {
+    fill: rgba(76, 195, 255, 0.24);
+  }
+
+  .iso-pool-ripples line {
+    stroke: #bae6fd;
+    stroke-opacity: 0.55;
+  }
+}
+
+@keyframes nfStationReveal {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iso-station,
+  .iso-dwelling,
+  .iso-dwelling-fg {
+    animation: none;
+  }
 }

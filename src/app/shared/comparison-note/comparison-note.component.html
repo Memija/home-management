@@ -9,46 +9,46 @@
       </p>
     }
     <div class="country-selector" [class.disabled]="!hasSufficientDataForComparison()">
-      <label for="comparison-country" [class.disabled]="!hasSufficientDataForComparison()">
-        <span class="info-tooltip-container">
-          <lucide-icon [img]="InfoIcon" size="14" class="info-icon"></lucide-icon>
-          <span class="info-tooltip">{{
+      <span
+        id="comparison-country-label"
+        class="selector-label"
+        [class.disabled]="!hasSufficientDataForComparison()"
+      >
+        <button
+          type="button"
+          class="info-tooltip-container"
+          [class.open]="isInfoTooltipOpen()"
+          (click)="toggleInfoTooltip($event)"
+          [attr.aria-expanded]="isInfoTooltipOpen()"
+          [attr.aria-label]="
+            hasSufficientDataForComparison()
+              ? (compareWithInfoKey() | translate)
+              : ('CHART.COMPARISON_REQUIRES_DATA' | translate)
+          "
+        >
+          <lucide-icon
+            [img]="InfoIcon"
+            [size]="14"
+            class="info-icon"
+            aria-hidden="true"
+          ></lucide-icon>
+          <span class="info-tooltip" role="tooltip">{{
             hasSufficientDataForComparison()
               ? (compareWithInfoKey() | translate)
               : ('CHART.COMPARISON_REQUIRES_DATA' | translate)
           }}</span>
-        </span>
+        </button>
         {{ 'CHART.COMPARE_WITH' | translate }}:
-      </label>
-      <div class="select-with-flag" [class.disabled]="!hasSufficientDataForComparison()">
-        <img
-          [src]="selectedCountryFlag()"
-          alt="{{ countryFlagAlt() }}"
-          title="{{ countryFlagAlt() }}"
-          class="country-flag"
-        />
-        <select
-          id="comparison-country"
-          [value]="effectiveComparisonCountryCode()"
-          (change)="onComparisonCountryChange($any($event.target).value)"
-          [disabled]="!hasSufficientDataForComparison()"
-        >
-          @for (country of availableCountries(); track country.code) {
-            <option
-              [value]="country.code"
-              [selected]="country.codeLower === effectiveComparisonCountryCodeLower()"
-            >
-              @if (type() === 'water') {
-                {{ country.name }} ({{ country.average }} L)
-              } @else if (type() === 'electricity') {
-                {{ country.name }} ({{ country.average }} kWh/p/a)
-              } @else {
-                {{ country.name }} ({{ country.average }} kWh/a)
-              }
-            </option>
-          }
-        </select>
-      </div>
+      </span>
+      <app-comparison-country-dropdown
+        [options]="availableCountries()"
+        [selectedCode]="effectiveComparisonCountryCode()"
+        [disabled]="!hasSufficientDataForComparison()"
+        [flagAlt]="countryFlagAlt()"
+        triggerId="comparison-country"
+        labelId="comparison-country-label"
+        (countrySelect)="onComparisonCountryChange($event)"
+      ></app-comparison-country-dropdown>
     </div>
   </div>
 
@@ -71,8 +71,9 @@
         class="refresh-btn"
         (click)="refreshFact()"
         title="{{ 'CHART.NEW_FACT' | translate }}"
+        aria-label="{{ 'CHART.NEW_FACT' | translate }}"
       >
-        ↻
+        <lucide-icon [img]="RefreshCwIcon" [size]="15" aria-hidden="true"></lucide-icon>
       </button>
     </div>
   }

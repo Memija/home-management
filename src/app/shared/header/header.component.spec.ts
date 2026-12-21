@@ -1,15 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, vi } from 'vitest';
 import { HeaderComponent } from './header.component';
-import { Router } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { DemoService } from '../../services/demo.service';
 import { NotificationService, Notification } from '../../services/notification.service';
 import { ThemeService } from '../../services/theme.service';
 import { LanguageService } from '../../services/language.service';
-import { AuthService } from '../../services/auth.service';
-import { HybridStorageService } from '../../services/hybrid-storage.service';
 import { signal, computed, Component, NO_ERRORS_SCHEMA } from '@angular/core';
 import { LanguageSwitcherComponent } from '../../components/language-switcher/language-switcher.component';
+import { ThemeSwitcherComponent } from '../../components/theme-switcher/theme-switcher.component';
 import { AuthButtonComponent } from '../../components/auth-button/auth-button.component';
 
 @Component({
@@ -18,6 +17,13 @@ import { AuthButtonComponent } from '../../components/auth-button/auth-button.co
   template: '',
 })
 class MockLanguageSwitcherComponent {}
+
+@Component({
+  selector: 'app-theme-switcher',
+  standalone: true,
+  template: '',
+})
+class MockThemeSwitcherComponent {}
 
 @Component({
   selector: 'app-auth-button',
@@ -30,11 +36,10 @@ describe('HeaderComponent', () => {
   let component: HeaderComponent;
   let fixture: ComponentFixture<HeaderComponent>;
   let router: import('@angular/router').Router;
-  let themeService: import('../../services/theme.service').ThemeService;
 
   // Mock signals
-  const currentThemeSignal = signal<'light' | 'dark' | 'system'>('system');
-  const resolvedThemeSignal = signal<'light' | 'dark'>('light');
+  const currentThemeSignal = signal<'light' | 'sand' | 'dark' | 'system'>('system');
+  const resolvedThemeSignal = signal<'light' | 'sand' | 'dark'>('light');
   const notificationsSignal = signal<Notification[]>([]);
   const currentLangSignal = signal<'en' | 'de'>('en');
 
@@ -63,6 +68,7 @@ describe('HeaderComponent', () => {
     const languageSpy = {
       translate: vi.fn().mockImplementation((key: string) => {
         if (key === 'SETTINGS.THEME_LIGHT') return 'Light';
+        if (key === 'SETTINGS.THEME_SAND') return 'Sand';
         if (key === 'SETTINGS.THEME_DARK') return 'Dark';
         if (key === 'SETTINGS.THEME_SYSTEM') return 'System';
         return key;
@@ -83,8 +89,16 @@ describe('HeaderComponent', () => {
       ],
     })
       .overrideComponent(HeaderComponent, {
-        remove: { imports: [LanguageSwitcherComponent, AuthButtonComponent] },
-        add: { imports: [MockLanguageSwitcherComponent, MockAuthButtonComponent] },
+        remove: {
+          imports: [LanguageSwitcherComponent, ThemeSwitcherComponent, AuthButtonComponent],
+        },
+        add: {
+          imports: [
+            MockLanguageSwitcherComponent,
+            MockThemeSwitcherComponent,
+            MockAuthButtonComponent,
+          ],
+        },
       })
       .overrideTemplate(HeaderComponent, '')
       .compileComponents();
@@ -93,7 +107,6 @@ describe('HeaderComponent', () => {
     component = fixture.componentInstance;
 
     router = TestBed.inject(Router);
-    themeService = TestBed.inject(ThemeService);
 
     // Reset signals before each test
     currentThemeSignal.set('system');
@@ -110,47 +123,6 @@ describe('HeaderComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  describe('Theme Logic', () => {
-    it('should cycle themes correctly: system -> light -> dark -> system', () => {
-      // Initial state is system (set in beforeEach)
-
-      // 1. system -> light
-      currentThemeSignal.set('system');
-      component['cycleTheme']();
-      expect(themeService.setTheme).toHaveBeenCalledWith('light');
-
-      // 2. light -> dark
-      currentThemeSignal.set('light');
-      component['cycleTheme']();
-      expect(themeService.setTheme).toHaveBeenCalledWith('dark');
-
-      // 3. dark -> system
-      currentThemeSignal.set('dark');
-      component['cycleTheme']();
-      expect(themeService.setTheme).toHaveBeenCalledWith('system');
-    });
-
-    it('should return correct theme title', () => {
-      // Case 1: System (Light)
-      currentThemeSignal.set('system');
-      resolvedThemeSignal.set('light');
-      expect(component['getThemeTitle']()).toBe('System (Light)');
-
-      // Case 2: System (Dark)
-      currentThemeSignal.set('system');
-      resolvedThemeSignal.set('dark');
-      expect(component['getThemeTitle']()).toBe('System (Dark)');
-
-      // Case 3: Light
-      currentThemeSignal.set('light');
-      expect(component['getThemeTitle']()).toBe('Light');
-
-      // Case 4: Dark
-      currentThemeSignal.set('dark');
-      expect(component['getThemeTitle']()).toBe('Dark');
-    });
   });
 
   describe('Notifications', () => {
@@ -420,7 +392,7 @@ describe('HeaderComponent', () => {
       await TestBed.configureTestingModule({
         imports: [HeaderComponent],
         providers: [
-          { provide: Router, useValue: { url: '/dashboard', navigate: navigateSpy } },
+          provideRouter([]),
           {
             provide: DemoService,
             useValue: {
@@ -452,8 +424,6 @@ describe('HeaderComponent', () => {
               currentLang: signal<'en' | 'de'>('en'),
             },
           },
-          { provide: AuthService, useValue: { isAuthenticated: signal(false) } },
-          { provide: HybridStorageService, useValue: { hasUserContent: signal(true) } },
         ],
       })
         .overrideComponent(HeaderComponent, {
@@ -462,8 +432,17 @@ describe('HeaderComponent', () => {
         })
         .compileComponents();
 
+      const templateRouter = TestBed.inject(Router);
+      vi.spyOn(templateRouter, 'navigate').mockImplementation(navigateSpy);
+
       const templateFixture = TestBed.createComponent(HeaderComponent);
       templateFixture.detectChanges();
+
+      const logoLink = templateFixture.nativeElement.querySelector(
+        'a.logo-section',
+      ) as HTMLAnchorElement | null;
+      expect(logoLink?.getAttribute('href')).toBe('/dashboard');
+      expect(templateFixture.nativeElement.querySelector('.demo-banner-global')).toBeNull();
 
       const badge = templateFixture.nativeElement.querySelector('.notification-badge');
       expect(badge?.textContent?.trim()).toBe('3');
@@ -507,6 +486,18 @@ describe('HeaderComponent', () => {
         fragment: 'predictions-section',
       });
       expect(dismissSpy).toHaveBeenCalledWith('electricity-motivation');
+
+      // Re-open notification panel and verify clicking another header control closes it on 1st tap
+      bellBtn.click();
+      templateFixture.detectChanges();
+      expect(templateFixture.nativeElement.querySelector('.notification-panel')).toBeTruthy();
+
+      const themeSwitcherEl = templateFixture.nativeElement.querySelector(
+        'app-theme-switcher',
+      ) as HTMLElement;
+      themeSwitcherEl.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      templateFixture.detectChanges();
+      expect(templateFixture.nativeElement.querySelector('.notification-panel')).toBeNull();
     });
   });
 });

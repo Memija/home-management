@@ -33,7 +33,7 @@ export const water = {
       SETTINGS_TITLE: 'Meteran Air Tambahan',
       SETTINGS_DESCRIPTION: 'Tambahkan meteran air ekstra di luar Dapur dan Kamar Mandi.',
       BUILTIN_NOTE: 'Termasuk bawaan',
-      EMPTY_HINT: 'Belum ada meteran ekstra — pilih cepat atau tambahkan sendiri:',
+      EMPTY_HINT: 'Belum ada meteran ekstra. Pilih cepat atau tambahkan sendiri:',
       NAME_PLACEHOLDER: 'Nama meteran (mis. Mesin Cuci)',
       TYPE_LABEL: 'Jenis meteran air',
       MODE_COLD: 'Dingin',

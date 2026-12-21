@@ -1,0 +1,437 @@
+<svg
+  class="iso-home-svg"
+  viewBox="0 0 640 436"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+>
+  <!-- Subtle Isometric Base Grid -->
+  <g class="iso-grid">
+    <line x1="120" y1="329" x2="337" y2="204" />
+    <line x1="172" y1="359" x2="430" y2="210" />
+    <line x1="250" y1="404" x2="515" y2="251" />
+    <line x1="138" y1="279" x2="390" y2="424" />
+    <line x1="210" y1="238" x2="462" y2="383" />
+    <line x1="292" y1="191" x2="520" y2="322" />
+  </g>
+
+  @switch (homeType()) {
+    @case ('house') {
+      <g class="iso-dwelling iso-dwelling--house">
+        <!-- Ground Foundation Slab -->
+        <polygon points="302,224 467,319 337,394 172,299" class="iso-slab-top" />
+        <polygon points="172,299 337,394 337,406 172,311" class="iso-slab-left" />
+        <polygon points="337,394 467,319 467,331 337,406" class="iso-slab-right" />
+
+        <!-- Active Ground Floor Zone Highlights -->
+        <polygon
+          points="302,224 384,272 254,347 172,299"
+          class="iso-zone"
+          [class.zone-active]="activeUtility() === 'water' || activeUtility() === 'electricity'"
+        />
+        <polygon
+          points="384,272 467,319 337,394 254,347"
+          class="iso-zone"
+          [class.zone-active]="activeUtility() === 'heating' || activeUtility() === 'electricity'"
+        />
+
+        <!-- Back Structural Walls & Ground Partition -->
+        <polygon points="172,299 302,224 302,62 172,137" class="iso-wall-left" />
+        <polygon points="302,224 467,319 467,157 302,62" class="iso-wall-right" />
+        <polygon points="384,272 254,347 254,263 384,188" class="iso-wall-inner" />
+
+        <!-- Ground Fixtures -->
+        <polygon points="212,276 266,245 284,255 230,286" class="iso-fixture-top" />
+        <polygon points="212,276 230,286 230,302 212,292" class="iso-fixture-side" />
+        <polygon points="230,286 284,255 284,271 230,302" class="iso-fixture-front" />
+        <polygon points="354,332 414,297 434,309 374,344" class="iso-fixture-top" />
+        <polygon points="354,332 374,344 374,356 354,344" class="iso-fixture-side" />
+        <polygon points="374,344 434,309 434,321 374,356" class="iso-fixture-front" />
+
+        <!-- Upper Floor Slab -->
+        <polygon points="302,140 467,235 337,310 172,215" class="iso-slab-top" />
+        <polygon points="172,215 337,310 337,318 172,223" class="iso-slab-left" />
+        <polygon points="337,310 467,235 467,243 337,318" class="iso-slab-right" />
+
+        <!-- Active Upper Floor Zone Highlights -->
+        <polygon
+          points="302,140 384,188 254,263 172,215"
+          class="iso-zone"
+          [class.zone-active]="activeUtility() === 'water' || activeUtility() === 'heating'"
+        />
+        <polygon
+          points="384,188 467,235 337,310 254,263"
+          class="iso-zone"
+          [class.zone-active]="activeUtility() === 'heating' || activeUtility() === 'electricity'"
+        />
+
+        <!-- Upper Partition & Fixtures -->
+        <polygon points="384,188 254,263 254,185 384,110" class="iso-wall-inner" />
+        <polygon points="204,196 254,167 274,179 224,208" class="iso-fixture-top" />
+        <polygon points="204,196 224,208 224,220 204,208" class="iso-fixture-side" />
+        <polygon points="224,208 274,179 274,191 224,220" class="iso-fixture-front" />
+        <polygon points="364,234 422,200 444,213 386,247" class="iso-fixture-top" />
+        <polygon points="364,234 386,247 386,258 364,245" class="iso-fixture-side" />
+        <polygon points="386,247 444,213 444,224 386,258" class="iso-fixture-front" />
+
+        <!-- Gabled Roof & Windows -->
+        <polygon points="302,62 237,50 402,145 467,157" class="iso-roof-back" />
+        <polyline points="172,137 237,50 402,145 337,232" class="iso-roof-frame" />
+        <line x1="172" y1="137" x2="337" y2="232" class="iso-roof-eave" />
+        <line x1="337" y1="232" x2="467" y2="157" class="iso-roof-eave" />
+        <polygon points="326,112 362,133 362,165 326,144" class="iso-window" />
+        <polygon points="404,157 440,178 440,210 404,189" class="iso-window" />
+        <polygon points="404,241 440,262 440,294 404,273" class="iso-window" />
+
+        <!-- Utility Meter Core -->
+        <polygon points="266,184 294,168 294,202 266,218" class="iso-meter-box" />
+        <circle cx="280" cy="193" r="4" class="iso-meter-core" />
+
+        <!-- House Circuits -->
+        <g class="circuit circuit--water" [class.circuit-active]="activeUtility() === 'water'">
+          <path d="M280 236 V193 L254 208 V254 L228 269" class="circuit-track" />
+          <path d="M280 193 V124 L244 145 V176 L224 188" class="circuit-track" />
+          <path d="M280 236 V193 L254 208 V254 L228 269" class="circuit-flow" />
+          <path d="M280 193 V124 L244 145 V176 L224 188" class="circuit-flow" />
+          <circle cx="228" cy="269" r="5" class="circuit-node" />
+          <circle cx="228" cy="269" r="11" class="circuit-ring" />
+          <circle cx="224" cy="188" r="5" class="circuit-node" />
+          <circle cx="224" cy="188" r="11" class="circuit-ring" />
+        </g>
+        <g class="circuit circuit--heating" [class.circuit-active]="activeUtility() === 'heating'">
+          <path
+            d="M288 196 L384 252 L352 271 L416 308 L384 327 L318 289 L352 271"
+            class="circuit-track"
+          />
+          <path d="M288 196 L384 252 L352 271 L416 308 L384 327 L318 289" class="circuit-flow" />
+          <path
+            d="M288 196 V132 L384 188 L358 203 L414 235 L386 251 L334 221"
+            class="circuit-track"
+          />
+          <path
+            d="M288 196 V132 L384 188 L358 203 L414 235 L386 251 L334 221"
+            class="circuit-flow"
+          />
+          <path d="M288 132 L248 155 V180" class="circuit-track" />
+          <path d="M288 132 L248 155 V180" class="circuit-flow" />
+          <circle cx="384" cy="300" r="5" class="circuit-node" />
+          <circle cx="384" cy="300" r="11" class="circuit-ring" />
+          <circle cx="384" cy="222" r="5" class="circuit-node" />
+          <circle cx="384" cy="222" r="11" class="circuit-ring" />
+          <circle cx="248" cy="180" r="4.5" class="circuit-node" />
+        </g>
+        <g
+          class="circuit circuit--electricity"
+          [class.circuit-active]="activeUtility() === 'electricity'"
+        >
+          <path d="M280 193 L244 214 V266 L262 276" class="circuit-track" />
+          <path d="M280 193 L244 214 V266 L262 276" class="circuit-flow" />
+          <path d="M280 193 L384 253 L432 281 V308" class="circuit-track" />
+          <path d="M280 193 L384 253 L432 281 V308" class="circuit-flow" />
+          <path d="M280 193 V112 L384 172 L426 196 V222" class="circuit-track" />
+          <path d="M280 193 V112 L384 172 L426 196 V222" class="circuit-flow" />
+          <circle cx="262" cy="276" r="5" class="circuit-node" />
+          <circle cx="262" cy="276" r="11" class="circuit-ring" />
+          <circle cx="432" cy="308" r="5" class="circuit-node" />
+          <circle cx="432" cy="308" r="11" class="circuit-ring" />
+          <circle cx="426" cy="222" r="5" class="circuit-node" />
+          <circle cx="426" cy="222" r="11" class="circuit-ring" />
+        </g>
+
+        <g class="iso-leaders">
+          <polyline points="218,188 158,154 118,154" />
+          <polyline points="212,278 152,254 114,254" />
+          <polyline points="434,212 486,184 522,184" />
+          <polyline points="424,312 486,288 522,288" />
+        </g>
+      </g>
+    }
+
+    @case ('apartment') {
+      <g class="iso-dwelling iso-dwelling--apartment">
+        <!-- Subtle Dashed Multi-Story Building Envelope (Floor Below & Floor Above) -->
+        <polygon points="306,244 479.2,344 347.6,420 174.4,320" class="iso-building-ghost" />
+        <line x1="174.4" y1="320" x2="174.4" y2="266" class="iso-building-ghost" />
+        <line x1="347.6" y1="420" x2="347.6" y2="366" class="iso-building-ghost" />
+        <line x1="479.2" y1="344" x2="479.2" y2="290" class="iso-building-ghost" />
+        <polyline
+          points="174.4,168 174.4,112 306,36 479.2,136 479.2,192"
+          class="iso-building-ghost"
+        />
+        <line x1="306" y1="92" x2="306" y2="36" class="iso-building-ghost" />
+
+        <!-- Single-Level Apartment Slab & Cantilevered Balcony -->
+        <polygon points="306,178 479.2,278 347.6,354 174.4,254" class="iso-slab-top" />
+        <polygon points="174.4,254 347.6,354 347.6,366 174.4,266" class="iso-slab-left" />
+        <polygon points="479.2,278 347.6,354 347.6,366 479.2,290" class="iso-slab-right" />
+        <polygon points="264.4,306 347.6,354 311.2,375 228.1,327" class="iso-slab-top" />
+        <polygon points="228.1,327 311.2,375 311.2,385 228.1,337" class="iso-slab-left" />
+        <polygon points="347.6,354 311.2,375 311.2,385 347.6,364" class="iso-slab-right" />
+
+        <!-- Room Zone Highlights -->
+        <polygon
+          points="306,178 385.7,224 319.9,262 240.2,216"
+          class="iso-zone"
+          [class.zone-active]="activeUtility() === 'water' || activeUtility() === 'heating'"
+        />
+        <polygon
+          points="240.2,216 319.9,262 254,300 174.4,254"
+          class="iso-zone"
+          [class.zone-active]="activeUtility() === 'water' || activeUtility() === 'electricity'"
+        />
+        <polygon
+          points="385.7,224 479.2,278 413.4,316 319.9,262"
+          class="iso-zone"
+          [class.zone-active]="activeUtility() === 'heating' || activeUtility() === 'electricity'"
+        />
+        <polygon
+          points="319.9,262 413.4,316 347.6,354 254,300"
+          class="iso-zone"
+          [class.zone-active]="activeUtility() === 'heating' || activeUtility() === 'electricity'"
+        />
+
+        <!-- Apartment Exterior & Interior Partition Walls -->
+        <polygon points="174.4,254 306,178 306,92 174.4,168" class="iso-wall-left" />
+        <polygon points="306,178 479.2,278 479.2,192 306,92" class="iso-wall-right" />
+        <polygon points="385.7,224 254,300 254,222 385.7,146" class="iso-wall-inner" />
+        <polygon points="240.2,216 319.9,262 319.9,184 240.2,138" class="iso-wall-inner" />
+        <polygon points="319.9,262 413.4,316 413.4,238 319.9,184" class="iso-wall-inner" />
+
+        <!-- Apartment Windows -->
+        <polygon points="403,208 434.2,226 434.2,186 403,168" class="iso-window" />
+        <polygon points="444.6,232 470.5,247 470.5,207 444.6,192" class="iso-window" />
+
+        <!-- Minimalist Apartment Fixtures -->
+        <polygon points="306,176 342.4,197 307.7,217 271.4,196" class="iso-fixture-top" />
+        <polygon points="271.4,196 307.7,217 307.7,233 271.4,212" class="iso-fixture-side" />
+        <polygon points="342.4,197 307.7,217 307.7,233 342.4,213" class="iso-fixture-front" />
+        <polygon points="238.5,213 283.5,239 255.8,255 210.7,229" class="iso-fixture-top" />
+        <polygon points="210.7,229 255.8,255 255.8,275 210.7,249" class="iso-fixture-side" />
+        <polygon points="283.5,239 255.8,255 255.8,275 283.5,259" class="iso-fixture-front" />
+        <polygon points="396.1,234 446.3,263 408.2,285 358,256" class="iso-fixture-top" />
+        <polygon points="358,256 408.2,285 408.2,299 358,270" class="iso-fixture-side" />
+        <polygon points="446.3,263 408.2,285 408.2,299 446.3,277" class="iso-fixture-front" />
+        <polygon points="330.2,276 380.5,305 349.3,323 299.1,294" class="iso-fixture-top" />
+        <polygon points="299.1,294 349.3,323 349.3,337 299.1,308" class="iso-fixture-side" />
+        <polygon points="380.5,305 349.3,323 349.3,337 380.5,319" class="iso-fixture-front" />
+
+        <!-- Balcony Glass Balustrade -->
+        <polygon points="264.4,306 228.1,327 228.1,297 264.4,276" class="iso-glass-rail" />
+        <polygon points="228.1,327 311.2,375 311.2,345 228.1,297" class="iso-glass-rail" />
+        <polygon points="347.6,354 311.2,375 311.2,345 347.6,324" class="iso-glass-rail" />
+
+        <!-- Building Riser Meter Core -->
+        <polygon points="366.6,181 383.9,191 383.9,159 366.6,149" class="iso-meter-box" />
+        <circle cx="375.3" cy="170" r="4" class="iso-meter-core" />
+
+        <!-- Apartment Circuits -->
+        <g class="circuit circuit--water" [class.circuit-active]="activeUtility() === 'water'">
+          <path d="M375.3,170 L375.3,208 L342.4,189 L312.9,206" class="circuit-track" />
+          <path d="M375.3,208 L280,263 L248.8,245" class="circuit-track" />
+          <path d="M375.3,170 L375.3,208 L342.4,189 L312.9,206" class="circuit-flow" />
+          <path d="M375.3,208 L280,263 L248.8,245" class="circuit-flow" />
+          <circle cx="312.9" cy="206" r="5" class="circuit-node" />
+          <circle cx="312.9" cy="206" r="11" class="circuit-ring" />
+          <circle cx="248.8" cy="245" r="5" class="circuit-node" />
+          <circle cx="248.8" cy="245" r="11" class="circuit-ring" />
+        </g>
+        <g class="circuit circuit--heating" [class.circuit-active]="activeUtility() === 'heating'">
+          <path
+            d="M375.3,170 L375.3,210 L423.8,238 L383.9,261 L416.9,280 L435.9,269 L382.2,238"
+            class="circuit-track"
+          />
+          <path
+            d="M375.3,170 L375.3,210 L423.8,238 L383.9,261 L416.9,280 L435.9,269"
+            class="circuit-flow"
+          />
+          <path d="M383.9,261 L312.9,302 L349.3,323 L377,307 L328.5,279" class="circuit-track" />
+          <path d="M383.9,261 L312.9,302 L349.3,323 L377,307 L328.5,279" class="circuit-flow" />
+          <path d="M375.3,210 L333.7,186 L297.3,207" class="circuit-track" />
+          <path d="M375.3,210 L333.7,186 L297.3,207" class="circuit-flow" />
+          <circle cx="409.1" cy="265.5" r="5" class="circuit-node" />
+          <circle cx="409.1" cy="265.5" r="11" class="circuit-ring" />
+          <circle cx="342.4" cy="303" r="5" class="circuit-node" />
+          <circle cx="342.4" cy="303" r="11" class="circuit-ring" />
+          <circle cx="297.3" cy="207" r="4.5" class="circuit-node" />
+        </g>
+        <g
+          class="circuit circuit--electricity"
+          [class.circuit-active]="activeUtility() === 'electricity'"
+        >
+          <path d="M375.3,170 L375.3,144 L344.1,126 L248.8,181 L248.8,233" class="circuit-track" />
+          <path d="M375.3,170 L375.3,144 L344.1,126 L248.8,181 L248.8,233" class="circuit-flow" />
+          <path d="M375.3,144 L441.1,182 L408.2,201 L408.2,257" class="circuit-track" />
+          <path d="M375.3,144 L441.1,182 L408.2,201 L408.2,257" class="circuit-flow" />
+          <path d="M408.2,201 L337.2,242 L337.2,298" class="circuit-track" />
+          <path d="M408.2,201 L337.2,242 L337.2,298" class="circuit-flow" />
+          <circle cx="248.8" cy="233" r="5" class="circuit-node" />
+          <circle cx="248.8" cy="233" r="11" class="circuit-ring" />
+          <circle cx="408.2" cy="257" r="5" class="circuit-node" />
+          <circle cx="408.2" cy="257" r="11" class="circuit-ring" />
+          <circle cx="337.2" cy="298" r="5" class="circuit-node" />
+          <circle cx="337.2" cy="298" r="11" class="circuit-ring" />
+        </g>
+
+        <g class="iso-leaders">
+          <polyline points="294,195 162,154 118,154" />
+          <polyline points="224,238 152,254 114,254" />
+          <polyline points="424,250 486,184 522,184" />
+          <polyline points="368,312 486,288 522,288" />
+        </g>
+      </g>
+    }
+
+    @case ('villa') {
+      <g class="iso-dwelling iso-dwelling--villa">
+        <!-- Wide Ground Floor Slab -->
+        <polygon points="306,226 484.4,329 358,402 179.6,299" class="iso-slab-top" />
+        <polygon points="179.6,299 358,402 358,414 179.6,311" class="iso-slab-left" />
+        <polygon points="484.4,329 358,402 358,414 484.4,341" class="iso-slab-right" />
+
+        <!-- Ground Zone Highlights -->
+        <polygon
+          points="306,226 392.6,276 266.2,349 179.6,299"
+          class="iso-zone"
+          [class.zone-active]="activeUtility() === 'water' || activeUtility() === 'electricity'"
+        />
+        <polygon
+          points="392.6,276 484.4,329 358,402 266.2,349"
+          class="iso-zone"
+          [class.zone-active]="activeUtility() === 'heating' || activeUtility() === 'electricity'"
+        />
+
+        <!-- Ground Structural Walls & Fixtures -->
+        <polygon points="179.6,299 306,226 306,150 179.6,223" class="iso-wall-left" />
+        <polygon points="306,226 484.4,329 484.4,253 306,150" class="iso-wall-right" />
+        <polygon points="392.6,276 266.2,349 266.2,273 392.6,200" class="iso-wall-inner" />
+        <polygon points="409.9,272 472.3,308 472.3,260 409.9,224" class="iso-window" />
+        <polygon points="285.2,238 332,265 269.6,301 222.9,274" class="iso-fixture-top" />
+        <polygon points="222.9,274 269.6,301 269.6,319 222.9,292" class="iso-fixture-side" />
+        <polygon points="332,265 269.6,301 269.6,319 332,283" class="iso-fixture-front" />
+        <polygon points="383.9,291 437.6,322 373.5,359 319.9,328" class="iso-fixture-top" />
+        <polygon points="319.9,328 373.5,359 373.5,373 319.9,342" class="iso-fixture-side" />
+        <polygon points="437.6,322 373.5,359 373.5,373 437.6,336" class="iso-fixture-front" />
+
+        <!-- Upper Terrace Deck & Glass Rail over Right Wing -->
+        <polygon points="425.5,219 484.4,253 387.4,309 328.5,275" class="iso-slab-top" />
+        <polygon points="484.4,253 387.4,309 387.4,285 484.4,229" class="iso-glass-rail" />
+        <polygon points="328.5,275 387.4,309 387.4,285 328.5,251" class="iso-glass-rail" />
+
+        <!-- Offset Upper Loft Wing Slab -->
+        <polygon points="306,142 425.5,211 328.5,267 209,198" class="iso-slab-top" />
+        <polygon points="209,198 328.5,267 328.5,275 209,206" class="iso-slab-left" />
+        <polygon points="425.5,211 328.5,267 328.5,275 425.5,219" class="iso-slab-right" />
+
+        <!-- Upper Zone Highlights -->
+        <polygon
+          points="306,142 364.9,176 267.9,232 209,198"
+          class="iso-zone"
+          [class.zone-active]="activeUtility() === 'water' || activeUtility() === 'heating'"
+        />
+        <polygon
+          points="364.9,176 425.5,211 328.5,267 267.9,232"
+          class="iso-zone"
+          [class.zone-active]="activeUtility() === 'heating' || activeUtility() === 'electricity'"
+        />
+
+        <!-- Upper Loft Walls & Fixtures -->
+        <polygon points="209,198 306,142 306,74 209,130" class="iso-wall-left" />
+        <polygon points="306,142 425.5,211 425.5,143 306,74" class="iso-wall-right" />
+        <polygon points="364.9,176 267.9,232 267.9,164 364.9,108" class="iso-wall-inner" />
+        <polygon points="377,169 413.4,190 413.4,150 377,129" class="iso-window" />
+        <polygon points="299.1,146 332,165 283.5,193 250.6,174" class="iso-fixture-top" />
+        <polygon points="250.6,174 283.5,193 283.5,207 250.6,188" class="iso-fixture-side" />
+        <polygon points="332,165 283.5,193 283.5,207 332,179" class="iso-fixture-front" />
+        <polygon points="358,184 394.3,205 340.6,236 304.3,215" class="iso-fixture-top" />
+        <polygon points="304.3,215 340.6,236 340.6,248 304.3,227" class="iso-fixture-side" />
+        <polygon points="394.3,205 340.6,236 340.6,248 394.3,217" class="iso-fixture-front" />
+
+        <!-- Flat Cantilevered Roof & Rooftop Solar PV Array -->
+        <polygon points="306,60 437.6,136 328.5,199 196.9,123" class="iso-roof-back" />
+        <polygon points="196.9,123 328.5,199 328.5,207 196.9,131" class="iso-slab-left" />
+        <polygon points="437.6,136 328.5,199 328.5,207 437.6,144" class="iso-slab-right" />
+        <polygon
+          points="299.1,80 325.1,95 280,128 254,113"
+          class="iso-solar-panel"
+          [class.solar-active]="activeUtility() === 'electricity'"
+        />
+        <polygon
+          points="332,99 358,114 312.9,147 286.9,132"
+          class="iso-solar-panel"
+          [class.solar-active]="activeUtility() === 'electricity'"
+        />
+        <polygon
+          points="364.9,118 390.9,133 345.8,166 319.9,151"
+          class="iso-solar-panel"
+          [class.solar-active]="activeUtility() === 'electricity'"
+        />
+
+        <!-- Utility Inverter & Meter Core -->
+        <polygon points="293.9,207 271.4,220 271.4,186 293.9,173" class="iso-meter-box" />
+        <circle cx="282.6" cy="196.5" r="4" class="iso-meter-core" />
+
+        <!-- Villa Circuits -->
+        <g class="circuit circuit--water" [class.circuit-active]="activeUtility() === 'water'">
+          <path d="M282.6,196.5 L238.5,222 L276.6,269" class="circuit-track" />
+          <path d="M282.6,196.5 L282.6,129.5 L292.1,170" class="circuit-track" />
+          <path d="M282.6,196.5 L238.5,222 L276.6,269" class="circuit-flow" />
+          <path d="M282.6,196.5 L282.6,129.5 L292.1,170" class="circuit-flow" />
+          <circle cx="276.6" cy="269" r="5" class="circuit-node" />
+          <circle cx="276.6" cy="269" r="11" class="circuit-ring" />
+          <circle cx="292.1" cy="170" r="5" class="circuit-node" />
+          <circle cx="292.1" cy="170" r="11" class="circuit-ring" />
+        </g>
+        <g class="circuit circuit--heating" [class.circuit-active]="activeUtility() === 'heating'">
+          <path
+            d="M282.6,196.5 L383.1,289.5 L435,319.5 L378.7,352 L332,325 L364.9,306"
+            class="circuit-track"
+          />
+          <path
+            d="M282.6,196.5 L383.1,289.5 L435,319.5 L378.7,352 L332,325 L364.9,306"
+            class="circuit-flow"
+          />
+          <path
+            d="M282.6,196.5 L282.6,149.5 L372.7,201.5 L326.8,228 L264.4,192 L292.1,176"
+            class="circuit-track"
+          />
+          <path
+            d="M282.6,196.5 L282.6,149.5 L372.7,201.5 L326.8,228 L264.4,192 L292.1,176"
+            class="circuit-flow"
+          />
+          <circle cx="383.9" cy="323" r="5" class="circuit-node" />
+          <circle cx="383.9" cy="323" r="11" class="circuit-ring" />
+          <circle cx="347.6" cy="216" r="5" class="circuit-node" />
+          <circle cx="347.6" cy="216" r="11" class="circuit-ring" />
+          <circle cx="292.1" cy="176" r="4.5" class="circuit-node" />
+        </g>
+        <g
+          class="circuit circuit--electricity"
+          [class.circuit-active]="activeUtility() === 'electricity'"
+        >
+          <path d="M342.4,135 L276.6,97 L282.6,79.5 L282.6,196.5" class="circuit-track" />
+          <path d="M342.4,135 L276.6,97 L282.6,79.5 L282.6,196.5" class="circuit-flow" />
+          <path d="M282.6,196.5 L322.5,219.5 L278.3,270" class="circuit-track" />
+          <path d="M282.6,196.5 L322.5,219.5 L278.3,270" class="circuit-flow" />
+          <path d="M282.6,196.5 L416,273.5 L377,323" class="circuit-track" />
+          <path d="M282.6,196.5 L416,273.5 L377,323" class="circuit-flow" />
+          <path d="M282.6,123.5 L373.5,176 L349.3,210" class="circuit-track" />
+          <path d="M282.6,123.5 L373.5,176 L349.3,210" class="circuit-flow" />
+          <circle cx="342.4" cy="135" r="4.5" class="circuit-node" />
+          <circle cx="278.3" cy="270" r="5" class="circuit-node" />
+          <circle cx="278.3" cy="270" r="11" class="circuit-ring" />
+          <circle cx="377" cy="323" r="5" class="circuit-node" />
+          <circle cx="377" cy="323" r="11" class="circuit-ring" />
+          <circle cx="349.3" cy="210" r="5" class="circuit-node" />
+          <circle cx="349.3" cy="210" r="11" class="circuit-ring" />
+        </g>
+
+        <g class="iso-leaders">
+          <polyline points="264,172 162,154 118,154" />
+          <polyline points="242,276 152,254 114,254" />
+          <polyline points="384,214 486,184 522,184" />
+          <polyline points="416,326 486,288 522,288" />
+        </g>
+      </g>
+    }
+  }
+</svg>

@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { buildAerialScene, getCarTransformsAtTime } from '../not-found-scene.builder';
 import { NotFoundSceneComponent } from './not-found-scene.component';
 
 describe('NotFoundSceneComponent', () => {
@@ -11,34 +10,37 @@ describe('NotFoundSceneComponent', () => {
       imports: [NotFoundSceneComponent],
     }).compileComponents();
 
-    const scene = buildAerialScene();
     fixture = TestBed.createComponent(NotFoundSceneComponent);
-    fixture.componentRef.setInput('scene', scene);
-    fixture.componentRef.setInput('carTransforms', getCarTransformsAtTime(scene.cars, 0));
-    fixture.componentRef.setInput('resolvedTheme', 'dark');
     fixture.detectChanges();
   });
 
-  it('should render the aerial SVG stage with dark theme class and night lamp glows', () => {
-    const stage = fixture.nativeElement.querySelector('.aerial-stage');
-    expect(stage?.classList.contains('theme-dark')).toBe(true);
-    expect(stage?.querySelectorAll('.night-only').length).toBeGreaterThan(0);
+  it('should render the basement water meter station in a house shell with 404 readout by default', () => {
+    const svg = fixture.nativeElement.querySelector('svg.iso-home-svg');
+    expect(svg).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.iso-dwelling--house')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.iso-station--water')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.iso-404-digit')?.textContent?.trim()).toBe('404');
   });
 
-  it('should omit night-only glows when resolvedTheme is light', () => {
-    fixture.componentRef.setInput('resolvedTheme', 'light');
+  it('should switch across house, apartment, and villa habitats with distinct architectural elements', () => {
+    expect(fixture.nativeElement.querySelector('.iso-yard-top')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.iso-gable-wall')).toBeTruthy();
+
+    fixture.componentRef.setInput('homeType', 'apartment');
+    fixture.componentRef.setInput('activeStation', 'heating');
     fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.iso-dwelling--apartment')).toBeTruthy();
+    expect(fixture.nativeElement.querySelectorAll('.iso-apt-window').length).toBeGreaterThan(8);
+    expect(fixture.nativeElement.querySelector('.iso-station--heating')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.iso-404-digit')?.textContent?.trim()).toBe('404');
 
-    const stage = fixture.nativeElement.querySelector('.aerial-stage');
-    expect(stage?.classList.contains('theme-dark')).toBe(false);
-    expect(stage?.querySelectorAll('.night-only').length).toBe(0);
-  });
-
-  it('should bind custom portrait viewBox to the aerial SVG element', () => {
-    fixture.componentRef.setInput('viewBox', '200 -753 1520 3289');
+    fixture.componentRef.setInput('homeType', 'villa');
+    fixture.componentRef.setInput('activeStation', 'electricity');
     fixture.detectChanges();
-
-    const svg = fixture.nativeElement.querySelector('svg.aerial-svg');
-    expect(svg?.getAttribute('viewBox')).toBe('200 -753 1520 3289');
+    expect(fixture.nativeElement.querySelector('.iso-dwelling--villa')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.iso-pool-water')).toBeTruthy();
+    expect(fixture.nativeElement.querySelectorAll('.iso-solar-panel.solar-active')).toHaveLength(4);
+    expect(fixture.nativeElement.querySelector('.iso-station--electricity')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.iso-mcb--tripped')).toBeTruthy();
   });
 });

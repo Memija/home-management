@@ -13,7 +13,7 @@
         referrerpolicy="no-referrer"
       />
     } @else {
-      <lucide-icon [img]="UserIcon" class="user-icon"></lucide-icon>
+      <lucide-icon [img]="UserIcon" [size]="15" class="user-icon" aria-hidden="true"></lucide-icon>
     }
     <span class="user-name">{{ user()?.displayName || user()?.email }}</span>
     <button
@@ -23,7 +23,7 @@
       title="{{ 'AUTH.SIGN_OUT' | translate }}"
       aria-label="{{ 'AUTH.SIGN_OUT' | translate }}"
     >
-      <lucide-icon [img]="LogOutIcon"></lucide-icon>
+      <lucide-icon [img]="LogOutIcon" [size]="14" aria-hidden="true"></lucide-icon>
     </button>
   </div>
 } @else if (isAuthSupported()) {
@@ -33,11 +33,12 @@
     (click)="signIn()"
     [disabled]="isSigningIn"
     title="{{ 'AUTH.SIGN_IN_WITH_GOOGLE' | translate }}"
+    aria-label="{{ 'AUTH.SIGN_IN_WITH_GOOGLE' | translate }}"
   >
     @if (isSigningIn) {
       <span class="spinner"></span>
     } @else {
-      <lucide-icon [img]="LogInIcon"></lucide-icon>
+      <lucide-icon [img]="LogInIcon" [size]="15" aria-hidden="true"></lucide-icon>
     }
     <span class="sign-in-text">{{ 'AUTH.SIGN_IN' | translate }}</span>
   </button>

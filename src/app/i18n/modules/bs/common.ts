@@ -19,6 +19,8 @@ export const common = {
     OK: 'U redu',
     EXPORT_MENU: 'Meni za izvoz',
     IMPORT_MENU: 'Meni za uvoz',
+    DECREASE_VALUE: 'Smanji vrijednost',
+    INCREASE_VALUE: 'Povećaj vrijednost',
   },
   MENU: {
     HOME: 'Početna',
@@ -47,6 +49,11 @@ export const common = {
   },
   FOOTER: {
     APP_NAME: 'Upravljanje domom',
+    TAGLINE: 'Privatno, lokalno praćenje potrošnje vode, grijanja i električne energije.',
+    SECTION_PRODUCT: 'Proizvod',
+    SECTION_PROJECT: 'Projekat',
+    SECTION_LEGAL: 'Pravno',
+    NAV_LABEL: 'Navigacija u podnožju',
     SUPPORT_PROJECT: 'Podržite ovaj projekat',
     BENCHMARKS: 'Državni prosjeci',
     CHANGELOG: 'Historija izmjena',
@@ -118,7 +125,8 @@ export const common = {
       'Vodite jedinstveni hronološki dnevnik za cijelo domaćinstvo. Zabilježite svakodnevne porodične trenutke i putovanja, pišite lične bilješke povezane s pojedinim članovima porodice te evidentirajte kućne popravke, renoviranja i servisiranje uređaja na jednom preglednom mjestu.',
     FEATURE_15_TITLE: 'Dodatni prilagođeni vodomjeri',
     FEATURE_15_DESC:
-      'Pratite dodatne vodomjere izvan kuhinje i kupatila — na primjer za veš mašinu u podrumu, vrtnu česmu ili gostinjsko kupatilo. Dodajte vodomjere za hladnu vodu, toplu vodu ili oba tipa uz lokalizovane prijedloge lokacija, potpuno integrisane u grafikone, historiju očitavanja, predviđanja te Excel i PDF izvoze.',
+      'Pratite dodatne vodomjere izvan kuhinje i kupatila, na primjer za veš mašinu u podrumu, vrtnu česmu ili gostinjsko kupatilo. Dodajte vodomjere za hladnu vodu, toplu vodu ili oba tipa uz lokalizovane prijedloge lokacija, potpuno integrisane u grafikone, historiju očitavanja, predviđanja te Excel i PDF izvoze.',
+    CTA_TITLE: 'Pomozite oblikovati buduće opcije',
     CTA_TEXT:
       'Vaša podrška pomaže nam u bržoj izgradnji ovih opcija. Hvala vam što ste dio naše zajednice!',
     BACK_TO_HOME: 'Nazad na početnu',
@@ -307,7 +315,7 @@ export const common = {
     SELECT_FIELD: 'Kojem mjeraču pripada ovo očitavanje?',
     CROP_INSTRUCTION: 'Molimo isijecite sliku tako da se vide samo cifre radi bolje preciznosti.',
     CROP_DRAG_HINT: 'Kliknite i povucite da odaberete brojeve na mjeraču.',
-    CROP_SELECTED: 'Izbor je spreman — kliknite Skeniraj izbor.',
+    CROP_SELECTED: 'Izbor je spreman. Kliknite Skeniraj izbor.',
     SKIP_CROP: 'Koristi cijelu sliku',
     SCAN_SELECTION: 'Skeniraj izbor',
     SCAN_FULL: 'Skeniraj cijelu sliku',
@@ -343,19 +351,19 @@ export const common = {
     NEXT: 'Sljedeća sezona',
     SPRING: {
       NAME: 'Proljeće',
-      TAGLINE: 'Cvijeće cvjeta, alergije bujaju 🤧',
+      TAGLINE: 'Cvijeće cvjeta, alergije bujaju',
     },
     SUMMER: {
       NAME: 'Ljeto',
-      TAGLINE: 'Vrelo za razmišljanje, savršeno za piće 🥤',
+      TAGLINE: 'Vrelo za razmišljanje, savršeno za piće',
     },
     AUTUMN: {
       NAME: 'Jesen',
-      TAGLINE: 'Kišovito za izlazak, udobno unutra 🌧️',
+      TAGLINE: 'Kišovito za izlazak, udobno unutra',
     },
     WINTER: {
       NAME: 'Zima',
-      TAGLINE: 'Hladno za kretanje, vrijeme za toplu čokoladu ☕',
+      TAGLINE: 'Hladno za kretanje, vrijeme za toplu čokoladu',
     },
   },
   PREDICTIONS: {

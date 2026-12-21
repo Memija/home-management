@@ -6,33 +6,22 @@ $tag-enh: #059669;
 $tag-smart: #d97706;
 
 .changelog-page {
-  max-width: 900px;
+  max-width: 1128px;
   margin: 0 auto;
   padding-bottom: 2rem;
 }
 
 .changelog-hero {
-  text-align: center;
-  margin-bottom: 2.5rem;
-  padding: 2rem 1rem;
-
-  .hero-icon {
-    width: 100px;
-    height: 100px;
-    margin: 0 auto 1.5rem;
-    background-color: #065f46;
-    background-image: linear-gradient(135deg, #065f46, #0f766e);
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-  }
+  text-align: left;
+  margin-bottom: 2rem;
+  padding: 0.75rem 0 0.25rem;
 
   h1 {
-    margin: 0 0 0.75rem;
-    font-size: 2.5rem;
+    margin: 0 0 0.45rem;
+    font-size: clamp(1.85rem, 3.2vw, 2.45rem);
     font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.12;
     color: var(--text-primary);
   }
 }
@@ -79,35 +68,31 @@ $tag-smart: #d97706;
 
 .entry-card {
   background: var(--card-bg);
-  border: 1px solid var(--border-light);
-  border-radius: 16px;
-  padding: 1.75rem;
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  padding: 1.65rem;
   position: relative;
   overflow: hidden;
-  transition: box-shadow 0.2s ease;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 4px;
-    border-radius: 16px 16px 0 0;
-    background: linear-gradient(90deg, var(--f-c, #ccc), var(--f-l2, #eee));
-  }
+  box-shadow: var(--card-specular), var(--shadow-card);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 
   &:hover {
-    box-shadow: var(--shadow-lg);
+    border-color: var(--border-color);
+    box-shadow: var(--card-specular), var(--shadow-card-hover);
   }
 
   .entry-icon {
-    width: 64px;
-    height: 64px;
-    border-radius: 16px;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 1.25rem;
-    background: linear-gradient(135deg, var(--f-l1, #eee), var(--f-l2, #ddd));
+    margin-bottom: 1rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-light);
     color: var(--f-c, inherit);
   }
 
@@ -145,10 +130,13 @@ $tag-smart: #d97706;
     gap: 0.35rem;
     padding: 0.35rem 0.75rem;
     border-radius: 12px;
-    font-size: 0.75rem;
+    font-size: 0.78rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    line-height: 1.2;
+
+    lucide-icon {
+      display: inline-flex;
+    }
   }
 
   .shipped-badge {
@@ -188,16 +176,8 @@ $tag-smart: #d97706;
 
 @media (max-width: 768px) {
   .changelog-hero {
-    padding: 1.5rem 1rem;
-
-    .hero-icon {
-      width: 80px;
-      height: 80px;
-    }
-
-    h1 {
-      font-size: 2rem;
-    }
+    padding: 0.5rem 0 0.25rem;
+    margin-bottom: 1.5rem;
   }
 
   .entry-card {

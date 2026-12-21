@@ -1,13 +1,28 @@
 import { WritableSignal } from '@angular/core';
+import {
+  FileSpreadsheet,
+  Settings,
+  ToggleRight,
+  Upload,
+  type LucideIconData,
+} from 'lucide-angular';
 import { ExcelSettings } from '../../services/excel-settings.service';
 import { HeatingRoomConfig } from '../../services/heating-rooms.service';
 import { WaterMeterConfig, buildExtraWaterFieldKey } from '../../models/records.model';
 import { getDefaultExtraWaterExcelColumn } from '../../utils/water-meters.utils';
 import { HelpStep } from '../../shared/help-modal/help-modal.component';
 
-export const EXCEL_HELP_STEPS: readonly HelpStep[] = [1, 2, 3, 4].map((n) => ({
+const EXCEL_HELP_ICONS: readonly LucideIconData[] = [
+  FileSpreadsheet,
+  ToggleRight,
+  Settings,
+  Upload,
+];
+
+export const EXCEL_HELP_STEPS: readonly HelpStep[] = [1, 2, 3, 4].map((n, index) => ({
   titleKey: `SETTINGS.EXCEL_HELP_STEP_${n}_TITLE`,
   descriptionKey: `SETTINGS.EXCEL_HELP_STEP_${n}_DESC`,
+  icon: EXCEL_HELP_ICONS[index],
 }));
 
 export interface ExcelColumnFieldConfig {

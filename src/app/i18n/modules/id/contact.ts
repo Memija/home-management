@@ -35,7 +35,7 @@ export const contact = {
     HELP_TITLE: 'Cara Menghubungi Kami',
     HELP_STEP_1_TITLE: 'Kenapa Menghubungi Kami?',
     HELP_STEP_1_DESC:
-      'Hubungi kami untuk alasan apa pun! 🐛 Laporkan bug, 💡 minta fitur baru, ⭐ beri apresiasi, atau 📝 bagikan masukan membangun.',
+      'Hubungi kami untuk alasan apa pun! Laporkan bug, minta fitur baru, beri apresiasi, atau bagikan masukan membangun.',
     HELP_STEP_2_TITLE: 'Isi Detail Anda',
     HELP_STEP_2_DESC:
       'Masukkan nama dan alamat email Anda agar kami dapat membalas pertanyaan Anda secara langsung.',

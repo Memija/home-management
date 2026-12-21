@@ -1,9 +1,8 @@
 import { Component, ChangeDetectionStrategy, signal, computed } from '@angular/core';
 import { TranslatePipe } from '../pipes/translate.pipe';
+import { CommunityCtaComponent } from './community-cta/community-cta.component';
 import {
   LucideAngularModule,
-  Rocket,
-  Calendar,
   Sparkles,
   CircleArrowUp,
   Brain,
@@ -31,15 +30,13 @@ interface Feature {
 @Component({
   selector: 'app-release-plan',
   standalone: true,
-  imports: [TranslatePipe, LucideAngularModule],
+  imports: [TranslatePipe, LucideAngularModule, CommunityCtaComponent],
   templateUrl: './release-plan.component.html',
   styleUrl: './release-plan.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReleasePlanComponent {
   // Icons
-  readonly RocketIcon = Rocket;
-  readonly CalendarIcon = Calendar;
   readonly SparklesIcon = Sparkles;
   readonly EnhancementIcon = CircleArrowUp;
   readonly SmartIcon = Brain;

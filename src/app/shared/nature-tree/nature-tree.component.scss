@@ -116,11 +116,11 @@
 }
 
 :host-context([data-theme='light']) {
-  opacity: 0.3;
+  opacity: 0.18;
 }
 
 :host-context([data-theme='dark']) {
-  opacity: 0.25;
+  opacity: 0.2;
 }
 
 @media (max-width: 768px), (prefers-reduced-motion: reduce) {

@@ -19,6 +19,8 @@ export const common = {
     OK: 'OK',
     EXPORT_MENU: 'Exportmenü',
     IMPORT_MENU: 'Importmenü',
+    DECREASE_VALUE: 'Wert verringern',
+    INCREASE_VALUE: 'Wert erhöhen',
   },
   MENU: {
     HOME: 'Startseite',
@@ -47,6 +49,11 @@ export const common = {
   },
   FOOTER: {
     APP_NAME: 'Haushaltsmanagement',
+    TAGLINE: 'Private, lokale Erfassung von Wasserverbrauch, Heizungsverbrauch und Stromverbrauch.',
+    SECTION_PRODUCT: 'Produkt',
+    SECTION_PROJECT: 'Projekt',
+    SECTION_LEGAL: 'Rechtliches',
+    NAV_LABEL: 'Fußzeilennavigation',
     SUPPORT_PROJECT: 'Projekt unterstützen',
     BENCHMARKS: 'Ländervergleich',
     CHANGELOG: 'Änderungsprotokoll',
@@ -118,7 +125,8 @@ export const common = {
       'Führen Sie ein gemeinsames chronologisches Tagebuch für Ihren gesamten Haushalt. Halten Sie besondere Familienmomente und Urlaubsreisen fest, verfassen Sie persönliche Einträge für einzelne Familienmitglieder und dokumentieren Sie Reparaturen, Renovierungen sowie Wartungsarbeiten übersichtlich an einem Ort.',
     FEATURE_15_TITLE: 'Zusätzliche individuelle Wasserzähler',
     FEATURE_15_DESC:
-      'Erfassen Sie weitere Wasserzähler über Küche und Badezimmer hinaus – zum Beispiel für eine Waschmaschine im Keller, einen Gartenwasserhahn oder ein Gästebad. Fügen Sie Kaltwasserzähler, Warmwasserzähler oder kombinierte Zähler mit lokalisierten Standortvorschlägen hinzu, vollständig integriert in Diagramme, Verlaufsansicht, Prognosen sowie Excel-Exporte und PDF-Exporte.',
+      'Erfassen Sie weitere Wasserzähler über Küche und Badezimmer hinaus, zum Beispiel für eine Waschmaschine im Keller, einen Gartenwasserhahn oder ein Gästebad. Fügen Sie Kaltwasserzähler, Warmwasserzähler oder kombinierte Zähler mit lokalisierten Standortvorschlägen hinzu, vollständig integriert in Diagramme, Verlaufsansicht, Prognosen sowie Excel-Exporte und PDF-Exporte.',
+    CTA_TITLE: 'Gestalten Sie mit, was als Nächstes kommt',
     CTA_TEXT:
       'Ihre Unterstützung hilft uns, diese Funktionen schneller zu entwickeln. Danke, dass Sie Teil unserer Community sind!',
     BACK_TO_HOME: 'Zurück zur Startseite',
@@ -323,7 +331,7 @@ export const common = {
     CROP_INSTRUCTION:
       'Bitte schneiden Sie das Bild so zu, dass nur die Ziffern sichtbar sind, um eine bessere Genauigkeit zu erzielen.',
     CROP_DRAG_HINT: 'Klicken und ziehen Sie, um die Zählerziffern auszuwählen.',
-    CROP_SELECTED: 'Auswahl bereit — klicken Sie auf Auswahl scannen.',
+    CROP_SELECTED: 'Auswahl bereit. Klicken Sie auf Auswahl scannen.',
     SKIP_CROP: 'Ganzes Bild verwenden',
     SCAN_SELECTION: 'Auswahl scannen',
     SCAN_FULL: 'Ganzes Bild scannen',
@@ -364,19 +372,19 @@ export const common = {
     NEXT: 'Nächste Jahreszeit',
     SPRING: {
       NAME: 'Frühling',
-      TAGLINE: 'Blumen blühen, Allergien sprühen 🤧',
+      TAGLINE: 'Blumen blühen, Allergien sprühen',
     },
     SUMMER: {
       NAME: 'Sommer',
-      TAGLINE: 'Zu heiß zum Denken, perfekt zum Trinken 🥤',
+      TAGLINE: 'Zu heiß zum Denken, perfekt zum Trinken',
     },
     AUTUMN: {
       NAME: 'Herbst',
-      TAGLINE: 'Zu regnerisch zum Rausgehen, gemütlich drinnen 🌧️',
+      TAGLINE: 'Zu regnerisch zum Rausgehen, gemütlich drinnen',
     },
     WINTER: {
       NAME: 'Winter',
-      TAGLINE: 'Zu kalt zum Bewegen, Zeit für heißen Kakao ☕',
+      TAGLINE: 'Zu kalt zum Bewegen, Zeit für heißen Kakao',
     },
   },
   PREDICTIONS: {

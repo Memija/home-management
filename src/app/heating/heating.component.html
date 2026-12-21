@@ -70,7 +70,12 @@
   @if (displayMode() === 'total' && heatingFact()) {
     <div class="notification-card notification-card--info">
       <div class="notification-content">
-        <lucide-icon [img]="LightbulbIcon" class="notification-cat"></lucide-icon>
+        <lucide-icon
+          [img]="LightbulbIcon"
+          [size]="20"
+          class="notification-icon"
+          aria-hidden="true"
+        ></lucide-icon>
         <div class="notification-text">
           <strong>{{ heatingFact()!.title }}</strong>
           <p>{{ heatingFact()!.message }}</p>
@@ -82,8 +87,9 @@
           class="refresh-btn"
           (click)="refreshFact()"
           title="{{ 'CHART.NEW_FACT' | translate }}"
+          aria-label="{{ 'CHART.NEW_FACT' | translate }}"
         >
-          ↻
+          <lucide-icon [img]="RefreshCwIcon" [size]="15" aria-hidden="true"></lucide-icon>
         </button>
       </div>
     </div>

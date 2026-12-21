@@ -62,13 +62,18 @@
     }
   }
 
-  @if (displayMode() === 'total' && waterFact()) {
+  @if (displayMode() === 'total' && waterFact(); as fact) {
     <div class="notification-card notification-card--info">
       <div class="notification-content">
-        <lucide-icon [img]="LightbulbIcon" class="notification-cat"></lucide-icon>
+        <lucide-icon
+          [img]="fact.icon ?? LightbulbIcon"
+          [size]="20"
+          class="notification-icon"
+          aria-hidden="true"
+        ></lucide-icon>
         <div class="notification-text">
-          <strong>{{ waterFact()!.title }}</strong>
-          <p>{{ waterFact()!.message }}</p>
+          <strong>{{ fact.title }}</strong>
+          <p>{{ fact.message }}</p>
         </div>
       </div>
       <div class="notification-actions">
@@ -77,8 +82,9 @@
           class="refresh-btn"
           (click)="refreshFact()"
           title="{{ 'CHART.NEW_FACT' | translate }}"
+          aria-label="{{ 'CHART.NEW_FACT' | translate }}"
         >
-          ↻
+          <lucide-icon [img]="RefreshCwIcon" [size]="15" aria-hidden="true"></lucide-icon>
         </button>
       </div>
     </div>
@@ -161,6 +167,7 @@
       [editingMode]="!!editingRecord()"
       [dateExists]="dateExists()"
       [helpSteps]="helpSteps"
+      unit="L"
       [noValuesErrorKey]="
         coldWaterOnlyMode() ? 'WATER.COLD_ONLY_NO_VALUES_ERROR' : 'HOME.PARTIAL_INPUT_ERROR'
       "

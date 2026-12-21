@@ -1,39 +1,198 @@
-<main
-  class="not-found-page"
-  [class.theme-dark]="resolvedTheme() === 'dark'"
-  [class.theme-light]="resolvedTheme() === 'light'"
->
-  <app-not-found-scene
-    [scene]="scene"
-    [carTransforms]="carTransforms()"
-    [resolvedTheme]="resolvedTheme()"
-    [viewBox]="svgViewBox()"
-  />
-
-  <section class="not-found-hud" aria-labelledby="not-found-title">
-    <div class="hud-header">
-      <span class="hud-badge">
-        <lucide-icon [img]="CompassIcon" [size]="15"></lucide-icon>
-        <span>404</span>
-      </span>
-      <h1 id="not-found-title" class="hud-title">
-        {{ 'SEO.NOT_FOUND.TITLE' | translate }}
-      </h1>
-    </div>
-
-    <p class="hud-description">
-      {{ 'SEO.NOT_FOUND.DESCRIPTION' | translate }}
-    </p>
-
-    <div class="hud-actions">
-      <a routerLink="/" class="btn-primary">
-        <lucide-icon [img]="HomeIcon" [size]="18"></lucide-icon>
-        <span>{{ 'APP.BACK' | translate }}</span>
+<div class="not-found-page">
+  <header class="nf-toolbar">
+    <div class="nf-toolbar-inner">
+      <a routerLink="/" class="nf-brand" [attr.aria-label]="'LANDING.BRAND_LABEL' | translate">
+        <span class="nf-brand-mark" aria-hidden="true">
+          <app-brand-icon name="mark" [size]="18" />
+        </span>
+        <span class="nf-brand-name">Home Management</span>
       </a>
-      <a routerLink="/dashboard" class="btn-secondary">
-        <lucide-icon [img]="DashboardIcon" [size]="18"></lucide-icon>
-        <span>{{ 'DASHBOARD.BACK_TO_DASHBOARD' | translate }}</span>
-      </a>
+
+      <div class="nf-toolbar-actions">
+        <app-theme-switcher />
+        <app-language-switcher />
+      </div>
     </div>
-  </section>
-</main>
+  </header>
+
+  <main id="main-content" class="nf-main">
+    <section class="nf-hero" aria-labelledby="not-found-title">
+      <div class="nf-headline-col">
+        <h1 id="not-found-title" class="nf-title">
+          <span class="nf-title-line">{{ 'SEO.NOT_FOUND.TITLE' | translate }}</span>
+          <span class="nf-title-line nf-title-line--muted">404</span>
+        </h1>
+      </div>
+
+      <div class="nf-lead-col">
+        <p class="nf-description">
+          {{ 'SEO.NOT_FOUND.DESCRIPTION' | translate }}
+        </p>
+
+        <div class="nf-actions">
+          <a routerLink="/" class="nf-btn nf-btn--primary">
+            <span>{{ 'APP.BACK' | translate }}</span>
+            <lucide-icon
+              [img]="ArrowRightIcon"
+              [size]="16"
+              class="nf-btn-arrow"
+              aria-hidden="true"
+            />
+          </a>
+          <a routerLink="/dashboard" class="nf-btn nf-btn--secondary">
+            <app-brand-icon name="home" [size]="16" />
+            <span>{{ 'DASHBOARD.BACK_TO_DASHBOARD' | translate }}</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    @if (activeData(); as station) {
+      <section
+        class="hero-stage stage--{{ station.id }} nf-cinema-stage"
+        [class.is-playing]="isPlaying()"
+        [attr.aria-label]="'SEO.NOT_FOUND.TITLE' | translate"
+      >
+        <div class="stage-grid">
+          <!-- Left: Isometric Home / Apartment Metering Station Cutaway -->
+          <div class="stage-blueprint">
+            <div class="blueprint-corner blueprint-corner--tl" aria-hidden="true"></div>
+            <div class="blueprint-corner blueprint-corner--tr" aria-hidden="true"></div>
+            <div class="blueprint-corner blueprint-corner--bl" aria-hidden="true"></div>
+            <div class="blueprint-corner blueprint-corner--br" aria-hidden="true"></div>
+
+            <app-home-type-switcher
+              [activeHome]="activeHome()"
+              (homeSelected)="selectHome($event)"
+            />
+
+            <div class="blueprint-canvas">
+              <app-not-found-scene [homeType]="activeHome()" [activeStation]="station.id" />
+            </div>
+          </div>
+
+          <!-- Right: Synchronized Diagnostic Telemetry Rail -->
+          <div class="stage-telemetry">
+            <div class="telemetry-header">
+              <div class="telemetry-title-group">
+                <span class="telemetry-icon">
+                  <app-brand-icon [name]="station.icon" [size]="18" />
+                </span>
+                <span class="telemetry-title">{{ station.stationKey | translate }}</span>
+              </div>
+              <span class="telemetry-local-tag">
+                <span class="live-dot" aria-hidden="true"></span>
+                {{ activeHomeLabelKey() | translate }}
+              </span>
+            </div>
+
+            <div class="telemetry-hero-kpi">
+              <div class="kpi-value-row">
+                <span class="kpi-number">404</span>
+                <span class="kpi-unit">{{ station.unit }}</span>
+              </div>
+              <div class="nf-route-line" [attr.title]="requestedPath()">
+                <code class="nf-route-path">{{ requestedPath() }}</code>
+              </div>
+            </div>
+
+            <div class="telemetry-submetrics">
+              <div class="submetric-cell">
+                <span class="submetric-label">{{ station.labelKey | translate }}</span>
+                <span class="submetric-value">0.0 {{ station.unit }}</span>
+              </div>
+              <div class="submetric-cell">
+                <span class="submetric-label">{{ 'SEO.NOT_FOUND.SIGNAL_LOST' | translate }}</span>
+                <span class="submetric-value">HTTP 404</span>
+              </div>
+            </div>
+
+            <!-- Synchronized Signal-Drop Waveform -->
+            <div class="telemetry-chart" aria-hidden="true">
+              <svg viewBox="0 0 560 156" preserveAspectRatio="none" class="telemetry-svg">
+                <line x1="0" y1="38" x2="560" y2="38" class="telemetry-grid-line" />
+                <line x1="0" y1="78" x2="560" y2="78" class="telemetry-grid-line" />
+                <line x1="0" y1="118" x2="560" y2="118" class="telemetry-grid-line" />
+                <path
+                  [attr.d]="station.areaPath"
+                  fill="var(--stage-accent)"
+                  fill-opacity="0.07"
+                  class="telemetry-area"
+                  [class.cycle-alt]="isAltCycle()"
+                />
+                <path
+                  [attr.d]="station.linePath"
+                  fill="none"
+                  stroke="var(--stage-accent)"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  pathLength="100"
+                  class="telemetry-line"
+                  [class.cycle-alt]="isAltCycle()"
+                />
+              </svg>
+              <div class="telemetry-bars">
+                @for (bar of station.bars; track $index) {
+                  <span class="telemetry-bar" [style.height.%]="bar"></span>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Cinema Scrubber & Play/Pause Bar -->
+        <div class="stage-controls">
+          <div
+            class="stage-chapters"
+            role="tablist"
+            [attr.aria-label]="'SEO.NOT_FOUND.TITLE' | translate"
+          >
+            @for (tab of stations; track tab.id) {
+              <button
+                type="button"
+                role="tab"
+                class="stage-chapter-btn"
+                [class.active]="activeStation() === tab.id"
+                [attr.aria-selected]="activeStation() === tab.id"
+                (click)="selectStation(tab.id)"
+              >
+                <span class="chapter-label-row">
+                  <app-brand-icon [name]="tab.icon" [size]="15" />
+                  <span>{{ tab.labelKey | translate }}</span>
+                </span>
+                <span class="chapter-progress-track" aria-hidden="true">
+                  @if (activeStation() === tab.id) {
+                    <span
+                      class="chapter-progress-fill"
+                      [class.running]="isPlaying()"
+                      [class.cycle-alt]="isAltCycle()"
+                    ></span>
+                  }
+                </span>
+              </button>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="stage-playback-btn"
+            (click)="togglePlayback()"
+            [attr.aria-pressed]="isPlaying()"
+            [attr.aria-label]="
+              (isPlaying() ? 'LANDING.PREVIEW_PAUSE' : 'LANDING.PREVIEW_PLAY') | translate
+            "
+            title="{{
+              (isPlaying() ? 'LANDING.PREVIEW_PAUSE' : 'LANDING.PREVIEW_PLAY') | translate
+            }}"
+          >
+            @if (isPlaying()) {
+              <lucide-icon [img]="PauseIcon" [size]="14" aria-hidden="true"></lucide-icon>
+            } @else {
+              <lucide-icon [img]="PlayIcon" [size]="14" aria-hidden="true"></lucide-icon>
+            }
+          </button>
+        </div>
+      </section>
+    }
+  </main>
+</div>

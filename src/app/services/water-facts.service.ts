@@ -1,4 +1,37 @@
 import { Injectable, inject } from '@angular/core';
+import {
+  Activity,
+  Bath,
+  Bird,
+  Calendar,
+  Car,
+  Coffee,
+  CookingPot,
+  Droplet,
+  Droplets,
+  Flame,
+  FlaskConical,
+  Flower2,
+  GlassWater,
+  Heart,
+  Milk,
+  PawPrint,
+  Scale,
+  Shirt,
+  ShowerHead,
+  Snowflake,
+  Soup,
+  Sparkles,
+  Sprout,
+  Stethoscope,
+  Sun,
+  Thermometer,
+  Timer,
+  Users,
+  Utensils,
+  Waves,
+  type LucideIconData,
+} from 'lucide-angular';
 import { LanguageService, Language } from './language.service';
 import { DID_YOU_KNOW_BY_LANG, UNITS_CONFIG } from '../i18n/units';
 import { getPluralWord } from '../i18n/plural-rules.helper';
@@ -6,6 +39,7 @@ import { getPluralWord } from '../i18n/plural-rules.helper';
 export interface WaterFact {
   title: string;
   message: string;
+  icon?: LucideIconData;
 }
 
 export type WaterFactContext = 'total' | 'kitchen' | 'bathroom' | 'warm' | 'cold';
@@ -56,6 +90,124 @@ const WATER_EQUIVALENTS = {
   COFFEE_POT: 1.5,
   RICE_PORTION: 0.2,
   CAR_WASH: 200,
+};
+
+const CONTEXT_ICONS: Record<WaterFactContext, readonly LucideIconData[]> = {
+  total: [
+    Bath,
+    Waves,
+    Sparkles,
+    Flame,
+    ShowerHead,
+    Sun,
+    Timer,
+    GlassWater,
+    Droplets,
+    Users,
+    Droplet,
+    Calendar,
+    Shirt,
+    Sprout,
+    Flower2,
+    PawPrint,
+    PawPrint,
+    Sparkles,
+    Scale,
+    Scale,
+    Snowflake,
+    Coffee,
+    Droplets,
+    Sparkles,
+    FlaskConical,
+  ],
+  kitchen: [
+    Utensils,
+    Sparkles,
+    Droplets,
+    Coffee,
+    CookingPot,
+    CookingPot,
+    Soup,
+    Utensils,
+    Coffee,
+    Sprout,
+    Utensils,
+    Sparkles,
+    Droplets,
+    Coffee,
+    Soup,
+    Soup,
+    Snowflake,
+    GlassWater,
+    Soup,
+    Milk,
+  ],
+  bathroom: [
+    Bath,
+    Sparkles,
+    ShowerHead,
+    Droplet,
+    Sparkles,
+    Droplets,
+    Droplets,
+    ShowerHead,
+    Bath,
+    Sparkles,
+    Sparkles,
+    Flame,
+    Heart,
+    Sparkles,
+    Droplet,
+    Sun,
+    Droplets,
+    Bath,
+    Droplets,
+    Sparkles,
+  ],
+  warm: [
+    Bath,
+    ShowerHead,
+    Sparkles,
+    Utensils,
+    Droplets,
+    CookingPot,
+    Coffee,
+    Flame,
+    Droplets,
+    Milk,
+    Droplet,
+    Thermometer,
+    Heart,
+    Sun,
+    ShowerHead,
+    Heart,
+    Bath,
+    Activity,
+    Stethoscope,
+    Sparkles,
+  ],
+  cold: [
+    GlassWater,
+    Droplets,
+    Sprout,
+    Snowflake,
+    Droplet,
+    Droplets,
+    Flower2,
+    Sprout,
+    Droplet,
+    Sun,
+    Snowflake,
+    Car,
+    Droplets,
+    Sprout,
+    Sparkles,
+    PawPrint,
+    Bird,
+    Shirt,
+    Snowflake,
+    Droplets,
+  ],
 };
 
 const CONTEXT_EQUIVALENTS: Record<WaterFactContext, readonly number[]> = {
@@ -277,9 +429,13 @@ export class WaterFactsService {
       message = factTemplate.replace('{value}', this.formatNumber(value, lang));
     }
 
+    const icons = CONTEXT_ICONS[context] || CONTEXT_ICONS.total;
+    const icon = icons[safeIndex % icons.length] ?? Droplets;
+
     return {
       title: DID_YOU_KNOW_BY_LANG[lang] || 'Did you know?',
       message,
+      icon,
     };
   }
 

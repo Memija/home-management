@@ -1,0 +1,70 @@
+<div class="select-dropdown" [class.compact]="compact()">
+  <button
+    #triggerButton
+    type="button"
+    class="select-trigger"
+    [class.open]="isOpen()"
+    [class.active-filter]="isActiveFilter()"
+    [id]="triggerId() || null"
+    [disabled]="disabled()"
+    [title]="ariaLabel()"
+    [attr.aria-label]="ariaLabel()"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="listboxId()"
+    (click)="toggleDropdown()"
+    (keydown)="onKeydown($event)"
+  >
+    @if (icon(); as leadingIcon) {
+      <lucide-icon
+        [img]="leadingIcon"
+        [size]="15"
+        class="leading-icon"
+        aria-hidden="true"
+      ></lucide-icon>
+    }
+    <span class="trigger-label">{{ selectedOption()?.label ?? '' }}</span>
+    <lucide-icon
+      [img]="ChevronDownIcon"
+      [size]="14"
+      class="chevron"
+      [class.open]="isOpen()"
+      aria-hidden="true"
+    ></lucide-icon>
+  </button>
+
+  @if (isOpen()) {
+    <div
+      class="select-panel"
+      [class.align-right]="align() === 'right'"
+      [class.place-up]="placement() === 'up'"
+      [id]="listboxId()"
+      role="listbox"
+      tabindex="-1"
+      aria-label="{{ ariaLabel() }}"
+      (keydown)="onKeydown($event)"
+    >
+      @for (option of options(); track option.value; let i = $index) {
+        <button
+          type="button"
+          class="select-option"
+          role="option"
+          [attr.data-index]="i"
+          [disabled]="option.disabled"
+          [class.active]="option.value === value()"
+          [class.highlighted]="i === highlightedIndex()"
+          [attr.aria-selected]="option.value === value()"
+          (click)="selectOption(option)"
+          (mouseenter)="!option.disabled && highlightedIndex.set(i)"
+        >
+          <span class="option-label">{{ option.label }}</span>
+          <span class="option-check" aria-hidden="true">
+            @if (option.value === value()) {
+              <lucide-icon [img]="CheckIcon" [size]="14"></lucide-icon>
+            }
+          </span>
+        </button>
+      }
+    </div>
+  }
+</div>

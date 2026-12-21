@@ -253,6 +253,8 @@ Navigate to **Water**, **Electricity**, or **Heating** from the dashboard:
 |                  | `npm run sonar:scan`                          | Runs SonarQube / SonarCloud static analysis scanner                             |
 | **Testing**      | `npm test`                                    | Executes unit tests via Vitest with jsdom                                       |
 |                  | `npm run test:coverage`                       | Runs Vitest tests with V8 coverage reporting (`lcov` and text)                  |
+|                  | `npm run test:e2e`                            | Runs headless Chrome E2E tests across all application routes and user flows     |
+|                  | `npm run test:e2e:build`                      | Builds the production bundle and runs the full E2E test suite                   |
 | **Performance**  | `npm run test:lighthouse`                     | Executes Lighthouse CI audits for mobile and desktop presets                    |
 |                  | `npm run test:lighthouse:mobile`              | Runs Lighthouse CI audit specifically for mobile preset                         |
 |                  | `npm run test:lighthouse:desktop`             | Runs Lighthouse CI audit specifically for desktop preset                        |
@@ -260,9 +262,11 @@ Navigate to **Water**, **Electricity**, or **Heating** from the dashboard:
 |                  | `npm run test:lighthouse:flows:quick`         | Executes quick smoke audit of user journeys with single iteration               |
 |                  | `npm run test:lighthouse:flows:desktop`       | Audits Desktop user journey flow & modals                                       |
 |                  | `npm run test:lighthouse:flows:desktop:light` | Audits Desktop user journeys under Light theme                                  |
+|                  | `npm run test:lighthouse:flows:desktop:sand`  | Audits Desktop user journeys under Sand theme                                   |
 |                  | `npm run test:lighthouse:flows:desktop:dark`  | Audits Desktop user journeys under Dark theme                                   |
 |                  | `npm run test:lighthouse:flows:mobile`        | Audits Mobile user journey flow & modals                                        |
 |                  | `npm run test:lighthouse:flows:mobile:light`  | Audits Mobile user journeys under Light theme                                   |
+|                  | `npm run test:lighthouse:flows:mobile:sand`   | Audits Mobile user journeys under Sand theme                                    |
 |                  | `npm run test:lighthouse:flows:mobile:dark`   | Audits Mobile user journeys under Dark theme                                    |
 | **Security**     | `npm run security:all`                        | Executes full local security scan suite (Trivy, OSV, Gitleaks, Zizmor, SBOM)    |
 |                  | `npm run security:audit`                      | Audits dependencies for critical vulnerabilities (`npm audit`)                  |

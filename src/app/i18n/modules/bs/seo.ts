@@ -77,6 +77,10 @@ export const seo = {
     NOT_FOUND: {
       TITLE: 'Stranica nije pronađena',
       DESCRIPTION: 'Stranica koju tražite ne postoji ili je premještena.',
+      STATION_WATER: 'Vodomjer · Glavni dovod',
+      STATION_HEATING: 'Kalorimetar · Dnevni boravak',
+      STATION_ELECTRICITY: 'Brojilo struje · Hodnik',
+      SIGNAL_LOST: 'Ruta nije pronađena',
     },
   },
 };

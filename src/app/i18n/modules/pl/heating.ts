@@ -76,7 +76,7 @@ export const heating = {
     RECORD_HELP_TITLE: 'Jak rejestrować zużycie ciepła',
     RECORD_HELP_STEP_1_TITLE: 'Skonfiguruj Pokoje',
     RECORD_HELP_STEP_1_DESC:
-      'Kliknij ikonę ustawień (⚙️), aby dodać lub zmienić pokoje. Możesz dodać do 10 pokoi z własnymi nazwami.',
+      'Kliknij ikonę ustawień, aby dodać lub zmienić pokoje. Możesz dodać do 10 pokoi z własnymi nazwami.',
     RECORD_HELP_STEP_2_TITLE: 'Wybierz Datę',
     RECORD_HELP_STEP_2_DESC:
       'Wybierz datę odczytu. Kalendarz ogranicza przyszłe daty dla dokładności rekordów.',
@@ -88,7 +88,7 @@ export const heating = {
       'Kliknij "Zapisz", aby zachować dane. Rekord pojawi się w sekcji historii powyżej.',
     RECORD_HELP_STEP_5_TITLE: 'Zablokowane Pokoje',
     RECORD_HELP_STEP_5_DESC:
-      'Pokoje z danymi są blokowane, aby zapobiec przypadkowym zmianom. Możesz je odblokować w ustawieniach (⚙️) w razie potrzeby.',
+      'Pokoje z danymi są blokowane, aby zapobiec przypadkowym zmianom. Możesz je odblokować w ustawieniach w razie potrzeby.',
     CHART_HELP_STEP_1_TITLE: 'Co pokazuje wykres',
     CHART_HELP_STEP_1_DESC:
       'Wykres wizualizuje zużycie energii grzewczej w czasie. Pomaga identyfikować okresy wysokiego zużycia i trendy sezonowe.',
@@ -123,7 +123,7 @@ export const heating = {
       'Sortuj rekordy według daty lub całkowitego zużycia. Kontroluj ile rekordów wyświetlić na stronę (5, 10, 20 lub 50).',
     RECORDS_HELP_STEP_3_TITLE: 'Edycja i Usuwanie',
     RECORDS_HELP_STEP_3_DESC:
-      'Kliknij ikonę edycji (✏️), aby zmodyfikować rekord lub kosz (🗑️), aby go usunąć. Możesz też usunąć odfiltrowane rekordy.',
+      'Kliknij ikonę edycji, aby zmodyfikować rekord lub kosz, aby go usunąć. Możesz też usunąć odfiltrowane rekordy.',
     RECORDS_HELP_STEP_4_TITLE: 'Eksport i Import',
     RECORDS_HELP_STEP_4_DESC:
       'Eksportuj dane jako JSON, Excel lub PDF. Importuj wcześniej wyeksportowane pliki, aby przywrócić rekordy.',
@@ -132,7 +132,7 @@ export const heating = {
       ROOM_MANAGEMENT_TITLE: 'Zarządzanie Pokojami',
       ROOM_MANAGEMENT_DESC:
         'Dodawaj, edytuj lub usuwaj pokoje. Możesz mieć do 10 pokoi. Każda nazwa musi być unikalna i zawierać przynajmniej jedną literę lub cyfrę.',
-      LOCKED_ROOMS_TITLE: 'Zablokowane Pokoje (🔒)',
+      LOCKED_ROOMS_TITLE: 'Zablokowane Pokoje',
       LOCKED_ROOMS_DESC:
         'Pokoje z danymi są automatycznie blokowane, aby zapobiec przypadkowym zmianom. Możesz je odblokować w razie potrzeby.',
       IMPORT_EXPORT_TITLE: 'Eksport i Import Konfiguracji',

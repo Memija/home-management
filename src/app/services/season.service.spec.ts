@@ -174,6 +174,38 @@ describe('SeasonService', () => {
           expect(localStorage.getItem('hm_season')).toBe('winter');
         });
       });
+
+      describe('Nature tree opt-in preference', () => {
+        it('should disable nature tree by default when preference is unset', () => {
+          const service = TestBed.inject(SeasonService);
+          expect(service.natureTreeEnabled()).toBe(false);
+          expect(service.isNatureTreeVisible()).toBe(false);
+        });
+
+        it('should hydrate nature tree enabled state from localStorage', () => {
+          localStorage.setItem('hm_nature_tree_enabled', 'true');
+          const service = TestBed.inject(SeasonService);
+          expect(service.natureTreeEnabled()).toBe(true);
+        });
+
+        it('should persist preference and clear performance disablement when explicitly enabled', () => {
+          localStorage.setItem('hm_nature_tree_disabled', 'true');
+          const service = TestBed.inject(SeasonService);
+          expect(service.disabled()).toBe(true);
+
+          service.setNatureTreeEnabled(true);
+          expect(service.natureTreeEnabled()).toBe(true);
+          expect(service.disabled()).toBe(false);
+          expect(service.isNatureTreeVisible()).toBe(true);
+          expect(localStorage.getItem('hm_nature_tree_enabled')).toBe('true');
+          expect(localStorage.getItem('hm_nature_tree_disabled')).toBeNull();
+
+          service.toggleNatureTree();
+          expect(service.natureTreeEnabled()).toBe(false);
+          expect(service.isNatureTreeVisible()).toBe(false);
+          expect(localStorage.getItem('hm_nature_tree_enabled')).toBe('false');
+        });
+      });
     });
   });
 

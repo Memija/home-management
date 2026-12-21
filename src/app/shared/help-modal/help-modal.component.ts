@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleQuestionMark,
+  type LucideIconData,
 } from 'lucide-angular';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 
@@ -12,6 +13,7 @@ export interface HelpStep {
   titleKey: string;
   descriptionKey: string;
   imageUrl?: string;
+  icon?: LucideIconData;
 }
 
 @Component({
@@ -62,6 +64,12 @@ export class HelpModalComponent {
   nextStep(): void {
     if (!this.isLastStep()) {
       this.currentStep.update((v) => v + 1);
+    }
+  }
+
+  goToStep(index: number): void {
+    if (index >= 0 && index < this.totalSteps()) {
+      this.currentStep.set(index);
     }
   }
 

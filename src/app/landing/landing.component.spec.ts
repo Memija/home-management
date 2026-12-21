@@ -24,7 +24,6 @@ describe('LandingComponent', () => {
     disconnect: () => void;
   };
 
-  // To handle the intersection observer callback
   let observerCallback: IntersectionObserverCallback;
 
   beforeEach(async () => {
@@ -45,7 +44,6 @@ describe('LandingComponent', () => {
       disconnect: vi.fn(),
     };
 
-    // Mock IntersectionObserver
     class MockIntersectionObserver implements IntersectionObserver {
       readonly root: Element | Document | null = null;
       readonly rootMargin: string = '';
@@ -82,6 +80,7 @@ describe('LandingComponent', () => {
   });
 
   afterEach(() => {
+    fixture?.destroy();
     vi.restoreAllMocks();
   });
 
@@ -89,38 +88,30 @@ describe('LandingComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('Theme Management', () => {
-    it.each([
-      { current: 'light' as Theme, expected: 'dark' as Theme },
-      { current: 'dark' as Theme, expected: 'system' as Theme },
-      { current: 'system' as Theme, expected: 'light' as Theme },
-    ])('should cycle theme from $current to $expected', ({ current, expected }) => {
-      themeServiceMock.currentTheme = signal<Theme>(current);
-      component['cycleTheme']();
-      expect(themeServiceMock.setTheme).toHaveBeenCalledWith(expected);
+  describe('Theme Switcher', () => {
+    it('should render the theme switcher dropdown in the landing toolbar', () => {
+      fixture.detectChanges();
+      const compiled = fixture.nativeElement as HTMLElement;
+      expect(compiled.querySelector('app-theme-switcher')).toBeTruthy();
     });
+  });
 
-    it.each([
-      { current: 'light' as Theme, resolved: 'light' as Theme, icon: '☀️' },
-      { current: 'dark' as Theme, resolved: 'dark' as Theme, icon: '🌙' },
-      { current: 'system' as Theme, resolved: 'dark' as Theme, icon: '🖥️' },
-    ])('should return correct theme icon for $current theme', ({ current, resolved, icon }) => {
-      themeServiceMock.currentTheme = signal<Theme>(current);
-      themeServiceMock.resolvedTheme = signal<Theme>(resolved);
-      expect(component['getThemeIcon']()).toBe(icon);
+  describe('Hero Interactive Stage', () => {
+    it('should render the isometric hero stage with three utility chapters', () => {
+      fixture.detectChanges();
+      const compiled = fixture.nativeElement as HTMLElement;
+      expect(compiled.querySelector('app-hero-stage')).toBeTruthy();
+      const tabs = compiled.querySelectorAll('.stage-chapter-btn');
+      expect(tabs).toHaveLength(3);
     });
+  });
 
-    it('should return correct title for light theme', () => {
-      themeServiceMock.currentTheme = signal<Theme>('light');
-      expect(component['getThemeTitle']()).toBe('translated_SETTINGS.THEME_LIGHT');
-    });
-
-    it('should return correct title for system theme based on resolved theme', () => {
-      themeServiceMock.currentTheme = signal<Theme>('system');
-      themeServiceMock.resolvedTheme = signal<Theme>('dark');
-      expect(component['getThemeTitle']()).toBe(
-        'translated_SETTINGS.THEME_SYSTEM (translated_SETTINGS.THEME_DARK)',
-      );
+  describe('Landing Footer', () => {
+    it('should render the shared full multi-column footer', () => {
+      fixture.detectChanges();
+      const compiled = fixture.nativeElement as HTMLElement;
+      expect(compiled.querySelector('app-footer .app-footer--full')).toBeTruthy();
+      expect(compiled.querySelectorAll('app-footer .footer-col')).toHaveLength(3);
     });
   });
 
@@ -141,48 +132,10 @@ describe('LandingComponent', () => {
     });
   });
 
-  describe('Road Accessibility Navigation', () => {
-    it('should scroll on Enter keydown', () => {
-      Object.defineProperty(document.documentElement, 'scrollHeight', {
-        value: 2000,
-        writable: true,
-        configurable: true,
-      });
-      Object.defineProperty(window, 'innerHeight', {
-        value: 800,
-        writable: true,
-        configurable: true,
-      });
-      vi.spyOn(window, 'scrollTo').mockImplementation(() => {
-        /* noop */
-      });
-
-      const enterEvt = new KeyboardEvent('keydown', { key: 'Enter' });
-      vi.spyOn(enterEvt, 'preventDefault');
-
-      component['onRoadKeydown'](enterEvt);
-
-      expect(enterEvt.preventDefault).toHaveBeenCalled();
-      expect(window.scrollTo).toHaveBeenCalledWith({
-        top: 200,
-        behavior: 'smooth',
-      } as ScrollToOptions);
-    });
-
-    it('should not scroll on other keys', () => {
-      vi.spyOn(window, 'scrollTo').mockImplementation(() => {
-        /* noop */
-      });
-      const escapeEvt = new KeyboardEvent('keydown', { key: 'Escape' });
-      component['onRoadKeydown'](escapeEvt);
-      expect(window.scrollTo).not.toHaveBeenCalled();
-    });
-  });
-
   describe('Scroll and Viewport', () => {
     it('should set element as visible when intersected', async () => {
-      fixture.detectChanges(); // This will call ngOnInit and construct the observer
-      await new Promise((resolve) => setTimeout(resolve, 150)); // wait for setTimeout
+      fixture.detectChanges();
+      await new Promise((resolve) => setTimeout(resolve, 100));
 
       const observerDiv = document.createElement('div');
       observerDiv.setAttribute('data-animate', 'test-id');
@@ -199,7 +152,7 @@ describe('LandingComponent', () => {
 
     it('should not update visibility if element is not intersecting', async () => {
       fixture.detectChanges();
-      await new Promise((resolve) => setTimeout(resolve, 150));
+      await new Promise((resolve) => setTimeout(resolve, 100));
 
       const observerDiv = document.createElement('div');
       observerDiv.setAttribute('data-animate', 'test-id');
@@ -216,7 +169,7 @@ describe('LandingComponent', () => {
 
     it('should handle missing data-animate attribute gracefully', async () => {
       fixture.detectChanges();
-      await new Promise((resolve) => setTimeout(resolve, 150));
+      await new Promise((resolve) => setTimeout(resolve, 100));
 
       const observerDiv = document.createElement('div');
 
@@ -227,175 +180,16 @@ describe('LandingComponent', () => {
 
       observerCallback([mockEntry], {} as IntersectionObserver);
 
-      // Visibility state shouldn't change
       expect(Object.keys(component['isVisible']())).toHaveLength(0);
     });
 
-    it('should update scrollY and roadProgress on window scroll', () => {
+    it('should update scrollY and isScrolled on window scroll', () => {
       fixture.detectChanges();
-      vi.spyOn(component as unknown as { updateRoadProgress: () => void }, 'updateRoadProgress');
-
-      // We can directly call the handler to prevent flakiness
-      Object.defineProperty(window, 'scrollY', { value: 100, writable: true });
+      Object.defineProperty(window, 'scrollY', { value: 100, writable: true, configurable: true });
       component.onScroll();
 
       expect(component['scrollY']()).toBe(100);
-      expect(component['updateRoadProgress']).toHaveBeenCalled();
-    });
-
-    it('should return correct parallax transform', () => {
-      component['scrollY'].set(100);
-      expect(component['getParallaxTransform'](0.5)).toBe('translateY(50px)');
-    });
-  });
-
-  describe('Road Dragging', () => {
-    it('should update scroll on road drag start', () => {
-      fixture.detectChanges();
-
-      const evt = new MouseEvent('mousedown');
-      vi.spyOn(evt, 'preventDefault').mockImplementation(() => {
-        /* noop */
-      });
-      vi.spyOn(evt, 'stopPropagation').mockImplementation(() => {
-        /* noop */
-      });
-      vi.spyOn(document, 'addEventListener');
-
-      component['onRoadDragStart'](evt);
-
-      expect(component['isDragging']).toBe(true);
-      expect(evt.preventDefault).toHaveBeenCalled();
-      expect(evt.stopPropagation).toHaveBeenCalled();
-
-      expect(document.addEventListener).toHaveBeenCalledWith(
-        'mousemove',
-        component['onDragMoveBound'],
-      );
-      expect(document.addEventListener).toHaveBeenCalledWith(
-        'mouseup',
-        component['onDragEndBound'],
-      );
-    });
-
-    it('should calculate scroll correctly on mouse move', () => {
-      // Setup the road element mock
-      const roadEl = document.createElement('div');
-      roadEl.className = 'road-progress';
-      vi.spyOn(roadEl, 'getBoundingClientRect').mockReturnValue({
-        top: 0,
-        height: 100,
-        bottom: 100,
-        left: 0,
-        right: 100,
-        width: 100,
-        x: 0,
-        y: 0,
-        toJSON: () => {
-          /* noop */
-        },
-      });
-
-      // Mock querySelector to return our controlled element
-      vi.spyOn(document, 'querySelector').mockImplementation((selector: string) => {
-        if (selector === '.road-progress') return roadEl;
-        return null;
-      });
-
-      // Stub window height and scroll
-      Object.defineProperty(document.documentElement, 'scrollHeight', {
-        value: 1000,
-        writable: true,
-        configurable: true,
-      });
-      Object.defineProperty(window, 'innerHeight', {
-        value: 500,
-        writable: true,
-        configurable: true,
-      });
-      vi.spyOn(window, 'scrollTo').mockImplementation(() => {
-        /* noop */
-      });
-
-      component['isDragging'] = true;
-      const mouseMoveEvt = new MouseEvent('mousemove', { clientY: 50 });
-
-      component['onDragMove'](mouseMoveEvt);
-
-      // Percentage is 50 / 100 = 0.5. Max scroll is 1000 - 500 = 500. Expected top: 0.5 * 500 = 250
-      expect(window.scrollTo).toHaveBeenCalledWith({ top: 250 } as ScrollToOptions);
-    });
-
-    it('should not update scroll on mouse move if not dragging', () => {
-      vi.spyOn(window, 'scrollTo').mockImplementation(() => {
-        /* noop */
-      });
-      component['isDragging'] = false;
-
-      const mouseMoveEvt = new MouseEvent('mousemove', { clientY: 50 });
-      component['onDragMove'](mouseMoveEvt);
-
-      expect(window.scrollTo).not.toHaveBeenCalled();
-    });
-
-    it('should stop dragging on mouse up', () => {
-      vi.spyOn(document, 'removeEventListener');
-      component['isDragging'] = true;
-
-      component['onDragEnd']();
-
-      expect(component['isDragging']).toBe(false);
-      expect(document.removeEventListener).toHaveBeenCalledWith(
-        'mousemove',
-        component['onDragMoveBound'],
-      );
-      expect(document.removeEventListener).toHaveBeenCalledWith(
-        'mouseup',
-        component['onDragEndBound'],
-      );
-    });
-
-    it('should handle click on road correctly', () => {
-      const roadEl = document.createElement('div');
-      vi.spyOn(roadEl, 'getBoundingClientRect').mockReturnValue({
-        top: 0,
-        height: 100,
-        bottom: 100,
-        left: 0,
-        right: 100,
-        width: 100,
-        x: 0,
-        y: 0,
-        toJSON: () => {
-          /* noop */
-        },
-      });
-
-      const evt = {
-        currentTarget: roadEl,
-        clientY: 50,
-      } as unknown as MouseEvent;
-
-      Object.defineProperty(document.documentElement, 'scrollHeight', {
-        value: 1000,
-        writable: true,
-        configurable: true,
-      });
-      Object.defineProperty(window, 'innerHeight', {
-        value: 500,
-        writable: true,
-        configurable: true,
-      });
-      vi.spyOn(window, 'scrollTo').mockImplementation(() => {
-        /* noop */
-      });
-
-      component['onRoadClick'](evt);
-
-      expect(window.scrollTo).toHaveBeenCalledWith({
-        top: 250,
-        behavior: 'smooth',
-      } as ScrollToOptions);
+      expect(component['isScrolled']()).toBe(true);
     });
   });
 
@@ -422,32 +216,9 @@ describe('LandingComponent', () => {
         /* noop */
       });
 
-      fixtureServer.detectChanges(); // calls ngOnInit
+      fixtureServer.detectChanges();
 
       expect(componentServer['setupIntersectionObserver']).not.toHaveBeenCalled();
-    });
-
-    it('should not remove event listeners on destroy if not in browser environment', () => {
-      TestBed.resetTestingModule();
-      TestBed.configureTestingModule({
-        imports: [LandingComponent],
-        providers: [
-          provideRouter([]),
-          { provide: ThemeService, useValue: themeServiceMock },
-          { provide: LanguageService, useValue: languageServiceMock },
-          { provide: PLATFORM_ID, useValue: 'server' },
-        ],
-      }).compileComponents();
-
-      const fixtureServer = TestBed.createComponent(LandingComponent);
-      const componentServer = fixtureServer.componentInstance;
-
-      const spy = vi.spyOn(document, 'removeEventListener');
-      spy.mockClear(); // Clear any calls from previous test cleanup
-
-      componentServer.ngOnDestroy();
-
-      expect(spy).not.toHaveBeenCalled();
     });
   });
 

@@ -1,14 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import {
-  ALL_SCENERY,
   FEATURE_KEYS,
-  FLOATING_BADGES,
-  HERO_ROAD_PATH,
+  HERO_PREVIEW_DATA,
   HIGHLIGHT_KEYS,
   HOW_STEPS,
-  LEFT_SCENERY,
-  PAGE_ROAD_PATH,
-  RIGHT_SCENERY,
   STAT_KEYS,
 } from './landing.constants';
 
@@ -21,26 +16,28 @@ describe('landing.constants', () => {
     }
   });
 
-  it('should define 9 feature cards', () => {
+  it('should define 9 feature cards with branded icon keys', () => {
     expect(FEATURE_KEYS).toHaveLength(9);
     expect(FEATURE_KEYS[0].titleKey).toBe('LANDING.FEATURES.WATER_TITLE');
+    expect(FEATURE_KEYS[0].icon).toBe('water');
   });
 
   it('should define 4 stat cards', () => {
     expect(STAT_KEYS).toHaveLength(4);
   });
 
-  it('should combine left and right scenery into ALL_SCENERY', () => {
-    expect(LEFT_SCENERY).toHaveLength(10);
-    expect(RIGHT_SCENERY).toHaveLength(10);
-    expect(ALL_SCENERY).toHaveLength(20);
+  it('should define 3 interactive hero preview tabs for water, heating, and electricity', () => {
+    expect(HERO_PREVIEW_DATA).toHaveLength(3);
+    expect(HERO_PREVIEW_DATA.map((item) => item.id)).toEqual(['water', 'heating', 'electricity']);
+    for (const preview of HERO_PREVIEW_DATA) {
+      expect(preview.bars).toHaveLength(8);
+      expect(preview.linePath).toContain('M 0');
+      expect(preview.areaPath).toContain('Z');
+    }
   });
 
-  it('should define 5 floating badges, 3 how-it-works steps, and road SVG paths', () => {
-    expect(FLOATING_BADGES).toHaveLength(5);
+  it('should define 3 unnumbered workflow steps with bespoke branded icons', () => {
     expect(HOW_STEPS).toHaveLength(3);
-    expect(HOW_STEPS.map((s) => s.badge)).toEqual(['01', '02', '03']);
-    expect(HERO_ROAD_PATH).toContain('M100,0');
-    expect(PAGE_ROAD_PATH).toContain('M100,0');
+    expect(HOW_STEPS.map((s) => s.icon)).toEqual(['meter', 'entry', 'insights']);
   });
 });

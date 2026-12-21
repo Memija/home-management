@@ -82,9 +82,20 @@ export class LanguageSwitcherComponent {
   constructor() {
     effect((onCleanup) => {
       if (!this.isDropdownOpen() || !this.document) return;
-      const handler = (event: MouseEvent) => this.onDocumentClick(event);
-      this.document.addEventListener('click', handler);
-      onCleanup(() => this.document?.removeEventListener('click', handler));
+      const onOutside = (event: Event) => this.onDocumentClick(event);
+      const onKeydown = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') {
+          this.isDropdownOpen.set(false);
+        }
+      };
+      this.document.addEventListener('pointerdown', onOutside);
+      this.document.addEventListener('click', onOutside);
+      this.document.addEventListener('keydown', onKeydown);
+      onCleanup(() => {
+        this.document?.removeEventListener('pointerdown', onOutside);
+        this.document?.removeEventListener('click', onOutside);
+        this.document?.removeEventListener('keydown', onKeydown);
+      });
     });
   }
 
@@ -92,9 +103,9 @@ export class LanguageSwitcherComponent {
     this.isDropdownOpen.update((v) => !v);
   }
 
-  onDocumentClick(event: MouseEvent) {
+  onDocumentClick(event: Event) {
     if (!this.isDropdownOpen()) return;
-    if (!this.elementRef.nativeElement.contains(event.target)) {
+    if (!this.elementRef.nativeElement.contains(event.target as Node)) {
       this.isDropdownOpen.set(false);
     }
   }

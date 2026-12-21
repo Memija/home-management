@@ -6,9 +6,11 @@
     (keydown.escape)="closeModal.emit()"
   >
     <div class="modal-content member-modal-content add-member-form">
-      <div class="modal-header">
+      <div class="modal-header modal-header-premium">
         <div class="modal-title-with-icon">
-          <lucide-icon [img]="AddIcon" size="20" class="header-icon"></lucide-icon>
+          <span class="modal-header-chip" aria-hidden="true">
+            <lucide-icon [img]="AddIcon" [size]="18"></lucide-icon>
+          </span>
           <h3>{{ 'SETTINGS.ADD_MEMBER_TITLE' | translate }}</h3>
         </div>
         <button
@@ -18,7 +20,7 @@
           title="{{ 'SETTINGS.CANCEL' | translate }}"
           aria-label="{{ 'SETTINGS.CANCEL' | translate }}"
         >
-          &times;
+          <lucide-icon [img]="CancelIcon" [size]="18"></lucide-icon>
         </button>
       </div>
 
@@ -180,7 +182,7 @@
           title="{{ 'SETTINGS.ADD_MEMBER' | translate }}"
           aria-label="{{ 'SETTINGS.ADD_MEMBER' | translate }}"
         >
-          <lucide-icon [img]="AddIcon" size="15"></lucide-icon>
+          <lucide-icon [img]="AddIcon" [size]="16"></lucide-icon>
           <span class="btn-text">{{ 'SETTINGS.ADD_MEMBER' | translate }}</span>
         </button>
       </div>

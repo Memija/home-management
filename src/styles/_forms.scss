@@ -1,6 +1,19 @@
-// Shared Form Styles
+// Shared Form Styles — Clean Hairline Inputs & Calm Focus States
 @use 'variables' as *;
 @use 'form-widgets';
+
+// Suppress inconsistent browser-native number spin arrows globally
+input[type='number'] {
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
 
 .form-grid {
   display: grid;
@@ -21,24 +34,23 @@
   }
 }
 
-// Date label for input sections
 .date-label {
   font-weight: 500;
-  font-size: 1.1rem;
-  margin-bottom: 1.5rem;
+  font-size: 1rem;
+  margin-bottom: 1.25rem;
   color: var(--text-secondary);
 }
 
 .form-group {
   margin-bottom: 1rem;
 
-  label,
+  label:not(.upload-btn),
   .form-label {
     display: block;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.45rem;
     font-weight: 500;
     color: var(--text-secondary);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
   }
 
   input[type='text'],
@@ -47,28 +59,29 @@
   textarea,
   select {
     width: 100%;
-    padding: 0.75rem;
+    padding: 0.65rem 0.85rem;
     border: 1px solid var(--border-color);
-    border-radius: 8px;
-    font-size: 1rem;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.95rem;
     box-sizing: border-box;
     background: var(--input-bg);
     color: var(--text-primary);
     transition:
-      background 0.3s ease,
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
+      background-color 0.2s ease,
+      border-color 0.18s ease,
+      box-shadow 0.18s ease;
 
     &:focus {
       outline: none;
       border-color: var(--theme-primary, $primary);
-      box-shadow: 0 0 0 3px rgba(var(--theme-primary-rgb, 0, 92, 191), 0.18);
+      box-shadow: 0 0 0 3px rgba(var(--theme-primary-rgb, 0, 102, 204), 0.16);
     }
 
     &.error,
     &.invalid {
       border-color: $danger;
-      box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.18);
+      box-shadow: 0 0 0 3px rgba(217, 48, 37, 0.16);
     }
 
     option {
@@ -97,7 +110,7 @@
     width: 100%;
     padding: 0.5rem;
     border: 1px solid var(--border-color);
-    border-radius: 4px;
+    border-radius: 10px;
     background: var(--input-bg);
     color: var(--text-primary);
   }
@@ -105,43 +118,45 @@
 
 .error-message {
   color: $danger;
-  font-size: 0.85rem;
-  margin-top: 0.25rem;
+  font-size: 0.84rem;
+  margin-top: 0.3rem;
   display: block;
 }
 
-// Form validation warning message (red banner with icon)
 .warning-message {
-  background: $alert-danger-bg;
-  border: 1px solid $alert-danger-border;
+  background: var(--danger-bg);
+  border: 1px solid rgba(217, 48, 37, 0.25);
   color: $alert-danger-text;
   padding: 0.75rem 1rem;
-  border-radius: 4px;
+  border-radius: 10px;
   margin-top: 0.5rem;
   margin-bottom: 1rem;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   display: flex;
   align-items: center;
   gap: 0.75rem;
+
+  [data-theme='dark'] & {
+    color: #fecaca;
+  }
 
   .warning-icon {
     flex-shrink: 0;
   }
 
   &.error-message {
-    background: $alert-danger-bg;
+    background: var(--danger-bg);
   }
 }
 
-// Error state for form inputs
 input.error,
 select.error {
   border-color: $danger;
-  background-color: $error-bg-light;
+  background-color: var(--danger-bg);
 
   &:focus {
     border-color: $danger;
-    box-shadow: 0 0 0 3px rgba($danger, 0.15);
+    box-shadow: 0 0 0 3px rgba(217, 48, 37, 0.16);
   }
 }
 
@@ -149,44 +164,40 @@ select.error {
   display: none;
 }
 
-// Country Selector specific styles (reusable for other dropdowns)
+// Country Selector dropdown
 .country-selector {
   position: relative;
 
   .country-dropdown {
     position: absolute;
-    top: 100%;
+    top: calc(100% + 4px);
     left: 0;
     right: 0;
     background: var(--card-bg);
     border: 1px solid var(--border-color);
-    border-top: none;
-    border-radius: 0 0 4px 4px;
-    max-height: 200px;
+    border-radius: 12px;
+    max-height: 220px;
     overflow-y: auto;
     list-style: none;
-    padding: 0;
+    padding: 0.35rem;
     margin: 0;
-    z-index: 10;
-    box-shadow: var(--shadow);
+    z-index: 20;
+    box-shadow: var(--shadow-lg);
 
     li {
-      border-bottom: 1px solid var(--border-light);
       color: var(--text-primary);
-
-      &:last-child {
-        border-bottom: none;
-      }
 
       button {
         width: 100%;
         text-align: left;
-        padding: 0.75rem;
+        padding: 0.6rem 0.75rem;
+        border-radius: 8px;
         background: transparent;
         border: none;
         cursor: pointer;
         color: var(--text-primary);
         font: inherit;
+        transition: background-color 0.15s ease;
 
         &:hover,
         &:focus {
@@ -198,7 +209,7 @@ select.error {
   }
 }
 
-// Custom Select Dropdown (reusable)
+// Custom Select Dropdown
 .custom-select {
   position: relative;
   -webkit-user-select: none;
@@ -221,23 +232,23 @@ select.error {
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    padding: 0.75rem;
+    padding: 0.65rem 0.85rem;
     border: 1px solid var(--border-color);
-    border-radius: 6px;
+    border-radius: 10px;
     background: var(--input-bg);
     cursor: pointer;
     font: inherit;
     color: inherit;
     text-align: left;
     transition:
-      border-color 0.2s,
-      box-shadow 0.2s;
+      border-color 0.18s ease,
+      box-shadow 0.18s ease;
 
     &:hover,
     &:focus-visible {
-      border-color: $primary;
+      border-color: var(--theme-primary, $primary);
       outline: none;
-      box-shadow: 0 0 0 2px rgba(var(--theme-primary-rgb, 0, 92, 191), 0.2);
+      box-shadow: 0 0 0 3px rgba(var(--theme-primary-rgb, 0, 102, 204), 0.16);
     }
 
     .select-content {
@@ -256,29 +267,30 @@ select.error {
       }
 
       span {
-        font-size: 1rem;
+        font-size: 0.95rem;
         line-height: 1.25;
         color: var(--text-primary);
       }
     }
 
     .chevron {
-      color: var(--text-secondary);
+      color: var(--text-muted);
       transition: transform 0.2s ease;
     }
   }
 
   .dropdown-menu {
     position: absolute;
-    top: calc(100% + 4px);
+    top: calc(100% + 6px);
     left: 0;
     right: 0;
     background: var(--card-bg);
     border: 1px solid var(--border-color);
-    border-radius: 6px;
-    box-shadow: var(--shadow-lg, 0 10px 25px -5px rgba(0, 0, 0, 0.15));
+    border-radius: 12px;
+    padding: 0.35rem;
+    box-shadow: var(--shadow-lg);
     z-index: 100;
-    max-height: 220px;
+    max-height: 230px;
     overflow-y: auto;
     animation: fadeIn 0.15s ease-out;
 
@@ -292,13 +304,14 @@ select.error {
       width: 100%;
       border: none;
       background: transparent;
-      gap: 0.5rem;
-      padding: 0.75rem;
+      border-radius: 8px;
+      gap: 0.55rem;
+      padding: 0.62rem 0.75rem;
       cursor: pointer;
       font: inherit;
       color: inherit;
       text-align: left;
-      transition: background-color 0.2s;
+      transition: background-color 0.15s ease;
 
       lucide-icon {
         color: var(--text-secondary);
@@ -311,7 +324,7 @@ select.error {
       }
 
       span {
-        font-size: 1rem;
+        font-size: 0.95rem;
         line-height: 1.25;
         color: var(--text-primary);
       }
@@ -323,7 +336,7 @@ select.error {
       }
 
       &.selected {
-        background: var(--primary-light-bg, #e7f3ff);
+        background: var(--primary-light-bg);
 
         span {
           color: var(--theme-primary, $primary);
@@ -341,7 +354,7 @@ select.error {
     .dropdown-menu {
       top: auto;
       bottom: calc(100% + 6px);
-      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.16);
     }
   }
 }

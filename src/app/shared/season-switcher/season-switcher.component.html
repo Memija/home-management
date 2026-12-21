@@ -11,12 +11,16 @@
     </button>
 
     <div class="season-display">
-      <span class="season-emoji">{{ seasonEmoji() }}</span>
+      <span class="season-icon season-icon--{{ seasonService.currentSeason() }}" aria-hidden="true">
+        <app-brand-icon [name]="seasonIcon()" [size]="18" />
+      </span>
       <div class="season-text">
         <span class="season-name">{{ seasonNameKey() | translate }}</span>
         <span class="season-tagline">{{ seasonTaglineKey() | translate }}</span>
       </div>
-      <span class="season-emoji">{{ seasonEmoji() }}</span>
+      <span class="season-icon season-icon--{{ seasonService.currentSeason() }}" aria-hidden="true">
+        <app-brand-icon [name]="seasonIcon()" [size]="18" />
+      </span>
     </div>
 
     <button

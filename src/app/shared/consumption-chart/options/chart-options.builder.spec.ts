@@ -653,46 +653,46 @@ describe('escapeRegExp', () => {
 
 describe('replaceLabelWithIcon', () => {
   it('should return text unchanged when label is empty', () => {
-    expect(replaceLabelWithIcon('Livingroom - Trendline', '', '📈')).toBe('Livingroom - Trendline');
+    expect(replaceLabelWithIcon('Livingroom - Trendline', '', '→')).toBe('Livingroom - Trendline');
   });
 
   it('should return text unchanged when label is not found in text', () => {
-    expect(replaceLabelWithIcon('Livingroom', 'Trendline', '📈')).toBe('Livingroom');
+    expect(replaceLabelWithIcon('Livingroom', 'Trendline', '→')).toBe('Livingroom');
   });
 
   it('should replace standalone label with icon', () => {
     expect(
-      replaceLabelWithIcon('Daily Average Consumption', 'Daily Average Consumption', '📅'),
-    ).toBe('📅');
+      replaceLabelWithIcon('Daily Average Consumption', 'Daily Average Consumption', 'Δ'),
+    ).toBe('Δ');
   });
 
   it.each([
     {
       input: 'Livingroom - Trendline',
       label: 'Trendline',
-      icon: '📈',
-      expected: 'Livingroom 📈',
+      icon: '→',
+      expected: 'Livingroom →',
       desc: '" - Label" suffix',
     },
     {
       input: 'Livingroom (Daily Average Consumption)',
       label: 'Daily Average Consumption',
-      icon: '📅',
-      expected: 'Livingroom 📅',
+      icon: 'Δ',
+      expected: 'Livingroom Δ',
       desc: '" (Label)" suffix',
     },
     {
       input: 'Livingroom — Trendline',
       label: 'Trendline',
-      icon: '📈',
-      expected: 'Livingroom 📈',
+      icon: '→',
+      expected: 'Livingroom →',
       desc: 'em-dash separator',
     },
     {
       input: 'Livingroom – Trendline',
       label: 'Trendline',
-      icon: '📈',
-      expected: 'Livingroom 📈',
+      icon: '→',
+      expected: 'Livingroom →',
       desc: 'en-dash separator',
     },
   ])('should replace $desc with icon', ({ input, label, icon, expected }) => {
@@ -700,42 +700,40 @@ describe('replaceLabelWithIcon', () => {
   });
 
   it('should be case-insensitive', () => {
-    expect(replaceLabelWithIcon('Livingroom - TRENDLINE', 'Trendline', '📈')).toBe('Livingroom 📈');
+    expect(replaceLabelWithIcon('Livingroom - TRENDLINE', 'Trendline', '→')).toBe('Livingroom →');
   });
 
   it('should handle labels with special regex characters', () => {
-    const result = replaceLabelWithIcon('Kitchen (avg.)', '(avg.)', '📊');
+    const result = replaceLabelWithIcon('Kitchen (avg.)', '(avg.)', 'Ø');
     expect(result).toContain('Kitchen');
-    expect(result).toContain('📊');
+    expect(result).toContain('Ø');
     expect(result).not.toContain('(avg.)');
   });
 
   it('should not leave trailing whitespace after replacement', () => {
-    const result = replaceLabelWithIcon('Livingroom - Trendline', 'Trendline', '📈');
+    const result = replaceLabelWithIcon('Livingroom - Trendline', 'Trendline', '→');
     expect(result).not.toMatch(/\s$/);
   });
 
   it('should not leave double spaces after replacement', () => {
-    const result = replaceLabelWithIcon('Livingroom - Trendline', 'Trendline', '📈');
+    const result = replaceLabelWithIcon('Livingroom - Trendline', 'Trendline', '→');
     expect(result).not.toContain('  ');
   });
 
   it('should handle square and full-width brackets', () => {
-    expect(replaceLabelWithIcon('Livingroom [Trendline]', 'Trendline', '📈')).toBe('Livingroom 📈');
-    expect(replaceLabelWithIcon('Livingroom （Trendline）', 'Trendline', '📈')).toBe(
-      'Livingroom 📈',
-    );
+    expect(replaceLabelWithIcon('Livingroom [Trendline]', 'Trendline', '→')).toBe('Livingroom →');
+    expect(replaceLabelWithIcon('Livingroom （Trendline）', 'Trendline', '→')).toBe('Livingroom →');
   });
 
   it('should not swallow outer parentheses when replacing a dash-prefixed label', () => {
-    expect(replaceLabelWithIcon('(Livingroom - Trendline)', 'Trendline', '📈')).toBe(
-      '(Livingroom 📈)',
+    expect(replaceLabelWithIcon('(Livingroom - Trendline)', 'Trendline', '→')).toBe(
+      '(Livingroom →)',
     );
   });
 
   it('should normalize consecutive whitespace in results', () => {
-    expect(replaceLabelWithIcon('Livingroom   -   Trendline', 'Trendline', '📈')).toBe(
-      'Livingroom 📈',
+    expect(replaceLabelWithIcon('Livingroom   -   Trendline', 'Trendline', '→')).toBe(
+      'Livingroom →',
     );
   });
 });
@@ -824,11 +822,11 @@ describe('buildGenerateLabels', () => {
       expectedSubstrings: { index: number; contains: string }[],
     ) => {
       const replacements: [string, string][] = [
-        [TRANSLATIONS['CHART.CONSUMPTION_PREDICTION'], '🔮'],
-        [TRANSLATIONS['CHART.TRENDLINE'], '📈'],
-        [TRANSLATIONS['CHART.COUNTRY_AVERAGE'], '🌐'],
-        [TRANSLATIONS['CHART.PAST_FORECAST'], '🎯'],
-        [TRANSLATIONS['CHART.INCREMENTAL_CONSUMPTION'], '📅'],
+        [TRANSLATIONS['CHART.CONSUMPTION_PREDICTION'], '~'],
+        [TRANSLATIONS['CHART.TRENDLINE'], '→'],
+        [TRANSLATIONS['CHART.COUNTRY_AVERAGE'], 'Ø'],
+        [TRANSLATIONS['CHART.PAST_FORECAST'], '◎'],
+        [TRANSLATIONS['CHART.INCREMENTAL_CONSUMPTION'], 'Δ'],
         [TRANSLATIONS['CHART.TOTAL_WEEKLY_CONSUMPTION'], '∑'],
         [TRANSLATIONS['CHART.TOTAL_CONSUMPTION'], '∑'],
       ];
@@ -845,24 +843,24 @@ describe('buildGenerateLabels', () => {
       }
     };
 
-    it('should replace "Daily Average Consumption" suffix with 📅', () => {
-      runMobileTest(['Livingroom (Daily Average Consumption)'], [{ index: 0, contains: '📅' }]);
+    it('should replace "Daily Average Consumption" suffix with Δ', () => {
+      runMobileTest(['Livingroom (Daily Average Consumption)'], [{ index: 0, contains: 'Δ' }]);
     });
 
-    it('should replace "Trendline" suffix with 📈', () => {
-      runMobileTest(['Livingroom - Trendline'], [{ index: 0, contains: '📈' }]);
+    it('should replace "Trendline" suffix with →', () => {
+      runMobileTest(['Livingroom - Trendline'], [{ index: 0, contains: '→' }]);
     });
 
-    it('should replace "Country Average" suffix with 🌐', () => {
-      runMobileTest(['Livingroom - Country Average'], [{ index: 0, contains: '🌐' }]);
+    it('should replace "Country Average" suffix with Ø', () => {
+      runMobileTest(['Livingroom - Country Average'], [{ index: 0, contains: 'Ø' }]);
     });
 
-    it('should replace "Consumption prediction" suffix with 🔮', () => {
-      runMobileTest(['Livingroom - Consumption prediction'], [{ index: 0, contains: '🔮' }]);
+    it('should replace "Consumption prediction" suffix with ~', () => {
+      runMobileTest(['Livingroom - Consumption prediction'], [{ index: 0, contains: '~' }]);
     });
 
-    it('should replace "Past Forecast" suffix with 🎯', () => {
-      runMobileTest(['Livingroom - Past Forecast'], [{ index: 0, contains: '🎯' }]);
+    it('should replace "Past Forecast" suffix with ◎', () => {
+      runMobileTest(['Livingroom - Past Forecast'], [{ index: 0, contains: '◎' }]);
     });
 
     it('should replace "Total Cumulative Meter Reading" standalone label with ∑', () => {
@@ -881,7 +879,7 @@ describe('buildGenerateLabels', () => {
       const replaced = replaceLabelWithIcon(
         'Livingroom - Daily Average Consumption',
         TRANSLATIONS['CHART.INCREMENTAL_CONSUMPTION'],
-        '📅',
+        'Δ',
       );
       expect(replaced).not.toMatch(/\s$/);
     });
@@ -890,8 +888,8 @@ describe('buildGenerateLabels', () => {
       runMobileTest(
         ['Livingroom - Trendline', 'Kitchen (Daily Average Consumption)', 'Bathroom'],
         [
-          { index: 0, contains: '📈' },
-          { index: 1, contains: '📅' },
+          { index: 0, contains: '→' },
+          { index: 1, contains: 'Δ' },
           { index: 2, contains: 'Bathroom' },
         ],
       );

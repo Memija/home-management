@@ -4,6 +4,7 @@ import {
   Flame,
   Info,
   MapPin,
+  Trees,
   TrendingDown,
   TrendingUp,
   Users,
@@ -51,6 +52,12 @@ describe('notification-ui.utils', () => {
       expect(resolveNotificationCategory(buildNotification({ fragment: 'family-section' }))).toBe(
         'family',
       );
+      expect(
+        resolveNotificationCategory(buildNotification({ fragment: 'appearance-section' })),
+      ).toBe('appearance');
+      expect(
+        resolveNotificationCategory(buildNotification({ id: 'nature-tree-performance' })),
+      ).toBe('appearance');
       expect(resolveNotificationCategory(buildNotification({ id: 'custom-note' }))).toBe('general');
     });
   });
@@ -106,6 +113,9 @@ describe('notification-ui.utils', () => {
       expect(getNotificationCategoryIcon(buildNotification({ category: 'electricity' }))).toBe(Zap);
       expect(getNotificationCategoryIcon(buildNotification({ category: 'address' }))).toBe(MapPin);
       expect(getNotificationCategoryIcon(buildNotification({ category: 'family' }))).toBe(Users);
+      expect(getNotificationCategoryIcon(buildNotification({ category: 'appearance' }))).toBe(
+        Trees,
+      );
       expect(getNotificationCategoryIcon(buildNotification({ category: 'general' }))).toBe(Info);
     });
   });
@@ -116,6 +126,7 @@ describe('notification-ui.utils', () => {
       expect(getNotificationStatusIcon(buildNotification({ accent: 'spike' }))).toBe(TrendingUp);
       expect(getNotificationStatusIcon(buildNotification({ accent: 'stable' }))).toBeNull();
       expect(getNotificationStatusIcon(buildNotification({ accent: 'warning' }))).toBeNull();
+      expect(getNotificationStatusIcon(buildNotification({ accent: 'caution' }))).toBeNull();
       expect(getNotificationStatusIcon(buildNotification({ accent: 'danger' }))).toBeNull();
       expect(getNotificationStatusIcon(buildNotification({ accent: 'water' }))).toBeNull();
       expect(getNotificationStatusIcon(buildNotification({ accent: 'address' }))).toBeNull();

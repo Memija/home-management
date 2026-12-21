@@ -12,6 +12,12 @@ export const settings = {
     NATURE_TREE_DESC: 'Display an animated seasonal tree in the background of the workspace.',
     NATURE_TREE_SEASON_LABEL: 'Season',
     NATURE_TREE_AUTO: 'Auto',
+    NATURE_TREE_PAUSED_TITLE: 'Seasonal Nature Tree paused',
+    NATURE_TREE_PAUSED_MESSAGE:
+      'The animated background tree was turned off automatically due to high compute demand on your device to keep the app smooth. You can try re-enabling it at any time.',
+    NATURE_TREE_PAUSED_TOAST:
+      'Turned off automatically due to high compute demand to keep the app responsive.',
+    NATURE_TREE_RETRY: 'Try Again',
     ADDRESS_TITLE: 'Household Address',
     FAMILY_TITLE: 'Family Members',
     STREET_NAME: 'Street Name',

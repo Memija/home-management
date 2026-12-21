@@ -83,6 +83,14 @@ describe('E2E: Landing Pages & Localization (/, /de, /bs, /sr, /id, /pl)', () =>
     );
     expect(secondTabSelected).toBe(true);
 
+    const firstHomeStillActive = await session.page.evaluate(
+      () =>
+        document
+          .querySelector('app-home-type-switcher .home-type-btn:nth-child(1)')
+          ?.getAttribute('aria-pressed') === 'true',
+    );
+    expect(firstHomeStillActive).toBe(true);
+
     await clickElement(session.page, 'app-home-type-switcher .home-type-btn:nth-child(2)');
     const secondHomeActive = await session.page.evaluate(
       () =>

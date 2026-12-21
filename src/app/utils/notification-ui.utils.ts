@@ -1,4 +1,4 @@
-import { Info, LucideIconData, MapPin, Users } from 'lucide-angular';
+import { Info, LucideIconData, MapPin, Trees, Users } from 'lucide-angular';
 import {
   Notification,
   NotificationAccent,
@@ -22,6 +22,9 @@ export function resolveNotificationCategory(notification: Notification): Notific
   if (id.startsWith('electricity') || route.endsWith('/electricity')) return 'electricity';
   if (id.startsWith('address') || notification.fragment === 'address-section') return 'address';
   if (id.startsWith('family') || notification.fragment === 'family-section') return 'family';
+  if (id.startsWith('nature-tree') || notification.fragment === 'appearance-section') {
+    return 'appearance';
+  }
 
   return 'general';
 }
@@ -46,6 +49,9 @@ export function resolveNotificationAccent(notification: Notification): Notificat
 
   if (notification.type === 'initial') {
     const category = resolveNotificationCategory(notification);
+    if (category === 'appearance') {
+      return 'caution';
+    }
     if (category !== 'general') {
       return category;
     }
@@ -68,6 +74,8 @@ export function getNotificationCategoryIcon(notification: Notification): LucideI
       return MapPin;
     case 'family':
       return Users;
+    case 'appearance':
+      return Trees;
     case 'general':
       return Info;
   }

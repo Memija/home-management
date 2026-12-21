@@ -280,8 +280,8 @@ export class CloudSyncService {
       ]);
 
       await this.mergeCloudRecordsWithLocal(cloudData);
-      this.unpackUserSettings(cloudData);
-      this.restorePreferencesFromCloudData(cloudData);
+      const hadUserSettings = this.unpackUserSettings(cloudData);
+      this.restorePreferencesFromCloudData(cloudData, hadUserSettings);
 
       await this.localStorage.importAll(cloudData);
 
@@ -312,9 +312,12 @@ export class CloudSyncService {
     );
   }
 
-  private unpackUserSettings(cloudData: Record<string, unknown>): void {
+  private unpackUserSettings(cloudData: Record<string, unknown>): boolean {
     const rawSettings = cloudData['user_settings'];
-    if (rawSettings && typeof rawSettings === 'object' && !Array.isArray(rawSettings)) {
+    const hadUserSettings = Boolean(
+      rawSettings && typeof rawSettings === 'object' && !Array.isArray(rawSettings),
+    );
+    if (hadUserSettings) {
       const settings = rawSettings as Record<string, unknown>;
       for (const [key, value] of Object.entries(settings)) {
         if (isSettingsKey(key)) {
@@ -323,16 +326,33 @@ export class CloudSyncService {
       }
     }
     delete cloudData['user_settings'];
+    return hadUserSettings;
   }
 
-  private restorePreferencesFromCloudData(cloudData: Record<string, unknown>): void {
-    const prefKeys = [STORAGE_MODE_KEY, LAST_SYNC_KEY, 'theme', 'preferred_language'] as const;
+  private restorePreferencesFromCloudData(
+    cloudData: Record<string, unknown>,
+    hadUserSettings: boolean,
+  ): void {
+    const prefKeys = [
+      STORAGE_MODE_KEY,
+      LAST_SYNC_KEY,
+      'theme',
+      'preferred_language',
+      'nature_tree_enabled',
+      'season',
+    ] as const;
+    const hasCloudSeason = 'season' in cloudData;
+
     for (const key of prefKeys) {
-      const val = cloudData[key] as string | undefined;
+      const val = cloudData[key];
       delete cloudData[key];
-      if (val) {
-        this.localStorage.setPreference(key, val);
+      if (val !== undefined && val !== null && val !== '') {
+        this.localStorage.setPreference(key, String(val));
       }
+    }
+
+    if (hadUserSettings && !hasCloudSeason) {
+      this.localStorage.removePreference('season');
     }
   }
 

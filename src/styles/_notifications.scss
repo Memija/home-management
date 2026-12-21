@@ -302,6 +302,11 @@
   }
 }
 
+.notification-category--appearance {
+  --cat-bg: var(--warning-bg);
+  --cat-color: var(--warning-text);
+}
+
 .notification-category--family,
 .notification-category--general {
   --cat-bg: #dbeafe;
@@ -367,6 +372,17 @@
 
   [data-theme='dark'] & {
     --notif-status: #facc15;
+  }
+}
+
+.notification-accent--caution {
+  --notif-border: #f59e0b;
+  --notif-status: #d97706;
+  --notif-btn-bg: #b45309;
+  --notif-btn-hover: #92400e;
+
+  [data-theme='dark'] & {
+    --notif-status: #fbbf24;
   }
 }
 

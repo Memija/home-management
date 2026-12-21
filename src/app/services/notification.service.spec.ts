@@ -3,6 +3,8 @@ import { NotificationService, getMotivationNotificationId } from './notification
 import { ConsumptionMotivationService } from './consumption-motivation.service';
 import { STORAGE_SERVICE } from './storage.service';
 import { DemoService } from './demo.service';
+import { SeasonService } from './season.service';
+import { NATURE_TREE_PERFORMANCE_NOTIFICATION_ID } from '../models/notification.model';
 import { Subject } from 'rxjs';
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { ConsumptionRecord, ElectricityRecord } from '../models/records.model';
@@ -710,5 +712,34 @@ describe('NotificationService', () => {
     expect(ids).not.toContain('address-missing');
     expect(ids).not.toContain('family-missing');
     expect(service.heatingMotivation()?.state).toBe('stable');
+  });
+
+  it('should emit and reset the Nature Tree performance pause notification reactively', async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const seasonService = TestBed.inject(SeasonService);
+
+    expect(
+      service.notifications().some((n) => n.id === NATURE_TREE_PERFORMANCE_NOTIFICATION_ID),
+    ).toBe(false);
+
+    seasonService.disableForPerformance();
+    const perfNotif = service
+      .notifications()
+      .find((n) => n.id === NATURE_TREE_PERFORMANCE_NOTIFICATION_ID);
+    expect(perfNotif).toBeDefined();
+    expect(perfNotif?.category).toBe('appearance');
+    expect(perfNotif?.accent).toBe('caution');
+    expect(perfNotif?.route).toBe('/dashboard/settings');
+    expect(perfNotif?.fragment).toBe('appearance-section');
+
+    service.dismissNotification(NATURE_TREE_PERFORMANCE_NOTIFICATION_ID);
+    expect(
+      service.notifications().some((n) => n.id === NATURE_TREE_PERFORMANCE_NOTIFICATION_ID),
+    ).toBe(false);
+
+    service.resetNatureTreePerformanceDismissal();
+    expect(
+      service.notifications().some((n) => n.id === NATURE_TREE_PERFORMANCE_NOTIFICATION_ID),
+    ).toBe(true);
   });
 });

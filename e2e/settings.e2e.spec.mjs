@@ -54,22 +54,56 @@ describe('E2E: Settings — Appearance, Family, Address & Unsaved Changes Guard 
     await clickElement(session.page, 'app-appearance-settings .theme-btn:nth-child(1)');
     expect(await session.page.evaluate(() => document.documentElement.dataset.theme)).toBe('light');
 
-    // 2. Enable seasonal Nature Tree, switch season, and reset to auto
+    // 2. Enable seasonal Nature Tree, verify one-time seasonal toast & settings caption, dismiss, and re-trigger on season change
     await clickElement(session.page, 'app-appearance-settings .switch');
     await session.page.waitForSelector('app-appearance-settings .season-picker-row', {
       visible: true,
     });
+    await session.page.waitForSelector('app-season-switcher .season-toast .season-tagline', {
+      visible: true,
+    });
+    const captionText = await session.page.evaluate(
+      () => document.querySelector('app-appearance-settings .season-caption')?.textContent ?? '',
+    );
+    expect(captionText.trim().length).toBeGreaterThan(5);
+
+    // Dismiss the one-time toast, then confirm changing season repeats it
+    await clickElement(session.page, 'app-season-switcher .season-close-btn');
+    await session.page.waitForSelector('app-season-switcher .season-toast', { hidden: true });
+
     await clickElement(
       session.page,
       'app-appearance-settings .season-picker-row .season-btn:nth-child(4)',
     );
+    await session.page.waitForSelector('app-season-switcher .season-toast', { visible: true });
     await clickElement(session.page, 'app-appearance-settings .season-reset-btn');
 
-    // Toggle Nature Tree back off
+    // Toggle Nature Tree back off — toast closes immediately
     await clickElement(session.page, 'app-appearance-settings .switch');
     await session.page.waitForSelector('app-appearance-settings .season-picker-row', {
       hidden: true,
     });
+    await session.page.waitForSelector('app-season-switcher .season-toast', {
+      hidden: true,
+    });
+
+    // 3. Simulate an automatic high-load pause and verify the user sees the notice + Retry flow
+    await session.page.evaluate(() => {
+      localStorage.setItem('hm_nature_tree_enabled', 'true');
+      localStorage.setItem('hm_nature_tree_disabled', 'true');
+    });
+    await session.page.reload({ waitUntil: 'networkidle0' });
+    await session.page.waitForSelector('app-appearance-settings .performance-notice', {
+      visible: true,
+    });
+    await clickElement(session.page, 'app-appearance-settings .performance-retry-btn');
+    await session.page.waitForSelector('app-appearance-settings .performance-notice', {
+      hidden: true,
+    });
+    await session.page.waitForSelector('app-appearance-settings .season-picker-row', {
+      visible: true,
+    });
+    await clickElement(session.page, 'app-appearance-settings .switch');
 
     assertZeroErrors(session.errors);
   });

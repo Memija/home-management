@@ -1,36 +1,42 @@
-@if (!seasonService.disabled()) {
-  <div class="season-switcher">
-    <button
-      type="button"
-      class="season-nav-btn prev"
-      (click)="previousSeason()"
-      title="{{ 'SEASONS.PREVIOUS' | translate }}"
-      aria-label="{{ 'SEASONS.PREVIOUS' | translate }}"
-    >
-      <lucide-icon [img]="ChevronLeftIcon" size="18"></lucide-icon>
-    </button>
+@if (isVisible()) {
+  <aside class="season-toast" role="status" aria-live="polite">
+    <span class="season-icon season-icon--{{ seasonService.currentSeason() }}" aria-hidden="true">
+      <app-brand-icon [name]="seasonIcon()" [size]="17" />
+    </span>
 
-    <div class="season-display">
-      <span class="season-icon season-icon--{{ seasonService.currentSeason() }}" aria-hidden="true">
-        <app-brand-icon [name]="seasonIcon()" [size]="18" />
-      </span>
-      <div class="season-text">
-        <span class="season-name">{{ seasonNameKey() | translate }}</span>
-        <span class="season-tagline">{{ seasonTaglineKey() | translate }}</span>
-      </div>
-      <span class="season-icon season-icon--{{ seasonService.currentSeason() }}" aria-hidden="true">
-        <app-brand-icon [name]="seasonIcon()" [size]="18" />
-      </span>
+    <div class="season-text">
+      <strong class="season-name">{{ seasonNameKey() | translate }}</strong>
+      <p class="season-tagline">{{ seasonTaglineKey() | translate }}</p>
     </div>
 
-    <button
-      type="button"
-      class="season-nav-btn next"
-      (click)="nextSeason()"
-      title="{{ 'SEASONS.NEXT' | translate }}"
-      aria-label="{{ 'SEASONS.NEXT' | translate }}"
-    >
-      <lucide-icon [img]="ChevronRightIcon" size="18"></lucide-icon>
-    </button>
-  </div>
+    <div class="season-actions">
+      <button
+        type="button"
+        class="season-nav-btn prev"
+        (click)="previousSeason()"
+        title="{{ 'SEASONS.PREVIOUS' | translate }}"
+        aria-label="{{ 'SEASONS.PREVIOUS' | translate }}"
+      >
+        <lucide-icon [img]="ChevronLeftIcon" [size]="15" aria-hidden="true"></lucide-icon>
+      </button>
+      <button
+        type="button"
+        class="season-nav-btn next"
+        (click)="nextSeason()"
+        title="{{ 'SEASONS.NEXT' | translate }}"
+        aria-label="{{ 'SEASONS.NEXT' | translate }}"
+      >
+        <lucide-icon [img]="ChevronRightIcon" [size]="15" aria-hidden="true"></lucide-icon>
+      </button>
+      <button
+        type="button"
+        class="season-close-btn"
+        (click)="dismiss()"
+        title="{{ 'NOTIFICATIONS.DISMISS' | translate }}"
+        aria-label="{{ 'NOTIFICATIONS.DISMISS' | translate }}"
+      >
+        <lucide-icon [img]="CloseIcon" [size]="15" aria-hidden="true"></lucide-icon>
+      </button>
+    </div>
+  </aside>
 }

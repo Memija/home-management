@@ -12,6 +12,12 @@ export const settings = {
     NATURE_TREE_DESC: 'Tampilkan pohon musiman beranimasi di latar belakang ruang kerja.',
     NATURE_TREE_SEASON_LABEL: 'Musim',
     NATURE_TREE_AUTO: 'Otomatis',
+    NATURE_TREE_PAUSED_TITLE: 'Pohon Alam Musiman dijeda',
+    NATURE_TREE_PAUSED_MESSAGE:
+      'Pohon animasi di latar belakang dimatikan secara otomatis karena beban komputasi yang tinggi pada perangkat Anda agar aplikasi tetap lancar. Anda dapat mengaktifkannya kembali kapan saja.',
+    NATURE_TREE_PAUSED_TOAST:
+      'Dimatikan otomatis karena beban komputasi tinggi agar aplikasi tetap responsif.',
+    NATURE_TREE_RETRY: 'Coba Lagi',
     ADDRESS_TITLE: 'Alamat Rumah Tangga',
     FAMILY_TITLE: 'Anggota Keluarga',
     STREET_NAME: 'Nama Jalan',

@@ -13,6 +13,12 @@ export const settings = {
       'Zeigt einen animierten saisonalen Baum im Hintergrund des Arbeitsbereichs an.',
     NATURE_TREE_SEASON_LABEL: 'Jahreszeit',
     NATURE_TREE_AUTO: 'Automatisch',
+    NATURE_TREE_PAUSED_TITLE: 'Saisonaler Naturbaum pausiert',
+    NATURE_TREE_PAUSED_MESSAGE:
+      'Der animierte Hintergrundbaum wurde aufgrund hoher Rechenlast auf Ihrem Gerät automatisch deaktiviert, damit die App flüssig bleibt. Sie können ihn jederzeit erneut aktivieren.',
+    NATURE_TREE_PAUSED_TOAST:
+      'Aufgrund hoher Rechenlast automatisch deaktiviert, damit die App reaktionsschnell bleibt.',
+    NATURE_TREE_RETRY: 'Erneut versuchen',
     ADDRESS_TITLE: 'Haushaltsadresse',
     FAMILY_TITLE: 'Familienmitglieder',
     STREET_NAME: 'Straßenname',

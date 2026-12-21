@@ -8,11 +8,16 @@ export function getMotivationNotificationId(tracker: MotivationTrackerType): str
   return `${tracker}-motivation`;
 }
 
+/**
+ * Deterministic notification ID when the Seasonal Nature Tree pauses for performance.
+ */
+export const NATURE_TREE_PERFORMANCE_NOTIFICATION_ID = 'nature-tree-performance';
+
 export type HeatingNotificationRecord =
   DynamicHeatingRecord | { date: Date; rooms?: Record<string, number> };
 
 export type NotificationCategory =
-  'water' | 'heating' | 'electricity' | 'address' | 'family' | 'general';
+  'water' | 'heating' | 'electricity' | 'address' | 'family' | 'appearance' | 'general';
 
 export type NotificationAccent =
   | 'saving'
@@ -24,6 +29,7 @@ export type NotificationAccent =
   | 'address'
   | 'family'
   | 'warning'
+  | 'caution'
   | 'danger'
   | 'settings'
   | 'info';

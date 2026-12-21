@@ -6,6 +6,15 @@
 <app-header></app-header>
 <app-menu-bar></app-menu-bar>
 <router-outlet></router-outlet>
+@if (showPerformanceToast()) {
+  <app-nature-tree-notice
+    variant="toast"
+    (action)="openAppearanceSettings()"
+    (dismiss)="dismissPerformanceToast()"
+  />
+} @else if (showSeasonToast()) {
+  <app-season-switcher></app-season-switcher>
+}
 @defer {
   <app-footer></app-footer>
 }

@@ -15,8 +15,8 @@ import { BrandIconComponent } from '../../shared/brand-icon/brand-icon.component
 import { HomeTypeSwitcherComponent } from '../../shared/home-type-switcher/home-type-switcher.component';
 import {
   STAGE_AUTOPLAY_INTERVAL_MS,
-  UTILITY_DEFAULT_HOME,
   getHomeArchitectureLabelKey,
+  getNextStageCycleState,
   type HomeArchitectureType,
 } from '../../models/home-architecture.model';
 import {
@@ -92,9 +92,6 @@ export class HeroStageComponent implements OnDestroy {
 
   protected selectUtility(utility: LandingPreviewUtility): void {
     this.activeUtility.set(utility);
-    if (!this.isHomeLocked) {
-      this.activeHome.set(UTILITY_DEFAULT_HOME[utility]);
-    }
     this.cycleCount.update((c) => c + 1);
     if (this.isPlaying()) {
       this.restartAutoplay();
@@ -123,15 +120,9 @@ export class HeroStageComponent implements OnDestroy {
   }
 
   private advanceUtility(): void {
-    const currentIndex = this.previewTabs.findIndex((t) => t.id === this.activeUtility());
-    const nextIndex = (currentIndex + 1) % this.previewTabs.length;
-    const nextUtility = this.previewTabs[nextIndex].id;
-    this.activeUtility.set(nextUtility);
-
-    if (!this.isHomeLocked) {
-      this.activeHome.set(UTILITY_DEFAULT_HOME[nextUtility]);
-    }
-
+    const next = getNextStageCycleState(this.activeHome(), this.activeUtility(), this.isHomeLocked);
+    this.activeUtility.set(next.utility);
+    this.activeHome.set(next.home);
     this.cycleCount.update((c) => c + 1);
   }
 

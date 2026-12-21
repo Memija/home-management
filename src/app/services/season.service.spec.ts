@@ -1,10 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { PLATFORM_ID } from '@angular/core';
+import { Subject } from 'rxjs';
 import { SeasonService, Season } from './season.service';
+import { STORAGE_SERVICE } from './storage.service';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 
 describe('SeasonService', () => {
   describe('Browser Platform Environment', () => {
+    let dataRefreshedSubject: Subject<void>;
+    let mockSyncedStorage: {
+      save: ReturnType<typeof vi.fn>;
+      delete: ReturnType<typeof vi.fn>;
+      dataRefreshed$: Subject<void>;
+    };
+
     beforeEach(() => {
       const store: Record<string, string> = {};
       const mockStorage: Storage = {
@@ -26,8 +35,25 @@ describe('SeasonService', () => {
       vi.stubGlobal('localStorage', mockStorage);
       localStorage.clear();
       vi.useFakeTimers();
+
+      dataRefreshedSubject = new Subject<void>();
+      mockSyncedStorage = {
+        save: vi.fn((key: string, data: unknown) => {
+          localStorage.setItem(`hm_${key}`, typeof data === 'string' ? data : JSON.stringify(data));
+          return Promise.resolve();
+        }),
+        delete: vi.fn((key: string) => {
+          localStorage.removeItem(`hm_${key}`);
+          return Promise.resolve();
+        }),
+        dataRefreshed$: dataRefreshedSubject,
+      };
+
       TestBed.configureTestingModule({
-        providers: [{ provide: PLATFORM_ID, useValue: 'browser' }],
+        providers: [
+          { provide: PLATFORM_ID, useValue: 'browser' },
+          { provide: STORAGE_SERVICE, useValue: mockSyncedStorage },
+        ],
       });
     });
 
@@ -204,6 +230,107 @@ describe('SeasonService', () => {
           expect(service.natureTreeEnabled()).toBe(false);
           expect(service.isNatureTreeVisible()).toBe(false);
           expect(localStorage.getItem('hm_nature_tree_enabled')).toBe('false');
+        });
+
+        it('should expose pausedForPerformance and live toast when disableForPerformance is triggered', () => {
+          const service = TestBed.inject(SeasonService);
+          service.setNatureTreeEnabled(true);
+
+          service.disableForPerformance();
+          expect(service.disabled()).toBe(true);
+          expect(service.pausedForPerformance()).toBe(true);
+          expect(service.performanceNoticeVisible()).toBe(true);
+          expect(service.isNatureTreeVisible()).toBe(false);
+          expect(localStorage.getItem('hm_nature_tree_disabled')).toBe('true');
+
+          service.dismissPerformanceNotice();
+          expect(service.performanceNoticeVisible()).toBe(false);
+          expect(service.pausedForPerformance()).toBe(true);
+
+          service.acknowledgePerformancePause();
+          expect(service.natureTreeEnabled()).toBe(false);
+          expect(service.pausedForPerformance()).toBe(false);
+          expect(localStorage.getItem('hm_nature_tree_enabled')).toBe('false');
+          expect(localStorage.getItem('hm_nature_tree_disabled')).toBeNull();
+        });
+
+        it('should hydrate pausedForPerformance on reload without showing the live toast', () => {
+          localStorage.setItem('hm_nature_tree_enabled', 'true');
+          localStorage.setItem('hm_nature_tree_disabled', 'true');
+
+          const service = TestBed.inject(SeasonService);
+          expect(service.pausedForPerformance()).toBe(true);
+          expect(service.performanceNoticeVisible()).toBe(false);
+          expect(service.seasonToastVisible()).toBe(false);
+          expect(service.isNatureTreeVisible()).toBe(false);
+        });
+
+        it('should show one-time seasonal toast on activation, re-activation, and season change only when tree is active', () => {
+          localStorage.setItem('hm_nature_tree_enabled', 'true');
+          const service = TestBed.inject(SeasonService);
+          // Reloading with the tree already enabled does not auto-popup the one-time toast
+          expect(service.seasonToastVisible()).toBe(false);
+
+          // Changing season while tree is active triggers the toast
+          service.setSeason('winter');
+          expect(service.seasonToastVisible()).toBe(true);
+          const firstRev = service.seasonToastRevision();
+
+          // Dismissing hides it until the next season change or re-activation
+          service.dismissSeasonToast();
+          expect(service.seasonToastVisible()).toBe(false);
+
+          service.nextSeason();
+          expect(service.seasonToastVisible()).toBe(true);
+          expect(service.seasonToastRevision()).toBeGreaterThan(firstRev);
+
+          // Turning off clears toast; changing season while off does not show it
+          service.setNatureTreeEnabled(false);
+          expect(service.seasonToastVisible()).toBe(false);
+          service.setSeason('autumn');
+          expect(service.seasonToastVisible()).toBe(false);
+
+          // Re-activating repeats the toast
+          service.setNatureTreeEnabled(true);
+          expect(service.seasonToastVisible()).toBe(true);
+
+          // Performance shutdown replaces seasonal toast with performance notice
+          service.disableForPerformance();
+          expect(service.seasonToastVisible()).toBe(false);
+          expect(service.performanceNoticeVisible()).toBe(true);
+        });
+
+        it('should sync nature_tree_enabled and season through STORAGE_SERVICE and react to cloud dataRefreshed$', () => {
+          vi.setSystemTime(new Date(2023, 6, 15)); // July -> summer
+          const service = TestBed.inject(SeasonService);
+
+          service.setNatureTreeEnabled(true);
+          expect(mockSyncedStorage.save).toHaveBeenCalledWith('nature_tree_enabled', true);
+
+          service.setSeason('winter');
+          expect(mockSyncedStorage.save).toHaveBeenCalledWith('season', 'winter');
+
+          service.resetToNaturalSeason();
+          expect(mockSyncedStorage.delete).toHaveBeenCalledWith('season');
+
+          // Simulate another device syncing nature_tree_enabled=true and season=autumn via cloud pull
+          service.dismissSeasonToast();
+          localStorage.setItem('hm_nature_tree_enabled', 'true');
+          localStorage.setItem('hm_season', '"autumn"');
+          dataRefreshedSubject.next();
+
+          expect(service.natureTreeEnabled()).toBe(true);
+          expect(service.currentSeason()).toBe('autumn');
+          // Background cloud sync must not pop up the ephemeral toast
+          expect(service.seasonToastVisible()).toBe(false);
+
+          // Simulate another device disabling the tree while this device has local performance disablement
+          localStorage.setItem('hm_nature_tree_enabled', 'false');
+          localStorage.removeItem('hm_season');
+          dataRefreshedSubject.next();
+
+          expect(service.natureTreeEnabled()).toBe(false);
+          expect(service.currentSeason()).toBe('summer');
         });
       });
     });

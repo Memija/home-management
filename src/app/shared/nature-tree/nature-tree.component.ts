@@ -1,5 +1,6 @@
 import {
   Component,
+  OnDestroy,
   inject,
   effect,
   computed,
@@ -90,6 +91,8 @@ const MAX_RAINDROPS = 30;
 const MIN_FPS_THRESHOLD = 24;
 /** Number of frames to sample for performance detection */
 const FPS_SAMPLE_FRAMES = 30;
+/** Delay before sampling FPS so initial hydration settles */
+const PERF_CHECK_DELAY_MS = 1500;
 
 interface SeasonTreeData {
   readonly branches: Branch[];
@@ -107,7 +110,7 @@ const seasonTreeCache = new Map<string, SeasonTreeData>();
   styleUrl: './nature-tree.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class NatureTreeComponent {
+export class NatureTreeComponent implements OnDestroy {
   branches: Branch[] = [];
   snowflakes: Snowflake[] = [];
   raindrops: Raindrop[] = [];
@@ -116,6 +119,9 @@ export class NatureTreeComponent {
   // Use a fixed seed so the tree is mostly deterministic and doesn't jitter on reload.
   private seed = 51234;
   private performanceChecked = false;
+  private perfTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private perfRafId: number | null = null;
+  private visibilityHandler: (() => void) | null = null;
   private readonly platformId = inject(PLATFORM_ID);
 
   public readonly themeService = inject(ThemeService);
@@ -142,45 +148,104 @@ export class NatureTreeComponent {
     });
   }
 
+  ngOnDestroy(): void {
+    this.clearPerformanceMonitor();
+  }
+
+  private clearPerformanceMonitor(): void {
+    if (this.perfTimeoutId !== null) {
+      clearTimeout(this.perfTimeoutId);
+      this.perfTimeoutId = null;
+    }
+    if (this.perfRafId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(this.perfRafId);
+      this.perfRafId = null;
+    }
+    if (this.visibilityHandler && typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.visibilityHandler);
+      this.visibilityHandler = null;
+    }
+  }
+
+  private isDocumentHidden(): boolean {
+    return typeof document !== 'undefined' && document.visibilityState === 'hidden';
+  }
+
   /**
-   * Measures FPS over a short sampling period.
-   * If FPS is below the threshold, disables the tree entirely.
+   * Measures FPS over a short sampling period while the tab is visible.
+   * If FPS drops below the threshold, disables the tree and alerts the user.
    */
   private checkPerformance(): void {
-    let frameCount = 0;
-    let startTime = 0;
+    if (typeof requestAnimationFrame !== 'function') {
+      return;
+    }
 
-    const measureFrame = (timestamp: number) => {
-      if (frameCount === 0) {
-        startTime = timestamp;
-      }
-      frameCount++;
-
-      if (frameCount >= FPS_SAMPLE_FRAMES) {
-        const elapsed = timestamp - startTime;
-        const fps = (FPS_SAMPLE_FRAMES / elapsed) * 1000;
-
-        if (fps < MIN_FPS_THRESHOLD) {
-          console.warn(
-            `[NatureTree] Low FPS detected (${fps.toFixed(1)}fps). Disabling tree for better performance.`,
-          );
-          if (typeof this.seasonService.disableForPerformance === 'function') {
-            this.seasonService.disableForPerformance();
-          } else {
-            this.seasonService.disabled.set(true);
-          }
-          this.branches = [];
-          this.snowflakes = [];
-          this.raindrops = [];
-          this.cdr.markForCheck();
-        }
+    const waitForVisibleThenSample = () => {
+      if (typeof document === 'undefined') {
         return;
       }
-      requestAnimationFrame(measureFrame);
+      this.clearPerformanceMonitor();
+      this.visibilityHandler = () => {
+        if (!this.isDocumentHidden()) {
+          this.clearPerformanceMonitor();
+          startSampling();
+        }
+      };
+      document.addEventListener('visibilitychange', this.visibilityHandler);
+    };
+
+    const startSampling = () => {
+      if (this.isDocumentHidden()) {
+        waitForVisibleThenSample();
+        return;
+      }
+
+      let frameCount = 0;
+      let startTime = 0;
+
+      const measureFrame = (timestamp: number) => {
+        this.perfRafId = null;
+        if (this.isDocumentHidden()) {
+          waitForVisibleThenSample();
+          return;
+        }
+
+        if (frameCount === 0) {
+          startTime = timestamp;
+        }
+        frameCount++;
+
+        if (frameCount >= FPS_SAMPLE_FRAMES) {
+          const elapsed = timestamp - startTime;
+          const fps = elapsed > 0 ? ((FPS_SAMPLE_FRAMES - 1) / elapsed) * 1000 : MIN_FPS_THRESHOLD;
+
+          if (fps < MIN_FPS_THRESHOLD) {
+            console.warn(
+              `[NatureTree] Low FPS detected (${fps.toFixed(1)}fps). Disabling tree for better performance.`,
+            );
+            if (typeof this.seasonService.disableForPerformance === 'function') {
+              this.seasonService.disableForPerformance();
+            } else {
+              this.seasonService.disabled.set(true);
+            }
+            this.branches = [];
+            this.snowflakes = [];
+            this.raindrops = [];
+            this.cdr.markForCheck();
+          }
+          return;
+        }
+        this.perfRafId = requestAnimationFrame(measureFrame);
+      };
+
+      this.perfRafId = requestAnimationFrame(measureFrame);
     };
 
     // Delay start until initial hydration and page settle
-    setTimeout(() => requestAnimationFrame(measureFrame), 1500);
+    this.perfTimeoutId = setTimeout(() => {
+      this.perfTimeoutId = null;
+      startSampling();
+    }, PERF_CHECK_DELAY_MS);
   }
 
   private isMobileViewport(): boolean {

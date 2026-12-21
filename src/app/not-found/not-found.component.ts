@@ -17,9 +17,9 @@ import { TranslatePipe } from '../pipes/translate.pipe';
 import { BrandIconComponent, BrandIconName } from '../shared/brand-icon/brand-icon.component';
 import { HomeTypeSwitcherComponent } from '../shared/home-type-switcher/home-type-switcher.component';
 import {
-  HOME_ARCHITECTURE_OPTIONS,
   STAGE_AUTOPLAY_INTERVAL_MS,
   getHomeArchitectureLabelKey,
+  getNextStageCycleState,
   type HomeArchitectureType,
 } from '../models/home-architecture.model';
 import {
@@ -72,10 +72,6 @@ const NOT_FOUND_STATIONS: readonly NotFoundStationChapter[] = [
     bars: [64, 64, 72, 62, 62, 10, 10, 10],
   },
 ];
-
-const NOT_FOUND_HOMES: readonly HomeArchitectureType[] = HOME_ARCHITECTURE_OPTIONS.map(
-  (option) => option.id,
-);
 
 /**
  * Self-playing cinematic 404 page where `404` cycles through all three
@@ -186,15 +182,9 @@ export class NotFoundComponent implements OnDestroy {
   }
 
   private advanceStation(): void {
-    const idx = this.stations.findIndex((s) => s.id === this.activeStation());
-    const nextIdx = (idx + 1) % this.stations.length;
-    this.activeStation.set(this.stations[nextIdx].id);
-
-    if (nextIdx === 0 && !this.isHomeLocked) {
-      const homeIdx = NOT_FOUND_HOMES.indexOf(this.activeHome());
-      const nextHomeIdx = (homeIdx + 1) % NOT_FOUND_HOMES.length;
-      this.activeHome.set(NOT_FOUND_HOMES[nextHomeIdx]);
-    }
+    const next = getNextStageCycleState(this.activeHome(), this.activeStation(), this.isHomeLocked);
+    this.activeStation.set(next.utility);
+    this.activeHome.set(next.home);
     this.cycleCount.update((c) => c + 1);
   }
 

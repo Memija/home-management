@@ -12,6 +12,12 @@ export const settings = {
     NATURE_TREE_DESC: 'Wyświetl animowane drzewo sezonowe w tle obszaru roboczego.',
     NATURE_TREE_SEASON_LABEL: 'Pora roku',
     NATURE_TREE_AUTO: 'Automatycznie',
+    NATURE_TREE_PAUSED_TITLE: 'Sezonowe drzewo natury wstrzymane',
+    NATURE_TREE_PAUSED_MESSAGE:
+      'Animowane drzewo w tle zostało automatycznie wyłączone z powodu wysokiego obciążenia zasobów obliczeniowych urządzenia, aby zachować płynność aplikacji. Możesz spróbować włączyć je ponownie w dowolnym momencie.',
+    NATURE_TREE_PAUSED_TOAST:
+      'Wyłączono automatycznie z powodu wysokiego obciążenia zasobów, aby zachować płynność aplikacji.',
+    NATURE_TREE_RETRY: 'Spróbuj ponownie',
     ADDRESS_TITLE: 'Adres Gospodarstwa',
     FAMILY_TITLE: 'Członkowie Rodziny',
     STREET_NAME: 'Ulica',

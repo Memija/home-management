@@ -5,6 +5,7 @@ import {
 } from '../models/motivation.model';
 import {
   getMotivationNotificationId,
+  NATURE_TREE_PERFORMANCE_NOTIFICATION_ID,
   Notification,
   ReadingStatus,
 } from '../models/notification.model';
@@ -263,6 +264,34 @@ export function collectSettingsNotifications(
       dismissible: true,
       route: '/dashboard/settings',
       fragment: 'family-section',
+    });
+  }
+
+  return notifications;
+}
+
+/**
+ * Collects performance safeguard notices, such as when the Seasonal Nature Tree
+ * pauses automatically due to high compute demand.
+ */
+export function collectPerformanceNotifications(
+  isNatureTreePausedForPerformance: boolean,
+  dismissed: readonly string[],
+): Notification[] {
+  const notifications: Notification[] = [];
+
+  if (isNatureTreePausedForPerformance) {
+    pushIfActive(notifications, dismissed, {
+      id: NATURE_TREE_PERFORMANCE_NOTIFICATION_ID,
+      type: 'info',
+      category: 'appearance',
+      accent: 'caution',
+      titleKey: 'SETTINGS.NATURE_TREE_PAUSED_TITLE',
+      messageKey: 'SETTINGS.NATURE_TREE_PAUSED_MESSAGE',
+      priority: 'medium',
+      dismissible: true,
+      route: '/dashboard/settings',
+      fragment: 'appearance-section',
     });
   }
 

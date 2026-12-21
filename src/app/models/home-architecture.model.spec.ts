@@ -1,33 +1,53 @@
 import { describe, expect, it } from 'vitest';
 import {
   HOME_ARCHITECTURE_OPTIONS,
+  HOME_ARCHITECTURE_ORDER,
   STAGE_AUTOPLAY_INTERVAL_MS,
-  UTILITY_DEFAULT_HOME,
+  UTILITY_CHANNEL_ORDER,
   getHomeArchitectureLabelKey,
+  getNextStageCycleState,
   type HomeArchitectureType,
+  type StageCycleState,
 } from './home-architecture.model';
 
 describe('home-architecture.model', () => {
-  it('should define the ordered dwelling options with localized label keys', () => {
+  it('should define the ordered dwelling options and utility channel order', () => {
     expect(HOME_ARCHITECTURE_OPTIONS).toEqual([
       { id: 'house', labelKey: 'LANDING.HOME_TYPE_HOUSE' },
       { id: 'apartment', labelKey: 'LANDING.HOME_TYPE_APARTMENT' },
       { id: 'villa', labelKey: 'LANDING.HOME_TYPE_VILLA' },
     ]);
+    expect(HOME_ARCHITECTURE_ORDER).toEqual(['house', 'apartment', 'villa']);
+    expect(UTILITY_CHANNEL_ORDER).toEqual(['water', 'heating', 'electricity']);
     expect(STAGE_AUTOPLAY_INTERVAL_MS).toBe(4500);
   });
 
-  it('should map each utility channel to a valid default dwelling architecture', () => {
-    const validIds = new Set(HOME_ARCHITECTURE_OPTIONS.map((option) => option.id));
+  it('should cycle water, heating, electricity for house, then apartment, then villa, and loop back', () => {
+    const expectedSequence: readonly StageCycleState[] = [
+      { home: 'house', utility: 'water' },
+      { home: 'house', utility: 'heating' },
+      { home: 'house', utility: 'electricity' },
+      { home: 'apartment', utility: 'water' },
+      { home: 'apartment', utility: 'heating' },
+      { home: 'apartment', utility: 'electricity' },
+      { home: 'villa', utility: 'water' },
+      { home: 'villa', utility: 'heating' },
+      { home: 'villa', utility: 'electricity' },
+      { home: 'house', utility: 'water' },
+    ];
 
-    expect(UTILITY_DEFAULT_HOME).toEqual({
-      water: 'house',
-      heating: 'apartment',
-      electricity: 'villa',
-    });
-    for (const home of Object.values(UTILITY_DEFAULT_HOME)) {
-      expect(validIds.has(home)).toBe(true);
+    let state: StageCycleState = expectedSequence[0];
+    for (let i = 1; i < expectedSequence.length; i++) {
+      state = getNextStageCycleState(state.home, state.utility, false);
+      expect(state).toEqual(expectedSequence[i]);
     }
+  });
+
+  it('should keep the same dwelling when home is locked while cycling utilities', () => {
+    expect(getNextStageCycleState('apartment', 'electricity', true)).toEqual({
+      home: 'apartment',
+      utility: 'water',
+    });
   });
 
   it('should return the matching translation key for each dwelling type', () => {

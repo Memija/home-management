@@ -16,6 +16,9 @@ describe('storage-sync.utils', () => {
       expect(isSettingsKey('household_members')).toBe(true);
       expect(isSettingsKey('excel_settings')).toBe(true);
       expect(isSettingsKey('theme')).toBe(true);
+      expect(isSettingsKey('nature_tree_enabled')).toBe(true);
+      expect(isSettingsKey('season')).toBe(true);
+      expect(isSettingsKey('nature_tree_disabled')).toBe(false);
       expect(isSettingsKey('water_consumption_records')).toBe(false);
     });
 
@@ -162,6 +165,9 @@ describe('storage-sync.utils', () => {
     it('should return false for checkHasUserContent when localStorage only has ignored/default keys', () => {
       localStorage.setItem('hm_theme', 'dark');
       localStorage.setItem('hm_storage_mode', 'local');
+      localStorage.setItem('hm_nature_tree_enabled', 'true');
+      localStorage.setItem('hm_nature_tree_disabled', 'true');
+      localStorage.setItem('hm_season', 'winter');
       localStorage.setItem('hm_household_members', '[]');
       expect(checkHasUserContent()).toBe(false);
     });

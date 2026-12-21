@@ -3,16 +3,22 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { STORAGE_SERVICE } from './storage.service';
 import { ConsumptionRecord, ElectricityRecord, parseSafeDate } from '../models/records.model';
 import { MotivationInsight, MotivationTrackerType } from '../models/motivation.model';
-import { HeatingNotificationRecord, Notification } from '../models/notification.model';
+import {
+  HeatingNotificationRecord,
+  NATURE_TREE_PERFORMANCE_NOTIFICATION_ID,
+  Notification,
+} from '../models/notification.model';
 import {
   collectInitialNotifications,
   collectMotivationNotifications,
+  collectPerformanceNotifications,
   collectReminderNotifications,
   collectSettingsNotifications,
   filterMotivationDismissals,
 } from '../utils/notification.utils';
 import { ConsumptionMotivationService } from './consumption-motivation.service';
 import { DemoService } from './demo.service';
+import { SeasonService } from './season.service';
 import { Address, HouseholdMember } from './household.service';
 import { HeatingSpikeEntry, parseHeatingSpikes } from '../heating/heating.utils';
 
@@ -34,6 +40,7 @@ export class NotificationService {
   private readonly destroyRef = inject(DestroyRef);
   private readonly demoService = inject(DemoService);
   private readonly motivationService = inject(ConsumptionMotivationService);
+  private readonly seasonService = inject(SeasonService);
 
   // Data signals (set by consuming services or loaded from storage)
   private readonly waterRecords = signal<ConsumptionRecord[]>([]);
@@ -316,6 +323,10 @@ export class NotificationService {
         [this.waterMotivation(), this.heatingMotivation(), this.electricityMotivation()],
         dismissed,
       ),
+      ...collectPerformanceNotifications(
+        this.seasonService.pausedForPerformance?.() ?? false,
+        dismissed,
+      ),
     );
 
     if (!isDemo) {
@@ -367,6 +378,13 @@ export class NotificationService {
   resetElectricityOverdue(): void {
     this.clearDismissed('electricity-due');
     this.clearDismissed('electricity-overdue');
+  }
+
+  /**
+   * Re-enables the nature tree performance notice so a future shutdown can alert the user again.
+   */
+  resetNatureTreePerformanceDismissal(): void {
+    this.clearDismissed(NATURE_TREE_PERFORMANCE_NOTIFICATION_ID);
   }
 
   /**

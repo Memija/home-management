@@ -1,153 +1,155 @@
-@use 'variables' as *;
-
 :host {
-  position: fixed;
-  // Desktop: header (104px) + menu-bar height (~48px)
-  top: 152px;
-  left: 0;
-  right: 0;
-  z-index: 998;
-  width: 100%;
-
-  // Hide on mobile — tree regeneration is too expensive
-  @media (max-width: 768px) {
-    display: none;
-  }
+  display: contents;
 }
 
-.season-switcher {
+.season-toast {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 1045;
+  max-width: 420px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.35rem 1rem;
-  background: var(--bg-secondary);
-  border-bottom: 1px solid var(--border-light);
-  /* stylelint-disable plugin/no-unsupported-browser-features */
-  -webkit-user-select: none;
-  user-select: none;
-  /* stylelint-enable plugin/no-unsupported-browser-features */
-  position: relative;
-  overflow: hidden;
+  gap: 0.75rem;
+  padding: 0.8rem 0.9rem;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  box-shadow: var(--card-specular), var(--shadow-lg);
+  animation: seasonToastIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
 
-  // Subtle gradient overlay for depth
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      var(--primary-light-bg) 30%,
-      var(--primary-light-bg) 70%,
-      transparent 100%
-    );
-    opacity: 0.3;
-    pointer-events: none;
+.season-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  flex-shrink: 0;
+  line-height: 0;
+
+  &--spring {
+    color: #be185d;
+  }
+
+  &--summer {
+    color: #b45309;
+  }
+
+  &--autumn {
+    color: #c2410c;
+  }
+
+  &--winter {
+    color: #0369a1;
   }
 }
 
-.season-nav-btn {
+:host-context([data-theme='dark']) .season-icon {
+  &--spring {
+    color: #f472b6;
+  }
+
+  &--summer {
+    color: #fbbf24;
+  }
+
+  &--autumn {
+    color: #fb923c;
+  }
+
+  &--winter {
+    color: #38bdf8;
+  }
+}
+
+.season-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.season-name {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  margin-bottom: 0.12rem;
+}
+
+.season-tagline {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+.season-actions {
   display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  flex-shrink: 0;
+}
+
+.season-nav-btn,
+.season-close-btn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 28px;
   height: 28px;
   padding: 0;
-  border: 1px solid var(--border-color);
-  border-radius: 50%;
-  background: var(--card-bg);
-  color: var(--text-secondary);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
   cursor: pointer;
-  transition: all 0.25s ease;
-  position: relative;
-  z-index: 1;
-  flex-shrink: 0;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
 
   &:hover {
-    background: var(--bg-tertiary);
+    background: var(--bg-secondary);
+    border-color: var(--border-light);
     color: var(--text-primary);
-    border-color: var(--text-muted);
-    transform: scale(1.1);
-  }
-
-  &:active {
-    transform: scale(0.95);
   }
 }
 
-.season-display {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  position: relative;
-  z-index: 1;
-  min-width: 0;
-
-  .season-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    flex-shrink: 0;
-    color: var(--theme-primary);
-    animation: gentle-bounce 2s ease-in-out infinite;
-
-    &--spring {
-      color: #db2777;
-    }
-
-    &--summer {
-      color: #d97706;
-    }
-
-    &--autumn {
-      color: #c2410c;
-    }
-
-    &--winter {
-      color: #0284c7;
-    }
+@keyframes seasonToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
 
-  .season-text {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0;
-    min-width: 0;
-
-    .season-name {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--text-primary);
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      white-space: nowrap;
-      line-height: 1.3;
-    }
-
-    .season-tagline {
-      font-size: 0.68rem;
-      color: var(--text-muted);
-      font-style: italic;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 280px;
-      line-height: 1.3;
-    }
-  }
-}
-
-@keyframes gentle-bounce {
-  0%,
-  100% {
+  to {
+    opacity: 1;
     transform: translateY(0);
   }
+}
 
-  50% {
-    transform: translateY(-2px);
+@media (max-width: 600px) {
+  .season-toast {
+    left: 0.85rem;
+    right: 0.85rem;
+    bottom: 0.85rem;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .season-toast {
+    animation: none;
+  }
+
+  .season-nav-btn,
+  .season-close-btn {
+    transition: none;
   }
 }

@@ -20,6 +20,8 @@ export const CORE_SETTINGS_KEYS = [
   'dismissed_notifications',
   'theme',
   'preferred_language',
+  'nature_tree_enabled',
+  'season',
   'water_confirmed_meter_changes',
   'water_dismissed_meter_changes',
   'water_cold_only_mode',
@@ -32,6 +34,9 @@ export const CORE_SETTINGS_KEYS = [
 
 export const IGNORED_STORAGE_KEYS = [
   'hm_season_sync',
+  'hm_season',
+  'hm_nature_tree_enabled',
+  'hm_nature_tree_disabled',
   'hm_excel_preview_is_collapsed',
   'hm_storage_mode',
   'hm_last_sync_timestamp',

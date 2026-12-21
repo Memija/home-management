@@ -185,6 +185,36 @@ describe('CloudSyncService', () => {
       expect(localStorageSpy.importAll).toHaveBeenCalled();
       expect(refreshedSpy).toHaveBeenCalled();
     });
+
+    it('should restore boolean false nature_tree_enabled and season preferences from user_settings', async () => {
+      firebaseStorageSpy.exportAll.mockResolvedValue({
+        user_settings: {
+          theme: 'sand',
+          nature_tree_enabled: false,
+          season: 'winter',
+        },
+      });
+
+      await service.pullFromCloud(true);
+
+      expect(localStorageSpy.setPreference).toHaveBeenCalledWith('theme', 'sand');
+      expect(localStorageSpy.setPreference).toHaveBeenCalledWith('nature_tree_enabled', 'false');
+      expect(localStorageSpy.setPreference).toHaveBeenCalledWith('season', 'winter');
+      expect(localStorageSpy.removePreference).not.toHaveBeenCalledWith('season');
+    });
+
+    it('should remove local season override when cloud user_settings uses Auto season', async () => {
+      firebaseStorageSpy.exportAll.mockResolvedValue({
+        user_settings: {
+          nature_tree_enabled: true,
+        },
+      });
+
+      await service.pullFromCloud(true);
+
+      expect(localStorageSpy.setPreference).toHaveBeenCalledWith('nature_tree_enabled', 'true');
+      expect(localStorageSpy.removePreference).toHaveBeenCalledWith('season');
+    });
   });
 
   describe('migrateLocalToCloud', () => {
@@ -194,19 +224,28 @@ describe('CloudSyncService', () => {
       );
     });
 
-    it('should export local data and save valid records and settings to firebase', async () => {
+    it('should export local data and save valid records and settings to firebase while keeping device-local performance pause out of cloud', async () => {
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       localStorageSpy.exportAll.mockResolvedValue({
         water_consumption_records: [{ date: '2026-09-01', kitchenWarm: 10 }],
         theme: 'dark',
+        nature_tree_enabled: true,
+        season: 'autumn',
+        nature_tree_disabled: true,
       });
 
       await service.migrateLocalToCloud(true);
 
-      expect(firebaseStorageSpy.updateSettings).toHaveBeenCalledWith({ theme: 'dark' });
+      expect(firebaseStorageSpy.updateSettings).toHaveBeenCalledWith({
+        theme: 'dark',
+        nature_tree_enabled: true,
+        season: 'autumn',
+      });
       expect(firebaseStorageSpy.save).toHaveBeenCalledWith(
         'water_consumption_records',
         expect.any(Array),
       );
+      warnSpy.mockRestore();
     });
   });
 

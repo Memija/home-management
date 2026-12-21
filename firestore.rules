@@ -31,6 +31,7 @@ service cloud.firestore {
         && (!('last_sync_timestamp' in data) || data.last_sync_timestamp is string)
         && (!('theme' in data) || data.theme is string)
         && (!('preferred_language' in data) || data.preferred_language is string)
+        && (!('season' in data) || data.season is string)
         && (!('water_chart_view' in data) || data.water_chart_view is string)
         && (!('water_display_mode' in data) || data.water_display_mode is string)
         && (!('heating_chart_view' in data) || data.heating_chart_view is string)
@@ -53,6 +54,7 @@ service cloud.firestore {
         && (!('heating_dismissed_spikes' in data) || data.heating_dismissed_spikes is list)
 
       // 5. Check optional Booleans (or Strings due to legacy localstorage format)
+        && (!('nature_tree_enabled' in data) || data.nature_tree_enabled is bool || data.nature_tree_enabled is string)
         && (!('water_cold_only_mode' in data) || data.water_cold_only_mode is bool || data.water_cold_only_mode is string)
         && (!('excel_preview_is_collapsed' in data) || data.excel_preview_is_collapsed is bool || data.excel_preview_is_collapsed is string)
         && (!('detailed_records_for_water_are_collapsed' in data) || data.detailed_records_for_water_are_collapsed is bool || data.detailed_records_for_water_are_collapsed is string)

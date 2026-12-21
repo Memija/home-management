@@ -1,0 +1,81 @@
+:host {
+  --disclaimer-color: #0369a1;
+  --disclaimer-hover: #075985;
+  display: block;
+}
+
+:host-context([data-theme='dark']) {
+  --disclaimer-color: #38bdf8;
+  --disclaimer-hover: #7dd3fc;
+}
+
+.benchmarks-page {
+  max-width: 1128px;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 2rem;
+}
+
+.benchmarks-hero {
+  text-align: left;
+  margin-bottom: 1.75rem;
+  padding: 0.75rem 0 0.25rem;
+
+  h1 {
+    font-size: clamp(1.85rem, 3.2vw, 2.4rem);
+    font-weight: 700;
+    margin: 0;
+    color: var(--text-primary);
+    letter-spacing: -0.035em;
+    line-height: 1.12;
+  }
+}
+
+.table-card {
+  border-radius: 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-specular), var(--shadow-card);
+  overflow: visible;
+}
+
+.empty-state {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.benchmarks-disclaimer-footnote {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  text-align: center;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  border-radius: 0 0 15px 15px;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.disclaimer-link {
+  margin-left: 0.25rem;
+  color: var(--disclaimer-color);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--disclaimer-hover);
+  }
+}
+
+@media (max-width: 768px) {
+  .benchmarks-page {
+    padding: 0.75rem 1rem 1.5rem;
+  }
+
+  .benchmarks-hero {
+    margin-bottom: 1.25rem;
+    padding: 0.5rem 0 0.25rem;
+  }
+}

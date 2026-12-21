@@ -126,6 +126,44 @@ describe('ImportValidationService', () => {
       const result = service.validateWaterJsonImport(data);
       expect(result.errors[0]).toContain('ERROR.IMPORT_INVALID_RECORD_FORMAT');
     });
+
+    it('should preserve valid extraMeters and reject malformed extraMeters', () => {
+      const validData = [
+        {
+          date: '2025-03-01',
+          kitchenWarm: 10,
+          kitchenCold: 20,
+          bathroomWarm: 30,
+          bathroomCold: 40,
+          extraMeters: {
+            meter_1: { cold: '150' },
+            meter_2: { warm: 25, cold: 50 },
+          },
+        },
+      ];
+      const validResult = service.validateWaterJsonImport(validData);
+      expect(validResult.errors).toEqual([]);
+      expect(validResult.validRecords[0].extraMeters).toEqual({
+        meter_1: { cold: 150 },
+        meter_2: { warm: 25, cold: 50 },
+      });
+
+      const invalidData = [
+        {
+          date: '2025-03-01',
+          kitchenWarm: 10,
+          kitchenCold: 20,
+          bathroomWarm: 30,
+          bathroomCold: 40,
+          extraMeters: {
+            meter_1: { cold: 'not-a-number' },
+          },
+        },
+      ];
+      const invalidResult = service.validateWaterJsonImport(invalidData);
+      expect(invalidResult.validRecords).toHaveLength(0);
+      expect(invalidResult.errors[0]).toContain('ERROR.IMPORT_INVALID_NUMBER_VALUE');
+    });
   });
 
   describe('validateHeatingJsonImport', () => {

@@ -147,4 +147,60 @@ describe('ChartToggleState', () => {
       );
     });
   });
+
+  describe('timeRange and granularity persistence', () => {
+    it('should return null for missing or invalid stored time range and valid range when set', () => {
+      expect(new ChartToggleState(makeStorage(null), 'water').getStoredTimeRange()).toBeNull();
+      expect(new ChartToggleState(makeStorage('bad'), 'water').getStoredTimeRange()).toBeNull();
+      expect(new ChartToggleState(makeStorage('6m'), 'water').getStoredTimeRange()).toBe('6m');
+    });
+
+    it('should save time range and granularity under chartType keys', () => {
+      const storage = makeStorage();
+      const state = new ChartToggleState(storage, 'electricity');
+      state.saveTimeRange('1y');
+      state.saveGranularity('monthly');
+
+      expect(storage.setPreference).toHaveBeenCalledWith('electricity_chart_time_range', '1y');
+      expect(storage.setPreference).toHaveBeenCalledWith(
+        'electricity_chart_granularity',
+        'monthly',
+      );
+    });
+
+    it('should default granularity to raw when unset and return monthly when stored', () => {
+      expect(new ChartToggleState(makeStorage(null), 'water').getGranularity()).toBe('raw');
+      expect(new ChartToggleState(makeStorage('monthly'), 'water').getGranularity()).toBe(
+        'monthly',
+      );
+    });
+  });
+
+  describe('cloud-synced persistence via StorageService', () => {
+    it('should persist overlay toggles via StorageService.save with boolean values when provided', () => {
+      const local = makeStorage();
+      const syncedStorage = { save: vi.fn().mockResolvedValue(undefined) };
+      const state = new ChartToggleState(local, 'water', syncedStorage);
+
+      state.saveTrendlineVisibility(false);
+      state.saveAverageComparisonVisibility(true);
+      state.savePredictionsVisibility('total', false);
+      state.savePastForecastVisibility('total', false);
+
+      expect(syncedStorage.save).toHaveBeenCalledWith('water_chart_trendline_visible', false);
+      expect(syncedStorage.save).toHaveBeenCalledWith('water_chart_average_visible', true);
+      expect(syncedStorage.save).toHaveBeenCalledWith('water_total_show_predictions', false);
+      expect(syncedStorage.save).toHaveBeenCalledWith('water_total_show_past_forecast', false);
+      expect(local.setPreference).not.toHaveBeenCalled();
+    });
+
+    it('should parse legacy JSON-quoted boolean strings when reading preferences', () => {
+      expect(
+        new ChartToggleState(makeStorage('"true"'), 'water').getPastForecastVisibility('total'),
+      ).toBe(true);
+      expect(
+        new ChartToggleState(makeStorage('"false"'), 'water').getPastForecastVisibility('total'),
+      ).toBe(false);
+    });
+  });
 });

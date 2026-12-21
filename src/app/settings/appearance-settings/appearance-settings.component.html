@@ -1,0 +1,110 @@
+<section class="section-card appearance-section" id="appearance-section">
+  <div class="section-header">
+    <h2>{{ 'SETTINGS.THEME_TITLE' | translate }}</h2>
+  </div>
+
+  <!-- Theme Selector (Light / Sand / Dark / System) -->
+  <div class="preference-row preference-row--theme">
+    <div class="preference-info">
+      <div class="preference-icon preference-icon--theme" aria-hidden="true">
+        <lucide-icon [img]="PaletteIcon" [size]="18"></lucide-icon>
+      </div>
+      <div class="preference-copy">
+        <span class="preference-title">{{ 'SETTINGS.THEME_LABEL' | translate }}</span>
+      </div>
+    </div>
+
+    <fieldset class="season-segmented theme-segmented">
+      <legend class="sr-only">{{ 'SETTINGS.THEME_LABEL' | translate }}</legend>
+      @for (option of themeOptions; track option.id) {
+        <button
+          type="button"
+          class="season-btn theme-btn"
+          [class.active]="themeService.currentTheme() === option.id"
+          [attr.aria-pressed]="themeService.currentTheme() === option.id"
+          (click)="selectTheme(option.id)"
+        >
+          <span class="theme-swatch {{ option.swatchClass }}" aria-hidden="true"></span>
+          <span>{{ option.labelKey | translate }}</span>
+        </button>
+      }
+    </fieldset>
+  </div>
+
+  <!-- Opt-in Seasonal Nature Tree -->
+  <div class="preference-row preference-row--divider">
+    <div class="preference-info">
+      <div class="preference-icon" aria-hidden="true">
+        <lucide-icon [img]="TreesIcon" [size]="18"></lucide-icon>
+      </div>
+      <div class="preference-copy">
+        <label class="preference-title" for="nature-tree-toggle">{{
+          'SETTINGS.NATURE_TREE_TITLE' | translate
+        }}</label>
+        <p class="preference-desc">{{ 'SETTINGS.NATURE_TREE_DESC' | translate }}</p>
+      </div>
+    </div>
+
+    <label class="switch" for="nature-tree-toggle">
+      <input
+        id="nature-tree-toggle"
+        type="checkbox"
+        [checked]="isNatureTreeActive()"
+        (change)="onNatureTreeToggle($event)"
+      />
+      <span class="slider"></span>
+      <span class="sr-only">{{ 'SETTINGS.NATURE_TREE_TITLE' | translate }}</span>
+    </label>
+  </div>
+
+  @if (isPausedForPerformance()) {
+    <app-nature-tree-notice
+      variant="inline"
+      (action)="retryNatureTree()"
+      (dismiss)="dismissPerformancePause()"
+    />
+  }
+
+  @if (isNatureTreeActive()) {
+    <div class="season-picker-row">
+      <div class="season-label-group">
+        <span class="season-label">{{ 'SETTINGS.NATURE_TREE_SEASON_LABEL' | translate }}</span>
+        <span class="season-caption">
+          <span
+            class="season-caption-icon season-caption-icon--{{ seasonService.currentSeason() }}"
+            aria-hidden="true"
+          >
+            <app-brand-icon [name]="activeSeasonIcon()" [size]="13" />
+          </span>
+          <span>{{ activeSeasonTaglineKey() | translate }}</span>
+        </span>
+      </div>
+      <div class="season-controls">
+        <fieldset class="season-segmented">
+          <legend class="sr-only">{{ 'SETTINGS.NATURE_TREE_SEASON_LABEL' | translate }}</legend>
+          @for (option of seasonOptions; track option.id) {
+            <button
+              type="button"
+              class="season-btn"
+              [class.active]="seasonService.currentSeason() === option.id"
+              [attr.aria-pressed]="seasonService.currentSeason() === option.id"
+              (click)="selectSeason(option.id)"
+            >
+              {{ option.labelKey | translate }}
+            </button>
+          }
+        </fieldset>
+        <button
+          type="button"
+          class="season-reset-btn"
+          (click)="resetSeason()"
+          title="{{ 'SETTINGS.NATURE_TREE_AUTO' | translate }}"
+          aria-label="{{ 'SETTINGS.NATURE_TREE_AUTO' | translate }}"
+        >
+          <lucide-icon [img]="ResetIcon" [size]="14" aria-hidden="true"></lucide-icon>
+          <span>{{ 'SETTINGS.NATURE_TREE_AUTO' | translate }}</span>
+        </button>
+      </div>
+    </div>
+  }
+</section>

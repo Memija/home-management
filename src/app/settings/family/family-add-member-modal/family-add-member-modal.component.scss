@@ -1,0 +1,55 @@
+.member-modal-content {
+  max-width: 540px;
+  width: 92%;
+  padding: 0;
+  overflow: hidden;
+
+  .modal-header-premium {
+    padding: 1.1rem 1.35rem;
+    justify-content: space-between;
+
+    h3 {
+      font-size: 1.05rem;
+      padding-right: 2.25rem;
+    }
+  }
+
+  .modal-title-with-icon {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 0;
+  }
+
+  .modal-header-chip {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--primary-light-bg);
+    color: var(--theme-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .modal-body {
+    text-align: left;
+    padding: 1.35rem;
+    max-height: calc(85vh - 140px);
+    overflow-y: auto;
+  }
+
+  .modal-footer {
+    justify-content: flex-end;
+    background: var(--bg-secondary);
+    padding: 0.95rem 1.35rem;
+    gap: 0.65rem;
+
+    .cancel-btn,
+    .submit-add-btn {
+      height: 38px;
+      padding: 0 1.05rem;
+    }
+  }
+}

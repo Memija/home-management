@@ -51,6 +51,15 @@ export const heating = {
     ROOM_DINING_ROOM: 'Esszimmer',
     ROOM_HALLWAY: 'Flur',
     ROOM_ATTIC: 'Dachboden',
+    ROOM_GUEST_BATHROOM: 'Gästebad',
+    ROOM_BASEMENT: 'Keller',
+    ROOM_LAUNDRY_ROOM: 'Waschküche',
+    ROOM_UTILITY_ROOM: 'Hauswirtschaftsraum',
+    ROOM_CONSERVATORY: 'Wintergarten',
+    ROOM_STUDY: 'Arbeitszimmer',
+    ROOM_HOBBY_ROOM: 'Hobbyraum',
+    ROOM_DRESSING_ROOM: 'Ankleidezimmer',
+    ROOM_SUGGESTIONS_LABEL: 'Vorgeschlagene Räume',
     MAX_ROOMS_REACHED: 'Maximum von {{max}} Räumen erreicht',
     ERROR_ROOM_NAME_REQUIRED: 'Raumname ist erforderlich',
     ERROR_ROOM_NAME_TOO_LONG: 'Raumname darf 125 Zeichen nicht überschreiten',
@@ -71,7 +80,7 @@ export const heating = {
     RECORD_HELP_TITLE: 'Heizungsverbrauch erfassen - Anleitung',
     RECORD_HELP_STEP_1_TITLE: 'Räume konfigurieren',
     RECORD_HELP_STEP_1_DESC:
-      'Klicken Sie auf das Zahnrad-Symbol (⚙️), um die zu überwachenden Räume hinzuzufügen oder zu ändern. Sie können bis zu 10 Räume mit benutzerdefinierten Namen hinzufügen.',
+      'Klicken Sie auf das Zahnrad-Symbol, um die zu überwachenden Räume hinzuzufügen oder zu ändern. Sie können bis zu 10 Räume mit benutzerdefinierten Namen hinzufügen.',
     RECORD_HELP_STEP_2_TITLE: 'Datum auswählen',
     RECORD_HELP_STEP_2_DESC:
       'Wählen Sie das Datum für Ihre Ablesung. Die Datumsauswahl verhindert zukünftige Daten, um genaue Aufzeichnungen zu gewährleisten.',
@@ -83,7 +92,7 @@ export const heating = {
       'Klicken Sie auf "Speichern", um Ihre Heizungsverbrauchsdaten zu speichern. Der Eintrag erscheint im Verlaufsbereich oben.',
     RECORD_HELP_STEP_5_TITLE: 'Gesperrte Räume',
     RECORD_HELP_STEP_5_DESC:
-      'Räume werden gesperrt, wenn ihnen Daten zugeordnet sind, um versehentliche Änderungen zu verhindern. Sie können in den Einstellungen (⚙️) entsperrt werden, es wird jedoch empfohlen, sie gesperrt zu lassen, um die Datenintegrität zu wahren.',
+      'Räume werden gesperrt, wenn ihnen Daten zugeordnet sind, um versehentliche Änderungen zu verhindern. Sie können in den Einstellungen entsperrt werden, es wird jedoch empfohlen, sie gesperrt zu lassen, um die Datenintegrität zu wahren.',
     // Chart Hilfe
     CHART_HELP_STEP_1_TITLE: 'Was das Diagramm zeigt',
     CHART_HELP_STEP_1_DESC:
@@ -96,7 +105,7 @@ export const heating = {
       'Aktivieren Sie im Modus "Täglicher Durchschnitt" die Option "Durchschnitt anzeigen", um Ihren Verbrauch zu vergleichen. Hinweis: Der Vergleich basiert auf kWh und kann bei anderen Einheiten (z. B. Heizkostenverteilern) ungenau sein.',
     CHART_HELP_STEP_4_TITLE: 'Interaktion',
     CHART_HELP_STEP_4_DESC:
-      'Nutzen Sie Mausrad oder "Pinch"-Geste zum Zoomen. Ziehen Sie zum Verschieben. Klicken Sie auf "Zoom zurücksetzen" für die Vollansicht. Klicken Sie auf Legenden, um Räume ein-/auszublenden.',
+      'Nutzen Sie Mausrad oder "Pinch"-Geste zum Zoomen. Ziehen Sie zum Verschieben. Klicken Sie auf "Zoom zurücksetzen" für die Vollansicht. Klicken Sie auf Legenden, um Räume einzublenden oder auszublenden.',
     ALL_VALUES_IN_UNIT: 'Alle Werte sind in kWh',
     NO_VALUES_ERROR: 'Bitte geben Sie einen Wert für mindestens einen Raum ein.',
     INCOMPLETE_ROOM_ERROR: 'Bitte vervollständigen Sie alle begonnenen Räume.',
@@ -115,23 +124,23 @@ export const heating = {
     // Help Modal for Records List
     RECORDS_HELP_STEP_1_TITLE: 'Datensätze filtern',
     RECORDS_HELP_STEP_1_DESC:
-      'Verwenden Sie die Datumsbereichs-, Jahres- oder Monatsfilter, um Ihre Heizungsaufzeichnungen einzugrenzen. Klicken Sie auf "Filter zurücksetzen", um alle aktiven Filter zu löschen und alle Datensätze anzuzeigen.',
+      'Verwenden Sie die Datumsbereichsfilter, Jahresfilter oder Monatsfilter, um Ihre Heizungsaufzeichnungen einzugrenzen. Klicken Sie auf "Filter zurücksetzen", um alle aktiven Filter zu löschen und alle Datensätze anzuzeigen.',
     RECORDS_HELP_STEP_2_TITLE: 'Sortierung & Seitennummerierung',
     RECORDS_HELP_STEP_2_DESC:
       'Sortieren Sie Datensätze nach Datum oder Gesamtverbrauch über das Dropdown-Menü. Steuern Sie, wie viele Datensätze pro Seite angezeigt werden (5, 10, 20 oder 50) und navigieren Sie mit den Schaltflächen Zurück/Weiter.',
     RECORDS_HELP_STEP_3_TITLE: 'Bearbeiten & Löschen',
     RECORDS_HELP_STEP_3_DESC:
-      'Klicken Sie auf das Bearbeitungssymbol (✏️), um einen Datensatz zu ändern, oder auf das Papierkorbsymbol (🗑️), um ihn zu löschen. Sie können auch alle sichtbaren gefilterten Datensätze auf einmal löschen.',
+      'Klicken Sie auf das Bearbeitungssymbol, um einen Datensatz zu ändern, oder auf das Papierkorbsymbol, um ihn zu löschen. Sie können auch alle sichtbaren gefilterten Datensätze auf einmal löschen.',
     RECORDS_HELP_STEP_4_TITLE: 'Exportieren & Importieren',
     RECORDS_HELP_STEP_4_DESC:
-      'Exportieren Sie Ihre Daten als JSON-, Excel- oder PDF-Dateien. Importieren Sie zuvor exportierte JSON- oder Excel-Dateien, um Ihre Heizungsverbrauchsdaten wiederherzustellen. Es werden nur Datensätze mit Werten ungleich Null importiert.',
+      'Exportieren Sie Ihre Daten als JSON-Dateien, Excel-Dateien oder PDF-Dateien. Importieren Sie zuvor exportierte JSON-Dateien oder Excel-Dateien, um Ihre Heizungsverbrauchsdaten wiederherzustellen. Es werden nur Datensätze mit Werten ungleich Null importiert.',
     // Help Modal for Room Settings
     HELP: {
       TITLE: 'Raumeinstellungen Hilfe',
       ROOM_MANAGEMENT_TITLE: 'Räume verwalten',
       ROOM_MANAGEMENT_DESC:
         'Fügen Sie Räume hinzu, bearbeiten oder entfernen Sie sie, um anzupassen, welche Bereiche Sie verfolgen möchten. Sie können bis zu 10 Räume haben. Jeder Raumname muss eindeutig sein und mindestens einen Buchstaben oder eine Zahl enthalten.',
-      LOCKED_ROOMS_TITLE: 'Gesperrte Räume (🔒)',
+      LOCKED_ROOMS_TITLE: 'Gesperrte Räume',
       LOCKED_ROOMS_DESC:
         'Räume mit vorhandenen Heizdaten werden automatisch gesperrt, um versehentliche Änderungen zu verhindern, die Ihre Aufzeichnungen beeinträchtigen könnten. Sie können sie bei Bedarf entsperren, es wird jedoch empfohlen, sie gesperrt zu lassen, um die Datenintegrität zu wahren.',
       IMPORT_EXPORT_TITLE: 'Konfiguration importieren & exportieren',

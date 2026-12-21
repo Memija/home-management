@@ -19,6 +19,8 @@ export const common = {
     OK: 'OK',
     EXPORT_MENU: 'Export menu',
     IMPORT_MENU: 'Import menu',
+    DECREASE_VALUE: 'Decrease value',
+    INCREASE_VALUE: 'Increase value',
   },
   MENU: {
     HOME: 'Home',
@@ -47,11 +49,17 @@ export const common = {
   },
   FOOTER: {
     APP_NAME: 'Home Management',
+    TAGLINE: 'Private, local-first tracking for water, heating, and electricity consumption.',
+    SECTION_PRODUCT: 'Product',
+    SECTION_PROJECT: 'Project',
+    SECTION_LEGAL: 'Legal',
+    NAV_LABEL: 'Footer navigation',
     SUPPORT_PROJECT: 'Support this Project',
+    BENCHMARKS: 'Country Benchmarks',
     CHANGELOG: 'Changelog',
     RELEASE_PLAN: 'Upcoming Features',
     CONTRIBUTE: 'Contribute',
-    PRIVACY_POLICY: 'Privacy Policy',
+    PRIVACY_POLICY: 'Privacy & Legal',
     VERSION: 'Version {{version}}',
   },
   CHANGELOG: {
@@ -62,6 +70,7 @@ export const common = {
     V1_2_0_LABEL: 'Version 1.2.0',
     V1_1_0_LABEL: 'Version 1.1.0',
     SHIPPED: 'Shipped',
+    USER_REQUEST: 'User Request',
   },
   RELEASE_PLAN: {
     TITLE: 'Upcoming Features',
@@ -110,6 +119,13 @@ export const common = {
     FEATURE_13_TITLE: 'Family & School Planner',
     FEATURE_13_DESC:
       'Organize daily family schedules, school timetables, and recurring household routines in one place. Assign schedules to family members to keep everyone synchronized and simplify everyday home coordination.',
+    FEATURE_14_TITLE: 'Home & Family Diary',
+    FEATURE_14_DESC:
+      'Keep a unified chronological journal for your entire household. Capture daily family moments and vacations, write personal reflections linked to individual family members, and log home repairs, renovations, or appliance servicing all in one searchable timeline.',
+    FEATURE_15_TITLE: 'Additional Custom Water Meters',
+    FEATURE_15_DESC:
+      'Track water meters beyond the kitchen and bathroom, such as a basement washing machine, garden tap, or guest bathroom. Add cold-only, warm-only, or dual meters with localized location suggestions, automatically integrated into charts, reading history, predictions, and Excel or PDF exports.',
+    CTA_TITLE: 'Help shape what comes next',
     CTA_TEXT:
       'Your support helps us build these features faster. Thank you for being part of our community!',
     BACK_TO_HOME: 'Back to Home',
@@ -311,7 +327,7 @@ export const common = {
     SELECT_FIELD: 'Which meter does this reading belong to?',
     CROP_INSTRUCTION: 'Please crop the image to show only the digits for better accuracy.',
     CROP_DRAG_HINT: 'Click and drag to draw a selection around the meter digits.',
-    CROP_SELECTED: 'Selection ready — click Scan Selection to read.',
+    CROP_SELECTED: 'Selection ready. Click Scan Selection to read.',
     SKIP_CROP: 'Use Full Image',
     SCAN_SELECTION: 'Scan Selection',
     SCAN_FULL: 'Scan Full Image',
@@ -350,19 +366,19 @@ export const common = {
     NEXT: 'Next season',
     SPRING: {
       NAME: 'Spring',
-      TAGLINE: 'Flowers blooming, allergies booming 🤧',
+      TAGLINE: 'Flowers blooming, allergies booming',
     },
     SUMMER: {
       NAME: 'Summer',
-      TAGLINE: 'Too hot to think, perfect to drink 🥤',
+      TAGLINE: 'Too hot to think, perfect to drink',
     },
     AUTUMN: {
       NAME: 'Autumn',
-      TAGLINE: 'Too rainy to go out, cozy inside 🌧️',
+      TAGLINE: 'Too rainy to go out, cozy inside',
     },
     WINTER: {
       NAME: 'Winter',
-      TAGLINE: 'Too cold to move, time for hot cocoa ☕',
+      TAGLINE: 'Too cold to move, time for hot cocoa',
     },
   },
   PREDICTIONS: {
@@ -402,7 +418,12 @@ export const common = {
     NOT_ENOUGH_DATA: 'Add at least 4 readings to unlock smart predictions',
   },
   PDF: {
+    DATE: 'Date',
     GENERATED_ON: 'Generated on',
     DIFFERENCE: 'Difference',
+    PERIOD: 'Period',
+    READINGS: 'Readings',
+    TOTAL_CONSUMPTION: 'Total Consumption',
+    UNIT_LITERS: 'L',
   },
 };

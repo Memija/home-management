@@ -1,5 +1,14 @@
-import { Component, input, computed, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  input,
+  computed,
+  output,
+  signal,
+  effect,
+  inject,
+} from '@angular/core';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import {
   LucideAngularModule,
@@ -22,15 +31,62 @@ export type PredictionConsumptionType = 'water' | 'electricity' | 'heating';
 @Component({
   selector: 'app-predictions-panel',
   standalone: true,
-  imports: [TranslatePipe, LucideAngularModule, CommonModule],
+  imports: [NgTemplateOutlet, TranslatePipe, LucideAngularModule],
   templateUrl: './predictions-panel.component.html',
   styleUrl: './predictions-panel.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PredictionsPanelComponent {
+  private readonly document = inject(DOCUMENT, { optional: true });
+
+  /** Currently open info popover id (for touch/click toggling) */
+  protected readonly activeTooltip = signal<string | null>(null);
+
+  constructor() {
+    effect((onCleanup) => {
+      if (!this.activeTooltip() || !this.document) return;
+
+      const onDocumentClick = (event: MouseEvent) => {
+        const target = event.target;
+        if (!(target instanceof Element) || !target.closest('.info-tooltip-container')) {
+          this.activeTooltip.set(null);
+        }
+      };
+      const onDocumentKeydown = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') {
+          this.activeTooltip.set(null);
+        }
+      };
+
+      this.document.addEventListener('click', onDocumentClick);
+      this.document.addEventListener('keydown', onDocumentKeydown);
+      onCleanup(() => {
+        this.document?.removeEventListener('click', onDocumentClick);
+        this.document?.removeEventListener('keydown', onDocumentKeydown);
+      });
+    });
+  }
+
+  protected toggleTooltip(id: string, event: Event): void {
+    event.stopPropagation();
+    const next = this.activeTooltip() === id ? null : id;
+    this.activeTooltip.set(next);
+    if (next === null && event.currentTarget instanceof HTMLElement) {
+      event.currentTarget.blur();
+    }
+  }
+
+  protected isTooltipOpen(id: string): boolean {
+    return this.activeTooltip() === id;
+  }
   /** The prediction result, or null if not enough data */
   prediction = input<MultiPredictionResult | null>(null);
 
   protected totalPrediction = computed(() => this.prediction()?.total || null);
+  protected readonly correctionParams = computed(() => {
+    const corr = this.totalPrediction()?.appliedCorrection;
+    return corr ? { percent: ((corr - 1) * 100).toFixed(1) } : null;
+  });
   /** Optional mapping of category keys to translation keys or display names */
   categoryNames = input<Record<string, string>>({});
 

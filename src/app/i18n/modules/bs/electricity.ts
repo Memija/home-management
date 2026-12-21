@@ -56,7 +56,7 @@ export const electricity = {
       'Sortirajte zapise po datumu ili vrijednosti potrošnje. Kontrolišite broj prikaza po stranici (5, 10, 20 ili 50) i navigirajte pomoću dugmadi Prethodna/Sljedeća.',
     RECORDS_HELP_STEP_3_TITLE: 'Uređivanje i brisanje',
     RECORDS_HELP_STEP_3_DESC:
-      'Kliknite na ikonu za uređivanje (✏️) da izmijenite zapis ili na kantu (🗑️) da ga obrišete. Možete obrisati i sve vidljive filtrirane zapise odjednom.',
+      'Kliknite na ikonu za uređivanje da izmijenite zapis ili na kantu da ga obrišete. Možete obrisati i sve vidljive filtrirane zapise odjednom.',
     RECORDS_HELP_STEP_4_TITLE: 'Izvoz i uvoz',
     RECORDS_HELP_STEP_4_DESC:
       'Izvezite podatke kao JSON, Excel ili PDF datoteke. Uvezite ranije izvezene datoteke da vratite svoje zapise. Uvoze se samo zapisi koji nisu nula.',

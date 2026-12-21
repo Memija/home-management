@@ -1,5 +1,10 @@
 import { Injectable } from '@angular/core';
-import { STABLE_THRESHOLD, HEATING_OFF_SEASON_THRESHOLD } from '../models/prediction.models';
+import {
+  STABLE_THRESHOLD,
+  HEATING_OFF_SEASON_THRESHOLD,
+  type PredictionConfidence,
+  type PredictionTrend,
+} from '../models/prediction.models';
 
 /**
  * Pure statistical helper functions used by PredictionCalculationService.
@@ -16,17 +21,17 @@ export class PredictionStatsService {
   weightedMovingAverage(rates: number[], regressionPrediction: number): number {
     if (rates.length === 0) return regressionPrediction;
 
-    // Take last N rates for the moving average (up to 6)
+    // Take last N rates for the moving average (up to 6) without allocating a slice
     const windowSize = Math.min(rates.length, 6);
-    const recentRates = rates.slice(-windowSize);
+    const startIndex = rates.length - windowSize;
 
-    // Exponential weights: more recent = higher weight
+    // Linear weights: more recent = higher weight
     let weightedSum = 0;
     let totalWeight = 0;
 
-    for (let i = 0; i < recentRates.length; i++) {
+    for (let i = 0; i < windowSize; i++) {
       const weight = i + 1; // 1, 2, 3, ... (latest has highest weight)
-      weightedSum += recentRates[i] * weight;
+      weightedSum += rates[startIndex + i] * weight;
       totalWeight += weight;
     }
 
@@ -39,21 +44,27 @@ export class PredictionStatsService {
   /**
    * Calculate trend direction and percentage change.
    */
-  calculateTrend(dailyRates: number[]): {
-    trend: 'rising' | 'falling' | 'stable';
+  calculateTrend(dailyRates: readonly number[]): {
+    trend: PredictionTrend;
     trendPercentage: number;
   } {
     if (dailyRates.length < 2) {
       return { trend: 'stable', trendPercentage: 0 };
     }
 
-    // Compare first half average to second half average
+    // Compare first half average to second half average without allocating slices
     const midpoint = Math.floor(dailyRates.length / 2);
-    const firstHalf = dailyRates.slice(0, midpoint);
-    const secondHalf = dailyRates.slice(midpoint);
+    let firstSum = 0;
+    for (let i = 0; i < midpoint; i++) {
+      firstSum += dailyRates[i];
+    }
+    let secondSum = 0;
+    for (let i = midpoint; i < dailyRates.length; i++) {
+      secondSum += dailyRates[i];
+    }
 
-    const firstAvg = firstHalf.reduce((s, v) => s + v, 0) / firstHalf.length;
-    const secondAvg = secondHalf.reduce((s, v) => s + v, 0) / secondHalf.length;
+    const firstAvg = firstSum / midpoint;
+    const secondAvg = secondSum / (dailyRates.length - midpoint);
 
     if (firstAvg === 0) {
       return {
@@ -65,7 +76,7 @@ export class PredictionStatsService {
     const percentageChange = ((secondAvg - firstAvg) / firstAvg) * 100;
     const roundedPercentage = Math.round(Math.abs(percentageChange));
 
-    let trend: 'rising' | 'falling' | 'stable';
+    let trend: PredictionTrend;
     if (percentageChange > STABLE_THRESHOLD) {
       trend = 'rising';
     } else if (percentageChange < -STABLE_THRESHOLD) {
@@ -78,12 +89,56 @@ export class PredictionStatsService {
   }
 
   /**
+   * Calculate trend direction, percentage change, and baseline daily rate,
+   * accounting for heating off-season months when evaluating heating data.
+   * Shared by Smart Predictions and Consumption Motivation so both always agree.
+   */
+  calculateTrendWithSeasonality(
+    ratesWithMonths: readonly { rate: number; month: number }[],
+    isHeating = false,
+    offSeasonMonths?: ReadonlySet<number>,
+  ): {
+    trend: PredictionTrend;
+    trendPercentage: number;
+    baselineRate: number;
+    isOffSeasonZero: boolean;
+  } {
+    if (ratesWithMonths.length < 2) {
+      return { trend: 'stable', trendPercentage: 0, baselineRate: 0, isOffSeasonZero: false };
+    }
+
+    let pool = ratesWithMonths;
+    if (isHeating) {
+      const resolvedOffSeason = offSeasonMonths ?? this.detectOffSeasonMonths(ratesWithMonths);
+      const latest = ratesWithMonths.at(-1)!;
+      if (resolvedOffSeason.has(latest.month) && latest.rate === 0) {
+        return { trend: 'stable', trendPercentage: 0, baselineRate: 0, isOffSeasonZero: true };
+      }
+      const activeEntries = ratesWithMonths.filter((entry) => !resolvedOffSeason.has(entry.month));
+      if (activeEntries.length >= 2) {
+        pool = activeEntries;
+      }
+    }
+
+    const rates = pool.map((entry) => entry.rate);
+    const midpoint = Math.floor(rates.length / 2);
+    let firstSum = 0;
+    for (let i = 0; i < midpoint; i++) {
+      firstSum += rates[i];
+    }
+    const baselineRate = midpoint > 0 ? firstSum / midpoint : 0;
+    const { trend, trendPercentage } = this.calculateTrend(rates);
+
+    return { trend, trendPercentage, baselineRate, isOffSeasonZero: false };
+  }
+
+  /**
    * Calculate confidence level based on data density and variance.
    */
   calculateConfidence(
     dailyRates: number[],
     records: { date: Date | string }[],
-  ): 'high' | 'medium' | 'low' {
+  ): PredictionConfidence {
     // Factor 1: Number of data points
     let dataScore = 1;
     if (dailyRates.length >= 10) {
@@ -232,7 +287,7 @@ export class PredictionStatsService {
    * Requires at least 6 months with data to avoid false detection.
    * Works for both hemispheres since detection is purely data-driven.
    */
-  detectOffSeasonMonths(ratesWithMonths: { rate: number; month: number }[]): Set<number> {
+  detectOffSeasonMonths(ratesWithMonths: readonly { rate: number; month: number }[]): Set<number> {
     const monthBuckets: number[][] = Array.from({ length: 12 }, () => []);
     for (const { rate, month } of ratesWithMonths) {
       monthBuckets[month].push(rate);

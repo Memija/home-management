@@ -3,9 +3,10 @@ import { ConsumptionChartComponent, ChartView, DisplayMode } from './consumption
 import { LanguageService } from '../../services/language.service';
 import { ChartDataService } from '../../services/chart-data.service';
 import { LocalStorageService } from '../../services/local-storage.service';
+import { STORAGE_SERVICE } from '../../services/storage.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { HelpModalComponent } from '../help-modal/help-modal.component';
-import { BaseChartDirective } from 'ng2-charts';
+import { ChartCanvasDirective } from './directives/chart-canvas.directive';
 import {
   Pipe,
   PipeTransform,
@@ -18,6 +19,7 @@ import {
   WritableSignal,
 } from '@angular/core';
 import { vi, afterEach, describe, it, expect, beforeEach } from 'vitest';
+import { Subject } from 'rxjs';
 import { ConsumptionRecord } from '../../models/records.model';
 import { generateSmartLabels } from './utils/chart-labels.utils';
 
@@ -75,6 +77,11 @@ describe('ConsumptionChartComponent', () => {
     setPreference: ReturnType<typeof vi.fn>;
     removePreference: ReturnType<typeof vi.fn>;
   };
+  let dataRefreshedSubject: Subject<void>;
+  let storageServiceMock: {
+    save: ReturnType<typeof vi.fn>;
+    dataRefreshed$: ReturnType<Subject<void>['asObservable']>;
+  };
 
   beforeEach(async () => {
     languageServiceMock = {
@@ -103,16 +110,23 @@ describe('ConsumptionChartComponent', () => {
       removePreference: vi.fn(),
     };
 
+    dataRefreshedSubject = new Subject<void>();
+    storageServiceMock = {
+      save: vi.fn().mockResolvedValue(undefined),
+      dataRefreshed$: dataRefreshedSubject.asObservable(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [ConsumptionChartComponent],
     })
       .overrideComponent(ConsumptionChartComponent, {
-        remove: { imports: [TranslatePipe, HelpModalComponent, BaseChartDirective] },
+        remove: { imports: [TranslatePipe, HelpModalComponent, ChartCanvasDirective] },
         add: { imports: [MockTranslatePipe, MockHelpModalComponent, MockBaseChartDirective] },
       })
       .overrideProvider(LanguageService, { useValue: languageServiceMock })
       .overrideProvider(ChartDataService, { useValue: chartDataServiceMock })
       .overrideProvider(LocalStorageService, { useValue: localStorageServiceMock })
+      .overrideProvider(STORAGE_SERVICE, { useValue: storageServiceMock })
       .compileComponents();
 
     fixture = TestBed.createComponent(ConsumptionChartComponent);
@@ -129,13 +143,16 @@ describe('ConsumptionChartComponent', () => {
     chartType?: 'water' | 'heating' | 'electricity' | 'home';
     displayMode?: DisplayMode;
   }) => {
-    component.data = overrides?.data ?? makeWaterData(['2024-01-15', '2024-02-15']);
-    component.currentView = overrides?.currentView ?? 'total';
-    component.chartType = overrides?.chartType ?? 'water';
-    component.onViewChange = vi.fn();
-    component.onDisplayModeChange = vi.fn();
+    fixture.componentRef.setInput(
+      'data',
+      overrides?.data ?? makeWaterData(['2024-01-15', '2024-02-15']),
+    );
+    fixture.componentRef.setInput('currentView', overrides?.currentView ?? 'total');
+    fixture.componentRef.setInput('chartType', overrides?.chartType ?? 'water');
+    fixture.componentRef.setInput('onViewChange', vi.fn());
+    fixture.componentRef.setInput('onDisplayModeChange', vi.fn());
     if (overrides?.displayMode) {
-      component.displayMode = overrides.displayMode;
+      fixture.componentRef.setInput('displayMode', overrides.displayMode);
     }
     fixture.detectChanges();
     component.ngOnInit();
@@ -149,12 +166,12 @@ describe('ConsumptionChartComponent', () => {
 
     it('should default displayMode to total', () => {
       initWithDefaults();
-      expect(component.displayMode).toBe('total');
+      expect(component.displayMode()).toBe('total');
     });
 
     it('should default helpTitleKey', () => {
       initWithDefaults();
-      expect(component.helpTitleKey).toBe('HOME.CHART_HELP_TITLE');
+      expect(component.helpTitleKey()).toBe('HOME.CHART_HELP_TITLE');
     });
 
     it('should have help modal hidden by default', () => {
@@ -164,14 +181,14 @@ describe('ConsumptionChartComponent', () => {
 
     it('should default empty help steps', () => {
       initWithDefaults();
-      expect(component.helpSteps).toEqual([]);
+      expect(component.helpSteps()).toEqual([]);
     });
   });
 
   describe('setView', () => {
     it('should call onViewChange callback', () => {
       initWithDefaults();
-      const spy = component.onViewChange as ReturnType<typeof vi.fn>;
+      const spy = component.onViewChange() as ReturnType<typeof vi.fn>;
 
       component['setView']('by-room');
       expect(spy).toHaveBeenCalledWith('by-room');
@@ -179,7 +196,7 @@ describe('ConsumptionChartComponent', () => {
 
     it('should handle all view types', () => {
       initWithDefaults();
-      const spy = component.onViewChange as ReturnType<typeof vi.fn>;
+      const spy = component.onViewChange() as ReturnType<typeof vi.fn>;
 
       const views: ChartView[] = ['total', 'by-room', 'by-type', 'detailed'];
       views.forEach((view) => {
@@ -192,7 +209,7 @@ describe('ConsumptionChartComponent', () => {
   describe('setDisplayMode', () => {
     it('should call onDisplayModeChange callback', () => {
       initWithDefaults();
-      const spy = component.onDisplayModeChange as ReturnType<typeof vi.fn>;
+      const spy = component.onDisplayModeChange() as ReturnType<typeof vi.fn>;
 
       component['setDisplayMode']('incremental');
       expect(spy).toHaveBeenCalledWith('incremental');
@@ -200,7 +217,7 @@ describe('ConsumptionChartComponent', () => {
 
     it('should handle both modes', () => {
       initWithDefaults();
-      const spy = component.onDisplayModeChange as ReturnType<typeof vi.fn>;
+      const spy = component.onDisplayModeChange() as ReturnType<typeof vi.fn>;
 
       component['setDisplayMode']('total');
       expect(spy).toHaveBeenCalledWith('total');
@@ -227,25 +244,22 @@ describe('ConsumptionChartComponent', () => {
       expect(component['showTrendline']()).toBe(true);
     });
 
-    it('should persist trendline visibility to localStorage', () => {
+    it('should persist trendline visibility via synced storage service', () => {
       initWithDefaults();
       component['showTrendline'].set(true);
 
       component['toggleTrendline']();
-      expect(localStorageServiceMock.setPreference).toHaveBeenCalledWith(
-        'water_chart_trendline_visible',
-        'false',
-      );
+      expect(storageServiceMock.save).toHaveBeenCalledWith('water_chart_trendline_visible', false);
     });
 
-    it('should use chartType in localStorage key', () => {
+    it('should use chartType in synced trendline storage key', () => {
       initWithDefaults({ chartType: 'heating' });
       component['showTrendline'].set(true);
 
       component['toggleTrendline']();
-      expect(localStorageServiceMock.setPreference).toHaveBeenCalledWith(
+      expect(storageServiceMock.save).toHaveBeenCalledWith(
         'heating_chart_trendline_visible',
-        'false',
+        false,
       );
     });
 
@@ -273,15 +287,12 @@ describe('ConsumptionChartComponent', () => {
       expect(component['showAverageComparison']()).toBe(false);
     });
 
-    it('should persist average comparison visibility to localStorage', () => {
+    it('should persist average comparison visibility via synced storage service', () => {
       initWithDefaults();
       component['showAverageComparison'].set(true);
 
       component['toggleAverageComparison']();
-      expect(localStorageServiceMock.setPreference).toHaveBeenCalledWith(
-        'water_chart_average_visible',
-        'false',
-      );
+      expect(storageServiceMock.save).toHaveBeenCalledWith('water_chart_average_visible', false);
     });
 
     it.each([
@@ -379,7 +390,7 @@ describe('ConsumptionChartComponent', () => {
     it('should call chart resetZoom when chart is available', () => {
       initWithDefaults();
       const mockChart = { config: { type: 'bar' }, chart: { resetZoom: vi.fn() } };
-      component['chart'] = mockChart as unknown as BaseChartDirective;
+      component['chart'] = mockChart as unknown as ChartCanvasDirective;
 
       component['resetZoom']();
       expect(mockChart.chart.resetZoom).toHaveBeenCalled();
@@ -394,7 +405,7 @@ describe('ConsumptionChartComponent', () => {
 
     it('should not throw when chart.chart is undefined', () => {
       initWithDefaults();
-      component['chart'] = {} as unknown as BaseChartDirective;
+      component['chart'] = {} as unknown as ChartCanvasDirective;
 
       expect(() => component['resetZoom']()).not.toThrow();
     });
@@ -608,20 +619,20 @@ describe('ConsumptionChartComponent', () => {
 
     it('should handle familySize and country defaults', () => {
       initWithDefaults();
-      expect(component.familySize).toBe(0);
-      expect(component.country).toBe('');
+      expect(component.familySize()).toBe(0);
+      expect(component.country()).toBe('');
     });
 
     it('should handle room-related inputs defaults for non-heating charts', () => {
       initWithDefaults({ chartType: 'water' });
-      expect(component.roomNames).toEqual([]);
-      expect(component.roomIds).toEqual([]);
-      expect(component.roomColors).toEqual([]);
+      expect(component.roomNames()).toEqual([]);
+      expect(component.roomIds()).toEqual([]);
+      expect(component.roomColors()).toEqual([]);
     });
 
     it('should handle ignoredSpikes default', () => {
       initWithDefaults();
-      expect(component.ignoredSpikes).toEqual([]);
+      expect(component.ignoredSpikes()).toEqual([]);
     });
   });
 
@@ -640,7 +651,7 @@ describe('ConsumptionChartComponent', () => {
       }) as unknown as typeof window.setTimeout);
 
       const mockChart = { update: vi.fn() };
-      component['chart'] = mockChart as unknown as BaseChartDirective;
+      component['chart'] = mockChart as unknown as ChartCanvasDirective;
 
       expect(component['isControlsHidden']()).toBe(false);
 
@@ -703,6 +714,184 @@ describe('ConsumptionChartComponent', () => {
         value: null,
         configurable: true,
       });
+    });
+  });
+
+  describe('Time Range, Granularity, and Mobile Overlays', () => {
+    it('should default timeRange to 1y on mobile viewport when data exceeds 24 points', () => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true });
+      const manyDates = Array.from({ length: 30 }, (_, idx) => {
+        const year = 2023 + Math.floor(idx / 12);
+        const month = String((idx % 12) + 1).padStart(2, '0');
+        return `${year}-${month}-15`;
+      });
+
+      initWithDefaults({ data: makeWaterData(manyDates) });
+
+      expect(component['timeRange']()).toBe('1y');
+      expect(component['windowedData']().length).toBeLessThan(30);
+
+      Object.defineProperty(window, 'innerWidth', {
+        value: originalInnerWidth,
+        configurable: true,
+      });
+    });
+
+    it('should update timeRange, persist preference, and slice records passed to ChartDataService', () => {
+      const multiMonthData = makeWaterData([
+        '2025-01-15',
+        '2025-04-15',
+        '2025-08-15',
+        '2025-11-15',
+        '2025-12-15',
+      ]);
+      initWithDefaults({ data: multiMonthData, chartType: 'water' });
+      chartDataServiceMock.getWaterChartData.mockClear();
+
+      component['setTimeRange']('3m');
+      component['chartData']();
+
+      expect(component['timeRange']()).toBe('3m');
+      expect(localStorageServiceMock.setPreference).toHaveBeenCalledWith(
+        'water_chart_time_range',
+        '3m',
+      );
+      const passedRecords = chartDataServiceMock.getWaterChartData.mock.calls[0][0].records;
+      expect(passedRecords).toHaveLength(2);
+    });
+
+    it('should aggregate intra-month readings when granularity is set to monthly', () => {
+      const intraMonthData = makeWaterData([
+        '2026-01-05',
+        '2026-01-18',
+        '2026-01-29',
+        '2026-02-04',
+        '2026-02-19',
+        '2026-03-08',
+        '2026-03-27',
+      ]);
+      initWithDefaults({ data: intraMonthData, chartType: 'water' });
+
+      expect(component['showGranularityToggle']()).toBe(true);
+      component['setGranularity']('monthly');
+
+      expect(component['granularity']()).toBe('monthly');
+      expect(localStorageServiceMock.setPreference).toHaveBeenCalledWith(
+        'water_chart_granularity',
+        'monthly',
+      );
+      expect(component['windowedData']()).toHaveLength(3);
+    });
+
+    it('should toggle mobile overlays panel and compute activeOverlayCount accurately', () => {
+      initWithDefaults({
+        data: makeWaterData(['2026-01-15', '2026-02-15', '2026-03-15']),
+        chartType: 'water',
+        displayMode: 'incremental',
+      });
+      fixture.componentRef.setInput('familySize', 3);
+      fixture.detectChanges();
+
+      expect(component['isMobileOverlaysOpen']()).toBe(false);
+      expect(component['activeOverlayCount']()).toBe(2);
+
+      component['toggleMobileOverlays']();
+      expect(component['isMobileOverlaysOpen']()).toBe(true);
+
+      component['toggleTrendline']();
+      expect(component['activeOverlayCount']()).toBe(1);
+    });
+
+    it('should update and clear activeMobileReadout via clearMobileScrub', () => {
+      initWithDefaults({
+        data: makeWaterData(['2026-01-15', '2026-02-15']),
+        chartType: 'water',
+      });
+      const setActiveElements = vi.fn();
+      const tooltipSetActive = vi.fn();
+      const update = vi.fn();
+      component['chart'] = {
+        chart: {
+          setActiveElements,
+          tooltip: { setActiveElements: tooltipSetActive },
+          update,
+        },
+      } as unknown as ChartCanvasDirective;
+
+      component['activeMobileReadout'].set({
+        dateText: 'Feb 15, 2026',
+        items: [{ label: '∑', valueText: '50 L', color: '#0ea5e9' }],
+      });
+      expect(component['displayedMobileReadout']()?.dateText).toBe('Feb 15, 2026');
+
+      component['clearMobileScrub']();
+
+      expect(component['activeMobileReadout']()).toBeNull();
+      expect(setActiveElements).toHaveBeenCalledWith([]);
+      expect(tooltipSetActive).toHaveBeenCalledWith([], { x: 0, y: 0 });
+      expect(update).toHaveBeenCalledWith('none');
+    });
+  });
+
+  describe('Cloud Sync for Overlay Toggles', () => {
+    it('should persist Show Past Forecast and Show Predictions toggles via STORAGE_SERVICE', () => {
+      initWithDefaults({
+        chartType: 'electricity',
+        currentView: 'total',
+        displayMode: 'incremental',
+      });
+
+      component['togglePastForecast']();
+      expect(component['showPastForecast']()).toBe(true);
+      expect(storageServiceMock.save).toHaveBeenCalledWith(
+        'electricity_total_show_past_forecast',
+        true,
+      );
+
+      component['togglePastForecast']();
+      expect(component['showPastForecast']()).toBe(false);
+      expect(storageServiceMock.save).toHaveBeenCalledWith(
+        'electricity_total_show_past_forecast',
+        false,
+      );
+
+      component['togglePredictions']();
+      expect(component['showPredictions']()).toBe(false);
+      expect(storageServiceMock.save).toHaveBeenCalledWith(
+        'electricity_total_show_predictions',
+        false,
+      );
+    });
+
+    it('should reload overlay toggle states when STORAGE_SERVICE emits dataRefreshed$', () => {
+      const prefs = new Map<string, string>([
+        ['water_total_show_past_forecast', 'true'],
+        ['water_total_show_predictions', 'true'],
+        ['water_chart_trendline_visible', 'true'],
+        ['water_chart_average_visible', 'true'],
+      ]);
+      localStorageServiceMock.getPreference.mockImplementation(
+        (key: string) => prefs.get(key) ?? null,
+      );
+
+      initWithDefaults({ chartType: 'water', currentView: 'total', displayMode: 'incremental' });
+      expect(component['showPastForecast']()).toBe(true);
+      expect(component['showPredictions']()).toBe(true);
+      expect(component['showTrendline']()).toBe(true);
+      expect(component['showAverageComparison']()).toBe(true);
+
+      // Simulate cloud pull updating localStorage and notifying subscribers
+      prefs.set('water_total_show_past_forecast', 'false');
+      prefs.set('water_total_show_predictions', 'false');
+      prefs.set('water_chart_trendline_visible', 'false');
+      prefs.set('water_chart_average_visible', 'false');
+      dataRefreshedSubject.next();
+
+      expect(component['showPastForecast']()).toBe(false);
+      expect(component['showPredictions']()).toBe(false);
+      expect(component['showTrendline']()).toBe(false);
+      expect(component['showAverageComparison']()).toBe(false);
     });
   });
 });

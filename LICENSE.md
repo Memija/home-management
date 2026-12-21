@@ -19,9 +19,9 @@ Make sure everyone who gets a copy of any part of this software from you, with o
 
 Limit your use of this software for commercial purposes to a thirty-day trial period. If you use this software for work, your company gets one trial period for all personnel, not one trial per person.
 
-## Commercial License & Revenue Share
+## Commercial License
 
-For continued commercial use after the thirty-day trial period, you must enter into a separate Commercial License Agreement. The standard commercial terms require a royalty or "cut" of gross revenue generated through the use or modification of this software.
+For any continued commercial use after the thirty-day trial period, you must enter into a separate written Commercial License Agreement with the contributor. Commercial license terms and pricing are negotiated individually on a case-by-case basis (see `COMMERCIAL.md` for details).
 
 Please contact the repository owner to arrange commercial licensing.
 

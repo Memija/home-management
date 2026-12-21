@@ -10,6 +10,7 @@ export class DetailedRecordsHarness extends ComponentHarness {
   private getEditButtons = this.locatorForAll('button.edit-btn');
   private getDeleteButtons = this.locatorForAll('button.remove-btn');
   private getCollapseToggle = this.locatorForOptional('button.collapse-toggle');
+  private getResetFiltersButton = this.locatorForOptional('button.reset-filters-btn');
 
   async getTitleText(): Promise<string> {
     const title = await this.getTitle();
@@ -55,5 +56,22 @@ export class DetailedRecordsHarness extends ComponentHarness {
       throw new Error('Collapse toggle not found');
     }
     await toggle.click();
+  }
+
+  async hasResetFiltersButton(): Promise<boolean> {
+    return (await this.getResetFiltersButton()) !== null;
+  }
+
+  async clickResetFilters(): Promise<void> {
+    const btn = await this.getResetFiltersButton();
+    if (!btn) {
+      throw new Error('Reset filters button not found');
+    }
+    await btn.click();
+  }
+
+  async getResetFiltersAriaLabel(): Promise<string | null> {
+    const btn = await this.getResetFiltersButton();
+    return btn ? btn.getAttribute('aria-label') : null;
   }
 }

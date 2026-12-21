@@ -5,83 +5,87 @@
   </div>
 
   <div class="tracker-grid">
-    <button
-      type="button"
-      routerLink="/dashboard/water"
-      class="tracker-card water-card"
-      title="{{ 'DASHBOARD.WATER_TRACKER' | translate }}: {{ 'DASHBOARD.WATER_DESC' | translate }}"
-    >
-      <div class="icon-wrapper">
-        <lucide-icon [img]="DropletsIcon" [size]="64"></lucide-icon>
-      </div>
-      <h2>{{ 'DASHBOARD.WATER_TRACKER' | translate }}</h2>
-      <p>{{ 'DASHBOARD.WATER_DESC' | translate }}</p>
-    </button>
+    @for (card of trackerCards(); track card.type) {
+      <article class="tracker-card {{ card.cardClass }}">
+        <a
+          [routerLink]="card.route"
+          class="tracker-card-link"
+          title="{{ card.titleKey | translate }}: {{ card.descKey | translate }}"
+        >
+          <div class="tracker-card-top">
+            <div class="icon-wrapper">
+              <app-brand-icon [name]="card.brandIcon" [size]="24" />
+            </div>
+            <span class="card-arrow" aria-hidden="true">
+              <lucide-icon [img]="ArrowUpRightIcon" [size]="18"></lucide-icon>
+            </span>
+          </div>
+          <div class="tracker-card-copy">
+            <h2>{{ card.titleKey | translate }}</h2>
+            <p class="tracker-desc">{{ card.descKey | translate }}</p>
+          </div>
+        </a>
 
-    <button
-      type="button"
-      routerLink="/dashboard/heating"
-      class="tracker-card heating-card"
-      title="{{ 'DASHBOARD.HEATING_TRACKER' | translate }}: {{
-        'DASHBOARD.HEATING_DESC' | translate
-      }}"
-    >
-      <div class="icon-wrapper">
-        <lucide-icon [img]="FlameIcon" [size]="64"></lucide-icon>
-      </div>
-      <h2>{{ 'DASHBOARD.HEATING_TRACKER' | translate }}</h2>
-      <p>{{ 'DASHBOARD.HEATING_DESC' | translate }}</p>
-    </button>
-
-    <button
-      type="button"
-      routerLink="/dashboard/electricity"
-      class="tracker-card electricity-card"
-      title="{{ 'DASHBOARD.ELECTRICITY_TRACKER' | translate }}: {{
-        'DASHBOARD.ELECTRICITY_DESC' | translate
-      }}"
-    >
-      <div class="icon-wrapper">
-        <lucide-icon [img]="ZapIcon" [size]="64"></lucide-icon>
-      </div>
-      <h2>{{ 'DASHBOARD.ELECTRICITY_TRACKER' | translate }}</h2>
-      <p>{{ 'DASHBOARD.ELECTRICITY_DESC' | translate }}</p>
-    </button>
+        @if (card.motivation; as insight) {
+          <div class="motivation-status motivation-{{ insight.state }}">
+            <div class="motivation-header">
+              <span class="motivation-badge">
+                <lucide-icon
+                  [img]="card.motivationIcon!"
+                  [size]="14"
+                  aria-hidden="true"
+                ></lucide-icon>
+                <span>{{ card.motivationBadgeKey | translate: insight.messageParams }}</span>
+              </span>
+              <button
+                type="button"
+                class="motivation-refresh-btn"
+                (click)="refreshMotivation(card.type, $event)"
+                title="{{ 'MOTIVATION.NEXT_TIP' | translate }}"
+                aria-label="{{ 'MOTIVATION.NEXT_TIP' | translate }}"
+              >
+                <lucide-icon [img]="RefreshCwIcon" [size]="14" aria-hidden="true"></lucide-icon>
+              </button>
+            </div>
+            <a
+              [href]="card.insightHref"
+              class="motivation-link motivation-message"
+              (click)="openMotivationInsight(card.type, $event)"
+            >
+              {{ insight.messageKey | translate: insight.messageParams }}
+            </a>
+          </div>
+        }
+      </article>
+    }
   </div>
 
-  <!-- Try Demo Section (conditionally moved) -->
-  @if (
-    !demoService.isDemoMode() &&
-    (authService.isAuthenticated() || hybridStorageService.hasUserContent())
-  ) {
-    <ng-container *ngTemplateOutlet="demoContent"></ng-container>
+  <!-- Try Demo Card (shown whenever not in demo mode) -->
+  @if (!demoService.isDemoMode()) {
+    <div class="demo-section">
+      <div class="demo-card">
+        <div class="demo-icon">
+          <lucide-icon [img]="PlayIcon" [size]="22" aria-hidden="true"></lucide-icon>
+        </div>
+        <div class="demo-content">
+          <h3>{{ 'DEMO.TITLE' | translate }}</h3>
+          <p>{{ 'DEMO.DESCRIPTION' | translate }}</p>
+        </div>
+        <button
+          type="button"
+          class="try-demo-btn"
+          (click)="activateDemo()"
+          [disabled]="demoService.isLoading()"
+          title="{{ 'DEMO.TRY_BUTTON' | translate }}"
+        >
+          @if (demoService.isLoading()) {
+            <span>{{ 'DEMO.LOADING' | translate }}</span>
+          } @else {
+            <lucide-icon [img]="PlayIcon" [size]="16" aria-hidden="true"></lucide-icon>
+            <span>{{ 'DEMO.TRY_BUTTON' | translate }}</span>
+          }
+        </button>
+      </div>
+    </div>
   }
 </div>
-
-<ng-template #demoContent>
-  <div class="demo-section">
-    <div class="demo-card">
-      <div class="demo-icon">
-        <lucide-icon [img]="PlayIcon" size="32"></lucide-icon>
-      </div>
-      <div class="demo-content">
-        <h3>{{ 'DEMO.TITLE' | translate }}</h3>
-        <p>{{ 'DEMO.DESCRIPTION' | translate }}</p>
-      </div>
-      <button
-        type="button"
-        class="try-demo-btn"
-        (click)="activateDemo()"
-        [disabled]="demoService.isLoading()"
-        title="{{ 'DEMO.TRY_BUTTON' | translate }}"
-      >
-        @if (demoService.isLoading()) {
-          <span>{{ 'DEMO.LOADING' | translate }}</span>
-        } @else {
-          <lucide-icon [img]="PlayIcon" size="18"></lucide-icon>
-          <span>{{ 'DEMO.TRY_BUTTON' | translate }}</span>
-        }
-      </button>
-    </div>
-  </div>
-</ng-template>

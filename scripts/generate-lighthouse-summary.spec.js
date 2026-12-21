@@ -192,6 +192,34 @@ describe('generate-lighthouse-summary', () => {
       expect(fileContent).toBe(md);
     });
 
+    it('should render Sand theme summary rows and artifact links correctly', () => {
+      const mockSummary = [
+        {
+          Step: '💻🏜️ Dashboard Page (Desktop Sand)',
+          Platform: 'Desktop',
+          Theme: 'Sand',
+          Accessibility: 100,
+          'Best Practices': 100,
+          SEO: 100,
+          details: [],
+        },
+      ];
+      const summaryJson = path.join(testDir, 'flows-summary-sand.json');
+      fs.writeFileSync(summaryJson, JSON.stringify(mockSummary));
+
+      const md = generateFlowsSummary({
+        summaryPath: summaryJson,
+        title: 'Desktop Sand',
+        platform: 'desktop',
+        theme: 'sand',
+        outputFile: summaryFile,
+      });
+
+      expect(md).toContain('Lighthouse Interactive User Flows (`Desktop Sand`)');
+      expect(md).toContain('| 💻🏜️ Dashboard Page (Desktop Sand) | Desktop | Sand |');
+      expect(md).toContain('lighthouse-userflow-report-desktop-sand');
+    });
+
     it('should highlight sub-100% scores and output exact diagnostic failure details', () => {
       const mockSummary = [
         {

@@ -6,7 +6,6 @@ import {
   ChangeDetectionStrategy,
   signal,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { LanguageService } from '../services/language.service';
 import { DemoService } from '../services/demo.service';
 import { TranslatePipe } from '../pipes/translate.pipe';
@@ -15,6 +14,7 @@ import { AddressComponent } from './address/address.component';
 import { FamilyComponent } from './family/family.component';
 import { ExcelSettingsComponent } from './excel-settings/excel-settings.component';
 import { StorageSettingsComponent } from './storage-settings/storage-settings.component';
+import { AppearanceSettingsComponent } from './appearance-settings/appearance-settings.component';
 import { DemoWizardComponent } from '../shared/demo-wizard/demo-wizard.component';
 import { DemoTourComponent } from '../shared/demo-tour/demo-tour.component';
 import { DEMO_WIZARD_STEPS, DEMO_TOUR_STEPS } from './settings.constants';
@@ -29,12 +29,12 @@ interface ComponentWithUnsavedChanges {
   selector: 'app-settings',
   standalone: true,
   imports: [
-    CommonModule,
     TranslatePipe,
     LucideAngularModule,
     AddressComponent,
     FamilyComponent,
     StorageSettingsComponent,
+    AppearanceSettingsComponent,
     ExcelSettingsComponent,
     DemoWizardComponent,
     DemoTourComponent,
@@ -57,11 +57,7 @@ export class SettingsComponent {
   protected readonly showDemoTour = signal(false);
 
   protected openRelevantDemoGuide(): void {
-    if (this.demoService.isDemoMode()) {
-      this.showDemoTour.set(true);
-    } else {
-      this.showDemoWizard.set(true);
-    }
+    this.showDemoTour.set(true);
   }
 
   @ViewChild(FamilyComponent) familyComponent!: FamilyComponent;
@@ -71,6 +67,7 @@ export class SettingsComponent {
   // Handle browser refresh/close
   @HostListener('window:beforeunload', ['$event'])
   onBeforeUnload(event: BeforeUnloadEvent): string | undefined {
+    if (event.defaultPrevented) return undefined;
     if (
       this.familyComponent?.hasUnsavedChanges() ||
       this.addressComponent?.hasUnsavedChanges() ||

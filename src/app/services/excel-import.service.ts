@@ -174,12 +174,39 @@ export class ExcelImportService {
       ctx.hintKeys,
     );
 
+    const extraWaterCols: unknown[] = [];
+    if (waterMapping.extraMeters !== undefined) {
+      if (
+        waterMapping.extraMeters &&
+        typeof waterMapping.extraMeters === 'object' &&
+        !Array.isArray(waterMapping.extraMeters)
+      ) {
+        for (const [meterKey, value] of Object.entries(waterMapping.extraMeters)) {
+          this.validateField(
+            value,
+            `Water Meter "${meterKey}"`,
+            'Water',
+            ctx.errors,
+            ctx.fieldKeys,
+            ctx.hintKeys,
+          );
+          extraWaterCols.push(value);
+        }
+      } else {
+        ctx.errors.push(
+          `Water - extraMeters: ${this.languageService.translate('EXCEL.VALIDATION_MUST_BE_STRING')}`,
+        );
+        ctx.hintKeys.push('EXCEL.VALIDATION_REQUIRED_HINT');
+      }
+    }
+
     const waterColumns = [
       waterMapping.date,
       waterMapping.kitchenWarm,
       waterMapping.kitchenCold,
       waterMapping.bathroomWarm,
       waterMapping.bathroomCold,
+      ...extraWaterCols,
     ]
       .filter((col) => typeof col === 'string')
       .map((c) => c.trim());
@@ -317,7 +344,14 @@ export class ExcelImportService {
     h: Partial<HeatingColumnMapping>,
     ctx: ValidationContext,
   ): void {
-    const waterColumns = [w.date, w.kitchenWarm, w.kitchenCold, w.bathroomWarm, w.bathroomCold]
+    const waterColumns = [
+      w.date,
+      w.kitchenWarm,
+      w.kitchenCold,
+      w.bathroomWarm,
+      w.bathroomCold,
+      ...(w.extraMeters && typeof w.extraMeters === 'object' ? Object.values(w.extraMeters) : []),
+    ]
       .filter((col) => typeof col === 'string')
       .map((c) => c.trim().toLowerCase());
 

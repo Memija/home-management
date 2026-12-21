@@ -1,7 +1,21 @@
 import { HelpStep } from '../shared/help-modal/help-modal.component';
 import { DemoWizardStep } from '../shared/demo-wizard/demo-wizard.component';
 import { DemoTourStep } from '../shared/demo-tour/demo-tour.component';
-import { Zap, ChartBar, TriangleAlert, ClipboardPaste } from 'lucide-angular';
+import {
+  ArrowUpDown,
+  Calendar,
+  ChartBar,
+  ClipboardPaste,
+  Download,
+  Globe,
+  ListFilter,
+  Pencil,
+  Save,
+  SlidersHorizontal,
+  TrendingUp,
+  TriangleAlert,
+  Zap,
+} from 'lucide-angular';
 
 export const DEMO_WIZARD_STEPS: DemoWizardStep[] = [
   {
@@ -53,18 +67,22 @@ export const RECORD_HELP_STEPS: HelpStep[] = [
   {
     titleKey: 'ELECTRICITY.RECORD_HELP_STEP_1_TITLE',
     descriptionKey: 'ELECTRICITY.RECORD_HELP_STEP_1_DESC',
+    icon: Zap,
   },
   {
     titleKey: 'ELECTRICITY.RECORD_HELP_STEP_2_TITLE',
     descriptionKey: 'ELECTRICITY.RECORD_HELP_STEP_2_DESC',
+    icon: Calendar,
   },
   {
     titleKey: 'ELECTRICITY.RECORD_HELP_STEP_3_TITLE',
     descriptionKey: 'ELECTRICITY.RECORD_HELP_STEP_3_DESC',
+    icon: Pencil,
   },
   {
     titleKey: 'ELECTRICITY.RECORD_HELP_STEP_4_TITLE',
     descriptionKey: 'ELECTRICITY.RECORD_HELP_STEP_4_DESC',
+    icon: Save,
   },
 ];
 
@@ -72,18 +90,22 @@ export const CHART_HELP_STEPS: HelpStep[] = [
   {
     titleKey: 'ELECTRICITY.CHART_HELP_STEP_1_TITLE',
     descriptionKey: 'ELECTRICITY.CHART_HELP_STEP_1_DESC',
+    icon: ChartBar,
   },
   {
     titleKey: 'ELECTRICITY.CHART_HELP_STEP_2_TITLE',
     descriptionKey: 'ELECTRICITY.CHART_HELP_STEP_2_DESC',
+    icon: SlidersHorizontal,
   },
   {
     titleKey: 'ELECTRICITY.CHART_HELP_STEP_3_TITLE',
     descriptionKey: 'ELECTRICITY.CHART_HELP_STEP_3_DESC',
+    icon: Globe,
   },
   {
     titleKey: 'ELECTRICITY.CHART_HELP_STEP_4_TITLE',
     descriptionKey: 'ELECTRICITY.CHART_HELP_STEP_4_DESC',
+    icon: TrendingUp,
   },
 ];
 
@@ -91,21 +113,26 @@ export const RECORDS_LIST_HELP_STEPS: HelpStep[] = [
   {
     titleKey: 'ELECTRICITY.RECORDS_HELP_STEP_1_TITLE',
     descriptionKey: 'ELECTRICITY.RECORDS_HELP_STEP_1_DESC',
+    icon: ListFilter,
   },
   {
     titleKey: 'ELECTRICITY.RECORDS_HELP_STEP_2_TITLE',
     descriptionKey: 'ELECTRICITY.RECORDS_HELP_STEP_2_DESC',
+    icon: ArrowUpDown,
   },
   {
     titleKey: 'ELECTRICITY.RECORDS_HELP_STEP_3_TITLE',
     descriptionKey: 'ELECTRICITY.RECORDS_HELP_STEP_3_DESC',
+    icon: Pencil,
   },
   {
     titleKey: 'ELECTRICITY.RECORDS_HELP_STEP_4_TITLE',
     descriptionKey: 'ELECTRICITY.RECORDS_HELP_STEP_4_DESC',
+    icon: Download,
   },
   {
     titleKey: 'ELECTRICITY.RECORDS_HELP_STEP_5_TITLE',
     descriptionKey: 'ELECTRICITY.RECORDS_HELP_STEP_5_DESC',
+    icon: ClipboardPaste,
   },
 ];

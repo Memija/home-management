@@ -1,6 +1,19 @@
-// Shared Form Styles
-@use 'sass:color';
+// Shared Form Styles — Clean Hairline Inputs & Calm Focus States
 @use 'variables' as *;
+@use 'form-widgets';
+
+// Suppress inconsistent browser-native number spin arrows globally
+input[type='number'] {
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
 
 .form-grid {
   display: grid;
@@ -21,24 +34,23 @@
   }
 }
 
-// Date label for input sections
 .date-label {
   font-weight: 500;
-  font-size: 1.1rem;
-  margin-bottom: 1.5rem;
+  font-size: 1rem;
+  margin-bottom: 1.25rem;
   color: var(--text-secondary);
 }
 
 .form-group {
   margin-bottom: 1rem;
 
-  label,
+  label:not(.upload-btn),
   .form-label {
     display: block;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.45rem;
     font-weight: 500;
     color: var(--text-secondary);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
   }
 
   input[type='text'],
@@ -47,28 +59,29 @@
   textarea,
   select {
     width: 100%;
-    padding: 0.75rem;
+    padding: 0.65rem 0.85rem;
     border: 1px solid var(--border-color);
-    border-radius: 8px;
-    font-size: 1rem;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.95rem;
     box-sizing: border-box;
     background: var(--input-bg);
     color: var(--text-primary);
     transition:
-      background 0.3s ease,
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
+      background-color 0.2s ease,
+      border-color 0.18s ease,
+      box-shadow 0.18s ease;
 
     &:focus {
       outline: none;
       border-color: var(--theme-primary, $primary);
-      box-shadow: 0 0 0 3px rgba(var(--theme-primary-rgb, 0, 92, 191), 0.18);
+      box-shadow: 0 0 0 3px rgba(var(--theme-primary-rgb, 0, 102, 204), 0.16);
     }
 
     &.error,
     &.invalid {
       border-color: $danger;
-      box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.18);
+      box-shadow: 0 0 0 3px rgba(217, 48, 37, 0.16);
     }
 
     option {
@@ -97,7 +110,7 @@
     width: 100%;
     padding: 0.5rem;
     border: 1px solid var(--border-color);
-    border-radius: 4px;
+    border-radius: 10px;
     background: var(--input-bg);
     color: var(--text-primary);
   }
@@ -105,43 +118,45 @@
 
 .error-message {
   color: $danger;
-  font-size: 0.85rem;
-  margin-top: 0.25rem;
+  font-size: 0.84rem;
+  margin-top: 0.3rem;
   display: block;
 }
 
-// Form validation warning message (red banner with icon)
 .warning-message {
-  background: $alert-danger-bg;
-  border: 1px solid $alert-danger-border;
+  background: var(--danger-bg);
+  border: 1px solid rgba(217, 48, 37, 0.25);
   color: $alert-danger-text;
   padding: 0.75rem 1rem;
-  border-radius: 4px;
+  border-radius: 10px;
   margin-top: 0.5rem;
   margin-bottom: 1rem;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   display: flex;
   align-items: center;
   gap: 0.75rem;
+
+  [data-theme='dark'] & {
+    color: #fecaca;
+  }
 
   .warning-icon {
     flex-shrink: 0;
   }
 
   &.error-message {
-    background: $alert-danger-bg;
+    background: var(--danger-bg);
   }
 }
 
-// Error state for form inputs
 input.error,
 select.error {
   border-color: $danger;
-  background-color: $error-bg-light;
+  background-color: var(--danger-bg);
 
   &:focus {
     border-color: $danger;
-    box-shadow: 0 0 0 3px rgba($danger, 0.15);
+    box-shadow: 0 0 0 3px rgba(217, 48, 37, 0.16);
   }
 }
 
@@ -149,44 +164,40 @@ select.error {
   display: none;
 }
 
-// Country Selector specific styles (reusable for other dropdowns)
+// Country Selector dropdown
 .country-selector {
   position: relative;
 
   .country-dropdown {
     position: absolute;
-    top: 100%;
+    top: calc(100% + 4px);
     left: 0;
     right: 0;
     background: var(--card-bg);
     border: 1px solid var(--border-color);
-    border-top: none;
-    border-radius: 0 0 4px 4px;
-    max-height: 200px;
+    border-radius: 12px;
+    max-height: 220px;
     overflow-y: auto;
     list-style: none;
-    padding: 0;
+    padding: 0.35rem;
     margin: 0;
-    z-index: 10;
-    box-shadow: var(--shadow);
+    z-index: 20;
+    box-shadow: var(--shadow-lg);
 
     li {
-      border-bottom: 1px solid var(--border-light);
       color: var(--text-primary);
-
-      &:last-child {
-        border-bottom: none;
-      }
 
       button {
         width: 100%;
         text-align: left;
-        padding: 0.75rem;
+        padding: 0.6rem 0.75rem;
+        border-radius: 8px;
         background: transparent;
         border: none;
         cursor: pointer;
         color: var(--text-primary);
         font: inherit;
+        transition: background-color 0.15s ease;
 
         &:hover,
         &:focus {
@@ -198,34 +209,46 @@ select.error {
   }
 }
 
-// Custom Select Dropdown (reusable)
+// Custom Select Dropdown
 .custom-select {
   position: relative;
   -webkit-user-select: none;
   user-select: none;
+
+  lucide-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    line-height: 0;
+
+    svg {
+      display: block;
+    }
+  }
 
   .select-trigger {
     display: flex;
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    padding: 0.75rem;
+    padding: 0.65rem 0.85rem;
     border: 1px solid var(--border-color);
-    border-radius: 6px;
+    border-radius: 10px;
     background: var(--input-bg);
     cursor: pointer;
     font: inherit;
     color: inherit;
     text-align: left;
     transition:
-      border-color 0.2s,
-      box-shadow 0.2s;
+      border-color 0.18s ease,
+      box-shadow 0.18s ease;
 
     &:hover,
     &:focus-visible {
-      border-color: $primary;
+      border-color: var(--theme-primary, $primary);
       outline: none;
-      box-shadow: 0 0 0 2px rgba(var(--theme-primary-rgb, 0, 92, 191), 0.2);
+      box-shadow: 0 0 0 3px rgba(var(--theme-primary-rgb, 0, 102, 204), 0.16);
     }
 
     .select-content {
@@ -244,28 +267,30 @@ select.error {
       }
 
       span {
-        font-size: 1rem;
+        font-size: 0.95rem;
+        line-height: 1.25;
         color: var(--text-primary);
       }
     }
 
     .chevron {
-      color: var(--text-secondary);
+      color: var(--text-muted);
       transition: transform 0.2s ease;
     }
   }
 
   .dropdown-menu {
     position: absolute;
-    top: calc(100% + 4px);
+    top: calc(100% + 6px);
     left: 0;
     right: 0;
     background: var(--card-bg);
     border: 1px solid var(--border-color);
-    border-radius: 6px;
-    box-shadow: var(--shadow-lg, 0 10px 25px -5px rgba(0, 0, 0, 0.15));
+    border-radius: 12px;
+    padding: 0.35rem;
+    box-shadow: var(--shadow-lg);
     z-index: 100;
-    max-height: 220px;
+    max-height: 230px;
     overflow-y: auto;
     animation: fadeIn 0.15s ease-out;
 
@@ -279,13 +304,14 @@ select.error {
       width: 100%;
       border: none;
       background: transparent;
-      gap: 0.5rem;
-      padding: 0.75rem;
+      border-radius: 8px;
+      gap: 0.55rem;
+      padding: 0.62rem 0.75rem;
       cursor: pointer;
       font: inherit;
       color: inherit;
       text-align: left;
-      transition: background-color 0.2s;
+      transition: background-color 0.15s ease;
 
       lucide-icon {
         color: var(--text-secondary);
@@ -298,7 +324,8 @@ select.error {
       }
 
       span {
-        font-size: 1rem;
+        font-size: 0.95rem;
+        line-height: 1.25;
         color: var(--text-primary);
       }
 
@@ -309,7 +336,7 @@ select.error {
       }
 
       &.selected {
-        background: var(--primary-light-bg, #e7f3ff);
+        background: var(--primary-light-bg);
 
         span {
           color: var(--theme-primary, $primary);
@@ -327,429 +354,7 @@ select.error {
     .dropdown-menu {
       top: auto;
       bottom: calc(100% + 6px);
-      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.16);
     }
-  }
-}
-
-// Toggle Button Group (used for type/gender selection)
-.toggle-group {
-  display: flex;
-  gap: 0.5rem;
-
-  button {
-    flex: 1;
-    height: 34px;
-    min-height: 34px;
-    padding: 0.35rem 0.75rem;
-    border: 1px solid var(--border-color);
-    background: var(--card-bg);
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 0.82rem;
-    font-weight: 500;
-    color: var(--text-primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.45rem;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: var(--shadow-sm);
-
-    lucide-icon {
-      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    &:hover:not(.active) {
-      background: $primary-light-bg;
-      border-color: $primary;
-      color: $primary;
-      transform: translateY(-1.5px);
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
-
-      lucide-icon {
-        transform: scale(1.1);
-      }
-    }
-
-    &.active {
-      background: $primary;
-      color: white;
-      border-color: $primary;
-      box-shadow: 0 2px 8px rgba($primary, 0.3);
-
-      &:hover {
-        background: color.adjust($primary, $lightness: -7%);
-        border-color: color.adjust($primary, $lightness: -9%);
-        color: white;
-        transform: translateY(-2px);
-        box-shadow: 0 5px 14px rgba($primary, 0.45);
-
-        lucide-icon {
-          transform: scale(1.12);
-        }
-      }
-
-      &:active {
-        transform: translateY(0) scale(0.97);
-      }
-    }
-
-    // Role-specific accents and interactive feedback
-    &.toggle-kid {
-      &:hover:not(.active) {
-        background: #ecfdf5;
-        border-color: #047857;
-        color: #047857;
-      }
-
-      &.active {
-        background: #047857;
-        border-color: #047857;
-        color: white;
-        box-shadow: 0 2px 8px rgba(4, 120, 87, 0.3);
-
-        &:hover {
-          background: #065f46;
-          border-color: #064e3b;
-          color: white;
-          box-shadow: 0 5px 14px rgba(4, 120, 87, 0.45);
-        }
-      }
-    }
-
-    &.toggle-male {
-      &:hover:not(.active) {
-        background: #f0f9ff;
-        border-color: #0284c7;
-        color: #0369a1;
-      }
-
-      &.active {
-        background: #0369a1;
-        border-color: #0369a1;
-        color: white;
-        box-shadow: 0 2px 8px rgba(3, 105, 161, 0.3);
-
-        &:hover {
-          background: #075985;
-          border-color: #075985;
-          color: white;
-          box-shadow: 0 5px 14px rgba(3, 105, 161, 0.45);
-        }
-      }
-    }
-
-    &.toggle-female {
-      &:hover:not(.active) {
-        background: #fff1f2;
-        border-color: #be123c;
-        color: #9f1239;
-      }
-
-      &.active {
-        background: #be123c;
-        border-color: #be123c;
-        color: white;
-        box-shadow: 0 2px 8px rgba(190, 18, 60, 0.3);
-
-        &:hover {
-          background: #9f1239;
-          border-color: #881337;
-          color: white;
-          box-shadow: 0 5px 14px rgba(190, 18, 60, 0.45);
-        }
-      }
-    }
-
-    &:active {
-      transform: translateY(0) scale(0.97);
-    }
-  }
-
-  @media (max-width: 880px) {
-    button .btn-text,
-    button .toggle-text {
-      display: none;
-    }
-  }
-}
-
-// Avatar Selection Grid
-.avatar-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
-  gap: 0.5rem;
-
-  .avatar-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    border-radius: 8px;
-    display: block;
-    width: 100%;
-    outline: none;
-
-    img {
-      width: 100%;
-      height: auto;
-      aspect-ratio: 1;
-      border-radius: 8px;
-      cursor: pointer;
-      border: 3px solid transparent;
-      transition: all 0.2s;
-      object-fit: cover;
-      display: block;
-    }
-
-    &:hover img {
-      transform: scale(1.05);
-    }
-
-    &:focus-visible img {
-      outline: 2px solid $primary;
-      outline-offset: 2px;
-    }
-
-    &.selected img {
-      border-color: $primary;
-      transform: scale(1.05);
-    }
-  }
-
-  img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    border-radius: 8px;
-    cursor: pointer;
-    border: 3px solid transparent;
-    transition: all 0.2s;
-    object-fit: cover;
-
-    &:hover {
-      transform: scale(1.05);
-    }
-
-    &.selected {
-      border-color: $primary;
-      transform: scale(1.05);
-    }
-  }
-}
-
-// Picture Preview (for uploaded images)
-.picture-preview {
-  margin-top: 1rem;
-  text-align: center;
-
-  img {
-    max-width: 150px;
-    max-height: 150px;
-    border-radius: 8px;
-    border: 3px solid $primary;
-    object-fit: cover;
-  }
-}
-
-// Member Edit Form Container
-.member-edit-form {
-  width: 100%;
-  padding: 1rem;
-  background: var(--bg-secondary);
-  border-radius: 8px;
-  border: 2px solid $primary;
-}
-
-// Calendar Popup (Date Picker)
-.calendar-popup {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  margin-top: 0.5rem;
-  background: var(--card-bg);
-  border-radius: 8px;
-  box-shadow: var(--shadow-lg);
-  border: 1px solid var(--border-color);
-  z-index: 1000;
-  width: 280px;
-  max-width: calc(100vw - 2rem);
-  padding: 1rem;
-  animation: fadeIn 0.1s ease-out;
-
-  @media (max-width: 600px) {
-    width: min(280px, calc(100vw - 2rem));
-  }
-
-  .calendar-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1rem;
-
-    .month-year {
-      font-weight: 600;
-      color: var(--text-primary);
-      text-transform: capitalize;
-    }
-
-    .nav-btn {
-      background: none;
-      border: none;
-      padding: 0.25rem;
-      cursor: pointer;
-      color: var(--text-secondary);
-      border-radius: 4px;
-
-      &:hover {
-        background: var(--bg-secondary);
-        color: var(--text-primary);
-      }
-    }
-  }
-
-  .calendar-grid {
-    .weekdays {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      margin-bottom: 0.5rem;
-
-      .weekday {
-        text-align: center;
-        font-size: 0.8rem;
-        color: var(--text-secondary);
-        font-weight: 500;
-        padding: 0.2rem 0;
-        border-radius: 4px;
-
-        &:nth-child(2n) {
-          background-color: rgba(128, 128, 128, 0.05);
-        }
-      }
-    }
-
-    .days {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 2px;
-    }
-
-    .day-cell {
-      aspect-ratio: 1;
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 0.9rem;
-      color: var(--text-primary);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-      transition: all 0.15s ease;
-
-      // Subtle column shading for every second column (columns 2, 4, 6: Tue, Thu, Sat)
-      &:nth-child(7n + 2):not(.selected):not(.today):not(:hover),
-      &:nth-child(7n + 4):not(.selected):not(.today):not(:hover),
-      &:nth-child(7n + 6):not(.selected):not(.today):not(:hover) {
-        background-color: rgba(128, 128, 128, 0.05);
-        border-radius: 6px;
-      }
-
-      &:hover:not(:disabled):not(.empty) {
-        background: var(--bg-tertiary);
-        border-radius: 50%;
-      }
-
-      &.selected {
-        background: $primary;
-        color: white;
-      }
-
-      &.today:not(.selected) {
-        border: 1px solid $primary;
-        color: $primary;
-      }
-
-      &.sunday {
-        color: $danger;
-        font-weight: 500;
-      }
-
-      &.disabled {
-        color: var(--text-muted);
-        cursor: not-allowed;
-      }
-
-      &.empty {
-        cursor: default;
-      }
-    }
-  }
-
-  .calendar-footer {
-    margin-top: 1rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--border-light);
-    display: flex;
-    justify-content: space-between;
-
-    .btn-text {
-      background: none;
-      border: none;
-      padding: 0.25rem 0.5rem;
-      cursor: pointer;
-      font-size: 0.9rem;
-      color: $primary;
-      font-weight: 500;
-
-      &:hover {
-        text-decoration: underline;
-      }
-
-      &.danger {
-        color: $danger;
-      }
-    }
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-5px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-// Toggle Container (shared for excel settings, etc.)
-.toggle-container .toggle-label {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  cursor: pointer;
-  -webkit-user-select: none;
-  user-select: none;
-
-  .toggle-input {
-    width: 20px;
-    height: 20px;
-    cursor: pointer;
-
-    &:disabled {
-      cursor: not-allowed;
-      opacity: 0.5;
-    }
-  }
-
-  .toggle-text {
-    font-size: 1rem;
-    font-weight: 500;
-    color: var(--text-primary);
   }
 }

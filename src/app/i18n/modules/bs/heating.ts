@@ -50,6 +50,15 @@ export const heating = {
     ROOM_DINING_ROOM: 'Trpezarija',
     ROOM_HALLWAY: 'Hodnik',
     ROOM_ATTIC: 'Potkrovlje',
+    ROOM_GUEST_BATHROOM: 'Gostinjsko kupatilo',
+    ROOM_BASEMENT: 'Podrum',
+    ROOM_LAUNDRY_ROOM: 'Vešeraj',
+    ROOM_UTILITY_ROOM: 'Tehnička soba',
+    ROOM_CONSERVATORY: 'Zimski vrt',
+    ROOM_STUDY: 'Radni kabinet',
+    ROOM_HOBBY_ROOM: 'Hobi soba',
+    ROOM_DRESSING_ROOM: 'Garderober',
+    ROOM_SUGGESTIONS_LABEL: 'Predložene prostorije',
     MAX_ROOMS_REACHED: 'Dostignut maksimum od {{max}} prostorija',
     ERROR_ROOM_NAME_REQUIRED: 'Naziv prostorije je obavezan',
     ERROR_ROOM_NAME_TOO_LONG: 'Naziv prostorije ne može biti duži od 125 karaktera',
@@ -67,7 +76,7 @@ export const heating = {
     RECORD_HELP_TITLE: 'Kako bilježiti potrošnju grijanja',
     RECORD_HELP_STEP_1_TITLE: 'Konfigurišite prostorije',
     RECORD_HELP_STEP_1_DESC:
-      'Kliknite na ikonu postavki (⚙️) da dodate ili izmijenite prostorije. Možete dodati do 10 prostorija s vlastitim nazivima.',
+      'Kliknite na ikonu postavki da dodate ili izmijenite prostorije. Možete dodati do 10 prostorija s vlastitim nazivima.',
     RECORD_HELP_STEP_2_TITLE: 'Odaberite datum',
     RECORD_HELP_STEP_2_DESC:
       'Odaberite datum očitavanja. Kalendar ograničava buduće datume radi tačnosti zapisa.',
@@ -79,7 +88,7 @@ export const heating = {
       'Kliknite na "Sačuvaj" da pohranite podatke. Zapis će se pojaviti u historiji iznad.',
     RECORD_HELP_STEP_5_TITLE: 'Zaključane prostorije',
     RECORD_HELP_STEP_5_DESC:
-      'Prostorije s podacima su zaključane kako bi se spriječile slučajne promjene. Možete ih otključati u postavkama (⚙️) ako je potrebno.',
+      'Prostorije s podacima su zaključane kako bi se spriječile slučajne promjene. Možete ih otključati u postavkama ako je potrebno.',
     CHART_HELP_STEP_1_TITLE: 'Šta grafikon prikazuje',
     CHART_HELP_STEP_1_DESC:
       'Grafikon vizualizira vašu potrošnju grijanja kroz vrijeme. Pomaže u identifikaciji perioda visoke potrošnje i sezonskih trendova.',
@@ -114,7 +123,7 @@ export const heating = {
       'Sortirajte zapise po datumu ili ukupnoj potrošnji. Kontrolišite broj prikaza po stranici (5, 10, 20 ili 50).',
     RECORDS_HELP_STEP_3_TITLE: 'Uređivanje i brisanje',
     RECORDS_HELP_STEP_3_DESC:
-      'Kliknite na ikonu za uređivanje (✏️) da izmijenite zapis ili na kantu (🗑️) da ga obrišete. Možete obrisati i sve filtrirane zapise odjednom.',
+      'Kliknite na ikonu za uređivanje da izmijenite zapis ili na kantu da ga obrišete. Možete obrisati i sve filtrirane zapise odjednom.',
     RECORDS_HELP_STEP_4_TITLE: 'Izvoz i uvoz',
     RECORDS_HELP_STEP_4_DESC:
       'Izvezite svoje podatke kao JSON, Excel ili PDF. Uvezite ranije izvezene datoteke da vratite svoje zapise o grijanju.',
@@ -123,7 +132,7 @@ export const heating = {
       ROOM_MANAGEMENT_TITLE: 'Upravljanje prostorijama',
       ROOM_MANAGEMENT_DESC:
         'Dodajte, uredi ili uklonite prostorije. Možete imati do 10 prostorija. Svaki naziv mora biti jedinstven i sadržavati barem jedno slovo ili broj.',
-      LOCKED_ROOMS_TITLE: 'Zaključane prostorije (🔒)',
+      LOCKED_ROOMS_TITLE: 'Zaključane prostorije',
       LOCKED_ROOMS_DESC:
         'Prostorije s postojećim podacima su automatski zaključane kako bi se spriječile slučajne promjene. Možete ih otključati ako je potrebno.',
       IMPORT_EXPORT_TITLE: 'Izvoz i uvoz konfiguracije',

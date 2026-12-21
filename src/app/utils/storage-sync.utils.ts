@@ -20,9 +20,12 @@ export const CORE_SETTINGS_KEYS = [
   'dismissed_notifications',
   'theme',
   'preferred_language',
+  'nature_tree_enabled',
+  'season',
   'water_confirmed_meter_changes',
   'water_dismissed_meter_changes',
   'water_cold_only_mode',
+  'water_meter_configuration',
   'electricity_confirmed_meter_changes',
   'electricity_dismissed_meter_changes',
   'heating_confirmed_spikes',
@@ -31,6 +34,9 @@ export const CORE_SETTINGS_KEYS = [
 
 export const IGNORED_STORAGE_KEYS = [
   'hm_season_sync',
+  'hm_season',
+  'hm_nature_tree_enabled',
+  'hm_nature_tree_disabled',
   'hm_excel_preview_is_collapsed',
   'hm_storage_mode',
   'hm_last_sync_timestamp',
@@ -59,6 +65,35 @@ export function isSettingsKey(key: string): boolean {
   return false;
 }
 
+const WATER_RECORD_KEYS = ['kitchenWarm', 'kitchenCold', 'bathroomWarm', 'bathroomCold'] as const;
+
+function isZeroOrUndefined(value: unknown): boolean {
+  return value === 0 || value === undefined;
+}
+
+function isExtraWaterMetersAllZero(extra: unknown): boolean {
+  if (!extra || typeof extra !== 'object') return true;
+  for (const reading of Object.values(extra as Record<string, unknown>)) {
+    if (!reading || typeof reading !== 'object') continue;
+    const r = reading as Record<string, unknown>;
+    if (!isZeroOrUndefined(r['warm']) || !isZeroOrUndefined(r['cold'])) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function isWaterRecordAllZero(record: Record<string, unknown>): boolean {
+  return (
+    WATER_RECORD_KEYS.every((key) => isZeroOrUndefined(record[key])) &&
+    isExtraWaterMetersAllZero(record['extraMeters'])
+  );
+}
+
+function isHeatingRoomsAllZero(rooms: Record<string, unknown>): boolean {
+  return Object.values(rooms).every(isZeroOrUndefined);
+}
+
 /**
  * Checks if a consumption record contains all-zero or empty values.
  */
@@ -66,24 +101,14 @@ export function isRecordAllZero(record: unknown): boolean {
   if (!record || typeof record !== 'object') return true;
   const r = record as Record<string, unknown>;
 
-  // Check for water record
   if ('kitchenWarm' in r || 'kitchenCold' in r) {
-    return (
-      (r['kitchenWarm'] === 0 || r['kitchenWarm'] === undefined) &&
-      (r['kitchenCold'] === 0 || r['kitchenCold'] === undefined) &&
-      (r['bathroomWarm'] === 0 || r['bathroomWarm'] === undefined) &&
-      (r['bathroomCold'] === 0 || r['bathroomCold'] === undefined)
-    );
+    return isWaterRecordAllZero(r);
   }
-  // Check for electricity record
   if ('value' in r) {
-    return r['value'] === 0 || r['value'] === undefined;
+    return isZeroOrUndefined(r['value']);
   }
-  // Check for heating record
   if ('rooms' in r && typeof r['rooms'] === 'object' && r['rooms'] !== null) {
-    return Object.values(r['rooms'] as Record<string, unknown>).every(
-      (v) => v === 0 || v === undefined,
-    );
+    return isHeatingRoomsAllZero(r['rooms'] as Record<string, unknown>);
   }
   return false;
 }
@@ -188,7 +213,7 @@ export function getLatestLocalRecordTimestamp(): number {
   return latest;
 }
 
-function isIgnoredStorageKey(key: string, value: string | null): boolean {
+export function isIgnoredStorageKey(key: string, value: string | null): boolean {
   if (!key.startsWith('hm_') || (IGNORED_STORAGE_KEYS as readonly string[]).includes(key)) {
     return true;
   }
@@ -226,4 +251,42 @@ export function checkHasUserContent(): boolean {
     }
   }
   return false;
+}
+
+export interface PreferenceWriter {
+  setPreference(key: string, value: string): void;
+}
+
+export interface SyncedStorageWriter {
+  save<T>(key: string, data: T): Promise<void>;
+}
+
+/**
+ * Parses a stored boolean preference string, accepting both raw `'true'`/`'false'`
+ * and JSON-serialized `'"true"'`/`'"false"'` values.
+ */
+export function parseStoredBoolean(raw: string | null): boolean | null {
+  if (raw === null) return null;
+  const normalized = raw.replace(/^"|"$/g, '');
+  if (normalized === 'true') return true;
+  if (normalized === 'false') return false;
+  return null;
+}
+
+/**
+ * Persists a preference through the synced StorageService when available (pushing to
+ * Firestore in cloud mode), falling back to LocalStorageService.setPreference otherwise.
+ */
+export function saveSyncedPreference<T>(
+  key: string,
+  value: T,
+  localStorageService: PreferenceWriter,
+  storageService?: SyncedStorageWriter | null,
+): void {
+  if (storageService) {
+    void storageService.save(key, value);
+    return;
+  }
+  const serialized = typeof value === 'string' ? value : JSON.stringify(value);
+  localStorageService.setPreference(key, serialized);
 }

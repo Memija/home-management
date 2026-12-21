@@ -1,11 +1,11 @@
-@if (show) {
+@if (show()) {
   <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- Backdrop dismissal by design -->
   <div
     class="modal-overlay"
-    (click)="$event.target === $event.currentTarget && onClose()"
+    (click)="$event.target === $event.currentTarget ? onClose() : undefined"
     (keydown.escape)="onClose()"
   >
-    <div [class]="'demo-wizard theme-' + theme">
+    <div [class]="'demo-wizard theme-' + theme()">
       <!-- Progress bar -->
       <div class="wizard-progress">
         <div class="wizard-progress-bar" [style.width.%]="progress()"></div>
@@ -14,15 +14,10 @@
       <!-- Header -->
       <div class="wizard-header">
         <div class="wizard-header-left">
-          <div class="wizard-icon-badge cat-animation-container">
-            <div class="cat-walker">
-              <span class="cat-frame frame-walk" aria-hidden="true">🐈‍⬛</span>
-              <span class="cat-frame frame-sit" aria-hidden="true">🐈‍⬛</span>
-              <span class="cat-frame frame-play" aria-hidden="true">🐈‍⬛</span>
-            </div>
-            <div class="yarn-ball" aria-hidden="true">🧶</div>
+          <div class="wizard-icon-badge" aria-hidden="true">
+            <app-brand-icon [name]="theme()" [size]="20" />
           </div>
-          <h3>{{ titleKey | translate }}</h3>
+          <h3>{{ titleKey() | translate }}</h3>
         </div>
         <button
           type="button"
@@ -41,11 +36,10 @@
           <div class="step-content">
             @if (step.icon) {
               <div class="step-icon-container">
-                <lucide-icon [img]="step.icon" size="40"></lucide-icon>
+                <lucide-icon [img]="step.icon" size="26"></lucide-icon>
               </div>
             }
             <div class="step-text">
-              <span class="step-badge">{{ currentStep() + 1 }} / {{ totalSteps() }}</span>
               <h4 class="step-title">{{ step.titleKey | translate }}</h4>
               <p class="step-description">{{ step.descriptionKey | translate }}</p>
             </div>
@@ -55,7 +49,7 @@
 
       <!-- Step dots -->
       <div class="step-dots">
-        @for (step of steps; track $index) {
+        @for (step of steps(); track $index) {
           <button
             type="button"
             class="dot"

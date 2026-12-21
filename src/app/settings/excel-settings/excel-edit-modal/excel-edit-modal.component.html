@@ -1,0 +1,139 @@
+@if (show()) {
+  <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- Backdrop dismissal by design -->
+  <div
+    class="modal-overlay"
+    (click)="$event.target === $event.currentTarget ? closeModal.emit() : undefined"
+    (keydown.escape)="closeModal.emit()"
+  >
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <h3>{{ 'SETTINGS.EDIT_EXCEL_SETTINGS' | translate }}</h3>
+        <button
+          type="button"
+          class="close-btn"
+          (click)="closeModal.emit()"
+          title="{{ 'ACTIONS.CLOSE' | translate }}"
+          aria-label="{{ 'ACTIONS.CLOSE' | translate }}"
+        >
+          ×
+        </button>
+      </div>
+
+      @if (showSaveSuccess() || showImportSuccess()) {
+        <div class="success-banner">
+          {{
+            (showSaveSuccess()
+              ? 'SETTINGS.EXCEL_SETTINGS_SAVED'
+              : 'SETTINGS.EXCEL_SETTINGS_IMPORT_SUCCESS'
+            ) | translate
+          }}
+        </div>
+      }
+
+      <div class="modal-body">
+        <div class="mapping-group">
+          <h4>{{ 'SETTINGS.EXCEL_WATER_MAPPING_TITLE' | translate }}</h4>
+          <div class="form-grid">
+            @for (field of waterFieldStates(); track field.id) {
+              <app-excel-mapping-card
+                [fieldId]="field.id"
+                [label]="field.labelKey | translate"
+                [placeholder]="field.placeholderKey | translate"
+                [value]="field.value"
+                [validationError]="field.validationError"
+                [isDuplicate]="field.isDuplicate"
+                (valueChange)="field.colSignal.set($event)"
+              />
+            }
+            @for (extra of waterExtraFieldStates(); track extra.fieldKey) {
+              <app-excel-mapping-card
+                [fieldId]="extra.fieldId"
+                [label]="extra.label"
+                [placeholder]="extra.placeholder"
+                [value]="extra.value"
+                [validationError]="extra.validationError"
+                [isDuplicate]="extra.isDuplicate"
+                (valueChange)="
+                  waterExtraColChange.emit({ fieldKey: extra.fieldKey, value: $event })
+                "
+              />
+            }
+          </div>
+        </div>
+
+        <div class="mapping-group">
+          <h4>{{ 'SETTINGS.EXCEL_HEATING_MAPPING_TITLE' | translate }}</h4>
+          <div class="form-grid">
+            @let heatingDate = heatingDateFieldState();
+            <app-excel-mapping-card
+              fieldId="heating-date"
+              [label]="'SETTINGS.EXCEL_COLUMN_DATE_NAME' | translate"
+              [placeholder]="'EXCEL.DEFAULT_DATE' | translate"
+              [value]="heatingDate.value"
+              [validationError]="heatingDate.validationError"
+              [isDuplicate]="heatingDate.isDuplicate"
+              (valueChange)="heatingDateChange.emit($event)"
+            />
+            @for (room of heatingRoomFieldStates(); track room.id) {
+              <app-excel-mapping-card
+                [fieldId]="room.fieldId"
+                [label]="room.label"
+                [placeholder]="room.name"
+                [value]="room.value"
+                [validationError]="room.validationError"
+                [isDuplicate]="room.isDuplicate"
+                (valueChange)="heatingRoomColChange.emit({ roomId: room.id, value: $event })"
+              />
+            }
+          </div>
+        </div>
+
+        <div class="mapping-group">
+          <h4>{{ 'SETTINGS.EXCEL_ELECTRICITY_MAPPING_TITLE' | translate }}</h4>
+          <div class="form-grid">
+            @for (field of electricityFieldStates(); track field.id) {
+              <app-excel-mapping-card
+                [fieldId]="field.id"
+                [label]="field.labelKey | translate"
+                [placeholder]="field.placeholderKey | translate"
+                [value]="field.value"
+                [validationError]="field.validationError"
+                [isDuplicate]="field.isDuplicate"
+                (valueChange)="field.colSignal.set($event)"
+              />
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="resetDefaults.emit()"
+          title="{{ 'SETTINGS.EXCEL_RESET_DEFAULTS' | translate }}"
+        >
+          <lucide-icon [img]="RotateCcwIcon" size="16" />
+          {{ 'SETTINGS.EXCEL_RESET_DEFAULTS' | translate }}
+        </button>
+        <button
+          type="button"
+          class="btn-outline"
+          (click)="closeModal.emit()"
+          title="{{ 'SETTINGS.CANCEL' | translate }}"
+        >
+          {{ 'SETTINGS.CANCEL' | translate }}
+        </button>
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="save.emit()"
+          [disabled]="!isFormValid()"
+          title="{{ 'SETTINGS.EXCEL_SAVE_SETTINGS' | translate }}"
+        >
+          {{ 'SETTINGS.EXCEL_SAVE_SETTINGS' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

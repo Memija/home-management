@@ -1,11 +1,24 @@
 import { Injectable, inject } from '@angular/core';
-import { ConsumptionRecord, DynamicHeatingRecord } from '../models/records.model';
+import {
+  ConsumptionRecord,
+  DynamicHeatingRecord,
+  WaterMeterReading,
+  getDateKey,
+} from '../models/records.model';
 import { LanguageService } from './language.service';
 
 export interface ValidationResult<T> {
   validRecords: T[];
   errors: string[];
 }
+
+const WATER_NUMERIC_FIELDS = [
+  'kitchenWarm',
+  'kitchenCold',
+  'bathroomWarm',
+  'bathroomCold',
+] as const;
+const ELECTRICITY_NUMERIC_FIELDS = ['value'] as const;
 
 @Injectable({
   providedIn: 'root',
@@ -20,7 +33,6 @@ export class ImportValidationService {
     const validationErrors: string[] = [];
     const validRecords: ConsumptionRecord[] = [];
     const seenDates = new Map<string, number>();
-    const numericFields = ['kitchenWarm', 'kitchenCold', 'bathroomWarm', 'bathroomCold'];
 
     for (let index = 0; index < data.length; index++) {
       const record = data[index] as Record<string, unknown>;
@@ -34,9 +46,16 @@ export class ImportValidationService {
       }
 
       // Validate numeric fields
-      const numericResult = this.validateNumericFields(record, rowNumber, numericFields);
+      const numericResult = this.validateNumericFields(record, rowNumber, WATER_NUMERIC_FIELDS);
       if (numericResult.errors.length > 0) {
         validationErrors.push(...numericResult.errors);
+        continue;
+      }
+
+      // Validate optional extraMeters
+      const extraResult = this.validateWaterExtraMeters(record['extraMeters'], rowNumber);
+      if (extraResult.errors.length > 0) {
+        validationErrors.push(...extraResult.errors);
         continue;
       }
 
@@ -46,6 +65,7 @@ export class ImportValidationService {
         kitchenCold: numericResult.values['kitchenCold'],
         bathroomWarm: numericResult.values['bathroomWarm'],
         bathroomCold: numericResult.values['bathroomCold'],
+        ...(extraResult.extraMeters ? { extraMeters: extraResult.extraMeters } : {}),
       });
     }
 
@@ -62,6 +82,8 @@ export class ImportValidationService {
     const validationErrors: string[] = [];
     const validRecords: { date: Date; rooms: Record<string, number> }[] = [];
     const seenDates = new Map<string, number>();
+    const expectedRoomSet =
+      expectedRoomIds && expectedRoomIds.length > 0 ? new Set(expectedRoomIds) : null;
 
     for (let index = 0; index < data.length; index++) {
       const record = data[index] as Record<string, unknown>;
@@ -88,10 +110,11 @@ export class ImportValidationService {
       const rooms = record['rooms'] as Record<string, unknown>;
 
       // Strict validation against expected room IDs
-      if (expectedRoomIds && expectedRoomIds.length > 0) {
+      if (expectedRoomIds && expectedRoomSet) {
         const hasRoomsError = this.validateExpectedRoomIds(
           rooms,
           expectedRoomIds,
+          expectedRoomSet,
           dateStr,
           validationErrors,
         );
@@ -112,15 +135,15 @@ export class ImportValidationService {
 
   private validateExpectedRoomIds(
     rooms: Record<string, unknown>,
-    expectedRoomIds: string[],
+    expectedRoomIds: readonly string[],
+    expectedRoomSet: ReadonlySet<string>,
     dateStr: string,
     validationErrors: string[],
   ): boolean {
     let hasError = false;
-    const recordRoomKeys = Object.keys(rooms);
 
     for (const expectedId of expectedRoomIds) {
-      if (!recordRoomKeys.includes(expectedId)) {
+      if (!Object.hasOwn(rooms, expectedId)) {
         validationErrors.push(
           this.languageService.translate('ERROR.IMPORT_MISSING_ROOM_DATA', {
             date: dateStr,
@@ -131,8 +154,8 @@ export class ImportValidationService {
       }
     }
 
-    for (const key of recordRoomKeys) {
-      if (!expectedRoomIds.includes(key)) {
+    for (const key of Object.keys(rooms)) {
+      if (!expectedRoomSet.has(key)) {
         validationErrors.push(
           this.languageService.translate('ERROR.IMPORT_UNKNOWN_ROOM', {
             date: dateStr,
@@ -196,7 +219,6 @@ export class ImportValidationService {
     const validationErrors: string[] = [];
     const validRecords: import('../models/records.model').ElectricityRecord[] = [];
     const seenDates = new Map<string, number>();
-    const numericFields = ['value'];
 
     for (let index = 0; index < data.length; index++) {
       const record = data[index] as Record<string, unknown>;
@@ -210,7 +232,11 @@ export class ImportValidationService {
       }
 
       // Validate numeric fields
-      const numericResult = this.validateNumericFields(record, rowNumber, numericFields);
+      const numericResult = this.validateNumericFields(
+        record,
+        rowNumber,
+        ELECTRICITY_NUMERIC_FIELDS,
+      );
       if (numericResult.errors.length > 0) {
         validationErrors.push(...numericResult.errors);
         continue;
@@ -368,10 +394,112 @@ export class ImportValidationService {
     return { valid: true, date: parsedDate, errors: [] };
   }
 
+  private parseExtraMeterTempValue(
+    val: unknown,
+    rowNumber: number,
+    field: string,
+  ): { value?: number; error?: string } {
+    if (val === undefined || val === null || val === '') {
+      return {};
+    }
+    if (typeof val === 'number' && !Number.isNaN(val)) {
+      return { value: val };
+    }
+    if (typeof val === 'string') {
+      const num = Number(val);
+      return Number.isNaN(num)
+        ? {
+            error: this.languageService.translate('ERROR.IMPORT_INVALID_NUMBER_VALUE', {
+              row: rowNumber,
+              value: val,
+              field,
+            }),
+          }
+        : { value: num };
+    }
+    return {
+      error: this.languageService.translate('ERROR.IMPORT_INVALID_FIELD_TYPE', {
+        row: rowNumber,
+        field,
+      }),
+    };
+  }
+
+  private validateSingleExtraMeterReading(
+    meterId: string,
+    rawReading: unknown,
+    rowNumber: number,
+  ): { reading?: WaterMeterReading; errors: string[] } {
+    if (!rawReading || typeof rawReading !== 'object' || Array.isArray(rawReading)) {
+      return {
+        errors: [
+          this.languageService.translate('ERROR.IMPORT_INVALID_FIELD_TYPE', {
+            row: rowNumber,
+            field: `extraMeters.${meterId}`,
+          }),
+        ],
+      };
+    }
+
+    const readingObj = rawReading as Record<string, unknown>;
+    const validReading: WaterMeterReading = {};
+    const errors: string[] = [];
+
+    for (const temp of ['warm', 'cold'] as const) {
+      const result = this.parseExtraMeterTempValue(
+        readingObj[temp],
+        rowNumber,
+        `extraMeters.${meterId}.${temp}`,
+      );
+      if (result.error) {
+        errors.push(result.error);
+      } else if (result.value !== undefined) {
+        validReading[temp] = result.value;
+      }
+    }
+
+    const hasReading = validReading.warm !== undefined || validReading.cold !== undefined;
+    return { reading: hasReading ? validReading : undefined, errors };
+  }
+
+  private validateWaterExtraMeters(
+    rawExtra: unknown,
+    rowNumber: number,
+  ): { extraMeters?: Record<string, WaterMeterReading>; errors: string[] } {
+    if (rawExtra === undefined || rawExtra === null) {
+      return { errors: [] };
+    }
+    if (typeof rawExtra !== 'object' || Array.isArray(rawExtra)) {
+      return {
+        errors: [
+          this.languageService.translate('ERROR.IMPORT_INVALID_FIELD_TYPE', {
+            row: rowNumber,
+            field: 'extraMeters',
+          }),
+        ],
+      };
+    }
+
+    const errors: string[] = [];
+    const parsed: Record<string, WaterMeterReading> = {};
+    for (const [meterId, rawReading] of Object.entries(rawExtra as Record<string, unknown>)) {
+      const entry = this.validateSingleExtraMeterReading(meterId, rawReading, rowNumber);
+      errors.push(...entry.errors);
+      if (entry.reading) {
+        parsed[meterId] = entry.reading;
+      }
+    }
+
+    return {
+      extraMeters: Object.keys(parsed).length > 0 ? parsed : undefined,
+      errors,
+    };
+  }
+
   private validateNumericFields(
     record: Record<string, unknown>,
     rowNumber: number,
-    fields: string[],
+    fields: readonly string[],
   ): { values: Record<string, number>; errors: string[] } {
     const errors: string[] = [];
     const values: Record<string, number> = {};
@@ -409,6 +537,6 @@ export class ImportValidationService {
   }
 
   private formatLocalDate(date: Date): string {
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    return getDateKey(date);
   }
 }

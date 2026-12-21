@@ -10,6 +10,7 @@ import { ExcelSettingsService } from '../services/excel-settings.service';
 import { LocalStorageService } from '../services/local-storage.service';
 import { LanguageService } from '../services/language.service';
 import { WaterFactsService } from '../services/water-facts.service';
+import { DemoService } from '../services/demo.service';
 import { STORAGE_SERVICE } from '../services/storage.service';
 import { ConsumptionRecord } from '../models/records.model';
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
@@ -122,6 +123,9 @@ describe('WaterComponent', () => {
   let mockLocalStorageService: {
     load: ReturnType<typeof vi.fn>;
     save: ReturnType<typeof vi.fn>;
+  };
+  let mockDemoService: {
+    isDemoMode: WritableSignal<boolean>;
   };
   let mockStorageService: {
     load: ReturnType<typeof vi.fn>;
@@ -251,6 +255,10 @@ describe('WaterComponent', () => {
       save: vi.fn(),
     };
 
+    mockDemoService = {
+      isDemoMode: signal(false),
+    };
+
     TestBed.configureTestingModule({
       providers: [
         { provide: ConsumptionDataService, useValue: mockDataService },
@@ -262,6 +270,7 @@ describe('WaterComponent', () => {
         { provide: LocalStorageService, useValue: mockLocalStorageService },
         { provide: LanguageService, useValue: mockLanguageService },
         { provide: WaterFactsService, useValue: mockWaterFactsService },
+        { provide: DemoService, useValue: mockDemoService },
         { provide: STORAGE_SERVICE, useValue: mockStorageService },
       ],
     });
@@ -692,22 +701,22 @@ describe('WaterComponent', () => {
   describe('Form Interactions', () => {
     it('should return hasValidInput from form service', () => {
       mockFormService.hasValidInput.mockReturnValue(true);
-      expect(component['hasValidInput']).toBe(true);
+      expect(component['hasValidInput']()).toBe(true);
     });
 
     it('should return false for hasValidInput when form has no values', () => {
       mockFormService.hasValidInput.mockReturnValue(false);
-      expect(component['hasValidInput']).toBe(false);
+      expect(component['hasValidInput']()).toBe(false);
     });
 
     it('should return dateExists from form service', () => {
       mockFormService.isDateDuplicate.mockReturnValue(true);
-      expect(component['dateExists']).toBe(true);
+      expect(component['dateExists']()).toBe(true);
     });
 
     it('should return false for dateExists when no duplicate date', () => {
       mockFormService.isDateDuplicate.mockReturnValue(false);
-      expect(component['dateExists']).toBe(false);
+      expect(component['dateExists']()).toBe(false);
     });
 
     it('should save record when input is valid and date does not exist', () => {
@@ -921,6 +930,40 @@ describe('WaterComponent', () => {
     it('should expose errorType from data service', () => {
       mockDataService.errorType.set('warning');
       expect(component['errorType']()).toBe('warning');
+    });
+  });
+
+  // ============ Demo Guide & Interactive Tour ============
+
+  describe('Demo Guide & Interactive Tour', () => {
+    it('should open demo wizard when empty and not in demo mode', () => {
+      mockDemoService.isDemoMode.set(false);
+      mockDataService.records.set([]);
+
+      component['openRelevantDemoGuide']();
+
+      expect(component['showDemoWizard']()).toBe(true);
+      expect(component['showDemoTour']()).toBe(false);
+    });
+
+    it('should open interactive page tour when records exist outside demo mode', () => {
+      mockDemoService.isDemoMode.set(false);
+      mockDataService.records.set([createMockRecord()]);
+
+      component['openRelevantDemoGuide']();
+
+      expect(component['showDemoTour']()).toBe(true);
+      expect(component['showDemoWizard']()).toBe(false);
+    });
+
+    it('should open interactive page tour when in demo mode even without records', () => {
+      mockDemoService.isDemoMode.set(true);
+      mockDataService.records.set([]);
+
+      component['openRelevantDemoGuide']();
+
+      expect(component['showDemoTour']()).toBe(true);
+      expect(component['showDemoWizard']()).toBe(false);
     });
   });
 });

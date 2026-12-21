@@ -1,8 +1,8 @@
-@if (showSignal()) {
+@if (show()) {
   <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- Backdrop dismissal by design -->
   <div
     class="modal-overlay"
-    (click)="$event.target === $event.currentTarget && onCancel()"
+    (click)="$event.target === $event.currentTarget ? onCancel() : undefined"
     (keydown.escape)="onCancel()"
   >
     <div class="modal-content">
@@ -14,6 +14,7 @@
           class="help-btn"
           (click)="showHelp()"
           title="{{ 'HEATING.HELP.TITLE' | translate }}"
+          aria-label="{{ 'HEATING.HELP.TITLE' | translate }}"
         >
           <lucide-icon [img]="HelpIcon" size="20"></lucide-icon>
         </button>
@@ -39,67 +40,19 @@
         }
 
         <div class="rooms-list">
-          @for (room of editingRooms(); track trackByRoom($index, room)) {
-            <div class="room-item-container">
-              <div class="room-item" [class.locked]="isLocked(room.id)">
-                <input
-                  type="text"
-                  [id]="'room-name-' + room.id"
-                  [name]="'room-name-' + room.id"
-                  [value]="room.name"
-                  (input)="updateRoomName(room.id, $any($event.target).value)"
-                  placeholder="{{ 'HEATING.ROOM_NAME_PLACEHOLDER' | translate }}"
-                  class="room-name-input"
-                  [class.error]="!!getRoomError(room.name)"
-                  [disabled]="isLocked(room.id)"
-                />
-
-                <button
-                  type="button"
-                  class="remove-btn"
-                  (click)="removeRoom(room.id)"
-                  [disabled]="!canRemoveRoom() || isLocked(room.id)"
-                  title="{{ 'HEATING.REMOVE_ROOM' | translate }}"
-                >
-                  <lucide-icon [img]="DeleteIcon" size="16"></lucide-icon>
-                </button>
-
-                @if (hasData(room.id)) {
-                  <button
-                    type="button"
-                    class="lock-btn"
-                    (click)="isLocked(room.id) ? requestUnlock(room.id) : lockRoom(room.id)"
-                    title="{{
-                      (isLocked(room.id)
-                        ? 'HEATING.ROOM_LOCKED_TOOLTIP'
-                        : 'HEATING.ROOM_UNLOCKED_TOOLTIP'
-                      ) | translate
-                    }}"
-                    aria-label="{{
-                      (isLocked(room.id)
-                        ? 'HEATING.ROOM_LOCKED_TOOLTIP'
-                        : 'HEATING.ROOM_UNLOCKED_TOOLTIP'
-                      ) | translate
-                    }}"
-                  >
-                    <lucide-icon
-                      [img]="isLocked(room.id) ? LockIcon : LockOpenIcon"
-                      size="16"
-                    ></lucide-icon>
-                  </button>
-                }
-              </div>
-              @if (getRoomError(room.name); as errorKey) {
-                <div class="warning-message error-message">
-                  <lucide-icon
-                    [img]="TriangleAlertIcon"
-                    size="20"
-                    class="warning-icon"
-                  ></lucide-icon>
-                  <div>{{ errorKey | translate }}</div>
-                </div>
-              }
-            </div>
+          @for (room of roomStates(); track room.id) {
+            <app-heating-room-item
+              [room]="room"
+              [isDropdownOpen]="openDropdownRoomId() === room.id"
+              [canRemove]="canRemoveRoom()"
+              [maxNameLength]="MAX_ROOM_NAME_LENGTH"
+              (nameChange)="updateRoomName(room.id, $event)"
+              (optionSelected)="onRoomOptionSelected(room.id, $event)"
+              (dropdownOpenChange)="$event ? openRoomDropdown(room.id) : closeRoomDropdown(room.id)"
+              (remove)="removeRoom(room.id)"
+              (unlockRequest)="requestUnlock(room.id)"
+              (lock)="lockRoom(room.id)"
+            ></app-heating-room-item>
           }
         </div>
 
@@ -165,89 +118,39 @@
 
 <!-- Unlock Warning Modal -->
 @if (pendingUnlockRoomId()) {
-  <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- Backdrop dismissal by design -->
-  <div
-    class="modal-overlay unlock-warning-overlay"
-    (click)="$event.target === $event.currentTarget && cancelUnlock()"
-    (keydown.escape)="cancelUnlock()"
-  >
-    <div class="modal-content unlock-warning-modal">
-      <div class="modal-header">
-        <lucide-icon [img]="TriangleAlertIcon" size="24" class="warning-icon"></lucide-icon>
-        <h3>{{ 'HEATING.UNLOCK_WARNING_TITLE' | translate }}</h3>
-      </div>
-      <div class="modal-body">
-        <p>{{ 'HEATING.UNLOCK_WARNING_MESSAGE' | translate }}</p>
-      </div>
-      <div class="modal-footer">
-        <button
-          type="button"
-          class="btn-secondary"
-          (click)="cancelUnlock()"
-          title="{{ 'HOME.CANCEL' | translate }}"
-          aria-label="{{ 'HOME.CANCEL' | translate }}"
-        >
-          {{ 'HOME.CANCEL' | translate }}
-        </button>
-        <button
-          type="button"
-          class="btn-primary"
-          (click)="confirmUnlock()"
-          title="{{ 'HEATING.UNLOCK_BUTTON' | translate }}"
-          aria-label="{{ 'HEATING.UNLOCK_BUTTON' | translate }}"
-        >
-          {{ 'HEATING.UNLOCK_BUTTON' | translate }}
-        </button>
-      </div>
-    </div>
-  </div>
+  <app-confirmation-modal
+    [show]="true"
+    [titleKey]="'HEATING.UNLOCK_WARNING_TITLE'"
+    [messageKey]="'HEATING.UNLOCK_WARNING_MESSAGE'"
+    [cancelKey]="'HOME.CANCEL'"
+    [confirmKey]="'HEATING.UNLOCK_BUTTON'"
+    [icon]="TriangleAlertIcon"
+    (confirm)="confirmUnlock()"
+    (cancelModal)="cancelUnlock()"
+  ></app-confirmation-modal>
 }
 
 <!-- Discard Changes Warning Modal -->
 @if (showDiscardWarning()) {
-  <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- Backdrop dismissal by design -->
-  <div
-    class="modal-overlay unlock-warning-overlay"
-    (click)="$event.target === $event.currentTarget && cancelDiscard()"
-    (keydown.escape)="cancelDiscard()"
-  >
-    <div class="modal-content unlock-warning-modal">
-      <div class="modal-header">
-        <lucide-icon [img]="TriangleAlertIcon" size="24" class="warning-icon"></lucide-icon>
-        <h3>{{ 'HEATING.DISCARD_WARNING_TITLE' | translate }}</h3>
-      </div>
-      <div class="modal-body">
-        <p>{{ 'HEATING.DISCARD_WARNING_MESSAGE' | translate }}</p>
-      </div>
-      <div class="modal-footer">
-        <button
-          type="button"
-          class="btn-secondary"
-          (click)="cancelDiscard()"
-          title="{{ 'HOME.CANCEL' | translate }}"
-          aria-label="{{ 'HOME.CANCEL' | translate }}"
-        >
-          {{ 'HOME.CANCEL' | translate }}
-        </button>
-        <button
-          type="button"
-          class="btn-primary discard-btn"
-          (click)="confirmDiscard()"
-          title="{{ 'HEATING.DISCARD_BUTTON' | translate }}"
-          aria-label="{{ 'HEATING.DISCARD_BUTTON' | translate }}"
-        >
-          {{ 'HEATING.DISCARD_BUTTON' | translate }}
-        </button>
-      </div>
-    </div>
-  </div>
+  <app-delete-confirmation-modal
+    [show]="true"
+    [titleKey]="'HEATING.DISCARD_WARNING_TITLE'"
+    [messageKey]="'HEATING.DISCARD_WARNING_MESSAGE'"
+    [cancelKey]="'HOME.CANCEL'"
+    [deleteKey]="'HEATING.DISCARD_BUTTON'"
+    [icon]="TriangleAlertIcon"
+    (confirm)="confirmDiscard()"
+    (cancelModal)="cancelDiscard()"
+  ></app-delete-confirmation-modal>
 }
 
 <!-- Help Modal -->
-<app-help-modal
-  [show]="showHelpModal()"
-  [titleKey]="'HEATING.HELP.TITLE'"
-  [steps]="helpSteps"
-  (closeModal)="closeHelp()"
->
-</app-help-modal>
+@if (showHelpModal()) {
+  <app-help-modal
+    [show]="showHelpModal()"
+    [titleKey]="'HEATING.HELP.TITLE'"
+    [steps]="helpSteps"
+    (closeModal)="closeHelp()"
+  >
+  </app-help-modal>
+}

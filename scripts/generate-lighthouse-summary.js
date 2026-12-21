@@ -160,7 +160,7 @@ function formatIssuesMarkdown(issues) {
  * @param {string} [options.summaryPath] - Absolute path to userflow summary JSON file
  * @param {string} [options.title] - Title/suite name for the user journey flow
  * @param {string} [options.platform] - Target platform ('desktop' or 'mobile')
- * @param {string} [options.theme] - Theme mode ('light' or 'dark')
+ * @param {string} [options.theme] - Theme mode ('light', 'sand', or 'dark')
  * @param {string} [options.jobStatus] - GitHub Actions job status ('success', 'failure', etc.)
  * @param {string|null} [options.outputFile] - File path to append summary Markdown to (defaults to process.env.GITHUB_STEP_SUMMARY)
  * @returns {string} Generated Markdown summary string

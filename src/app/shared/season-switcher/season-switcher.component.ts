@@ -1,29 +1,60 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { LucideAngularModule, ChevronLeft, ChevronRight } from 'lucide-angular';
+import { Component, ChangeDetectionStrategy, computed, effect, inject } from '@angular/core';
+import { LucideAngularModule, ChevronLeft, ChevronRight, X } from 'lucide-angular';
 import { TranslatePipe } from '../../pipes/translate.pipe';
-import { SeasonService, Season } from '../../services/season.service';
+import {
+  SeasonService,
+  Season,
+  getSeasonNameKey,
+  getSeasonTaglineKey,
+} from '../../services/season.service';
+import { BrandIconComponent, type BrandIconName } from '../brand-icon/brand-icon.component';
+
+const SEASON_TOAST_AUTO_DISMISS_MS = 6_000;
 
 @Component({
   selector: 'app-season-switcher',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, TranslatePipe],
+  imports: [LucideAngularModule, TranslatePipe, BrandIconComponent],
   templateUrl: './season-switcher.component.html',
   styleUrl: './season-switcher.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SeasonSwitcherComponent {
   protected readonly seasonService = inject(SeasonService);
 
   protected readonly ChevronLeftIcon = ChevronLeft;
   protected readonly ChevronRightIcon = ChevronRight;
+  protected readonly CloseIcon = X;
 
-  /** Season emoji for visual flair */
-  protected readonly seasonEmojis: Record<Season, string> = {
-    spring: '🌸',
-    summer: '☀️',
-    autumn: '🍂',
-    winter: '❄️',
-  };
+  protected readonly isVisible = computed<boolean>(() => {
+    const toastVisible = this.seasonService.seasonToastVisible?.() ?? true;
+    const treeActive = this.seasonService.isNatureTreeVisible?.() ?? !this.seasonService.disabled();
+    return toastVisible && treeActive;
+  });
+
+  protected readonly seasonIcon = computed<BrandIconName>(
+    () => this.seasonService.currentSeason() as Season,
+  );
+  protected readonly seasonNameKey = computed(() =>
+    getSeasonNameKey(this.seasonService.currentSeason()),
+  );
+  protected readonly seasonTaglineKey = computed(() =>
+    getSeasonTaglineKey(this.seasonService.currentSeason()),
+  );
+
+  constructor() {
+    effect((onCleanup) => {
+      if (!this.isVisible()) {
+        return;
+      }
+      // Track revision so clicking previous/next or changing season resets the auto-dismiss timer.
+      this.seasonService.seasonToastRevision?.();
+      const timerId = setTimeout(() => {
+        this.seasonService.dismissSeasonToast?.();
+      }, SEASON_TOAST_AUTO_DISMISS_MS);
+      onCleanup(() => clearTimeout(timerId));
+    });
+  }
 
   protected previousSeason(): void {
     this.seasonService.previousSeason();
@@ -33,7 +64,7 @@ export class SeasonSwitcherComponent {
     this.seasonService.nextSeason();
   }
 
-  protected getSeasonEmoji(): string {
-    return this.seasonEmojis[this.seasonService.currentSeason()];
+  protected dismiss(): void {
+    this.seasonService.dismissSeasonToast?.();
   }
 }

@@ -139,4 +139,82 @@ describe('NatureTreeComponent', () => {
       expect(hasLeaves).toBe(true);
     });
   });
+
+  describe('Performance Monitoring', () => {
+    it('should disable the tree and notify SeasonService when visible FPS drops below 24', () => {
+      const disableForPerformance = vi.fn();
+      const markForCheck = vi.fn();
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+      Object.assign(component, {
+        seasonService: {
+          ...mockSeasonService,
+          disabled: signal(false),
+          disableForPerformance,
+        },
+        cdr: { markForCheck },
+        perfTimeoutId: null,
+        perfRafId: null,
+        visibilityHandler: null,
+      });
+
+      const rafQueue: FrameRequestCallback[] = [];
+      const rafSpy = vi
+        .spyOn(window, 'requestAnimationFrame')
+        .mockImplementation((cb: FrameRequestCallback) => {
+          rafQueue.push(cb);
+          return rafQueue.length;
+        });
+
+      component['resetAndGenerate']();
+      expect(component.branches.length).toBeGreaterThan(0);
+
+      component['checkPerformance']();
+      vi.advanceTimersByTime(1500);
+
+      // Simulate 30 frames at ~10 FPS (100ms per frame)
+      let timestamp = 0;
+      while (rafQueue.length > 0) {
+        const nextCb = rafQueue.shift();
+        nextCb?.(timestamp);
+        timestamp += 100;
+      }
+
+      expect(disableForPerformance).toHaveBeenCalledTimes(1);
+      expect(component.branches).toHaveLength(0);
+      expect(markForCheck).toHaveBeenCalled();
+
+      rafSpy.mockRestore();
+      warnSpy.mockRestore();
+    });
+
+    it('should pause sampling while the tab is hidden instead of falsely disabling the tree', () => {
+      const disableForPerformance = vi.fn();
+      const visibilitySpy = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+
+      Object.assign(component, {
+        seasonService: {
+          ...mockSeasonService,
+          disabled: signal(false),
+          disableForPerformance,
+        },
+        cdr: { markForCheck: vi.fn() },
+        perfTimeoutId: null,
+        perfRafId: null,
+        visibilityHandler: null,
+      });
+
+      const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1);
+
+      component['checkPerformance']();
+      vi.advanceTimersByTime(1500);
+
+      expect(rafSpy).not.toHaveBeenCalled();
+      expect(disableForPerformance).not.toHaveBeenCalled();
+
+      component.ngOnDestroy();
+      visibilitySpy.mockRestore();
+      rafSpy.mockRestore();
+    });
+  });
 });

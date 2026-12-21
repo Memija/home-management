@@ -1,6 +1,15 @@
-import { Component, signal, effect, inject, computed, HostListener } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  signal,
+  effect,
+  inject,
+  computed,
+  HostListener,
+} from '@angular/core';
 import {
   LucideAngularModule,
+  MapPin,
   Pencil,
   Save,
   X,
@@ -10,7 +19,6 @@ import {
   TriangleAlert,
 } from 'lucide-angular';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
 import { HouseholdService, Address } from '../../services/household.service';
 import { LanguageService } from '../../services/language.service';
 import { FileStorageService } from '../../services/file-storage.service';
@@ -32,7 +40,6 @@ import { NavigationGuardState } from '../../utils/navigation-guard.utils';
   standalone: true,
   imports: [
     FormsModule,
-    CommonModule,
     TranslatePipe,
     LucideAngularModule,
     ConfirmationModalComponent,
@@ -43,6 +50,7 @@ import { NavigationGuardState } from '../../utils/navigation-guard.utils';
   ],
   templateUrl: './address.component.html',
   styleUrl: './address.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddressComponent {
   protected readonly languageService = inject(LanguageService);
@@ -66,18 +74,22 @@ export class AddressComponent {
     {
       titleKey: 'SETTINGS.ADDRESS_HELP_STEP_1_TITLE',
       descriptionKey: 'SETTINGS.ADDRESS_HELP_STEP_1_DESC',
+      icon: MapPin,
     },
     {
       titleKey: 'SETTINGS.ADDRESS_HELP_STEP_2_TITLE',
       descriptionKey: 'SETTINGS.ADDRESS_HELP_STEP_2_DESC',
+      icon: Pencil,
     },
     {
       titleKey: 'SETTINGS.ADDRESS_HELP_STEP_3_TITLE',
       descriptionKey: 'SETTINGS.ADDRESS_HELP_STEP_3_DESC',
+      icon: Save,
     },
     {
       titleKey: 'SETTINGS.ADDRESS_HELP_STEP_4_TITLE',
       descriptionKey: 'SETTINGS.ADDRESS_HELP_STEP_4_DESC',
+      icon: Download,
     },
   ];
 
@@ -180,6 +192,7 @@ export class AddressComponent {
 
   @HostListener('window:beforeunload', ['$event'])
   onBeforeUnload(event: BeforeUnloadEvent): string | undefined {
+    if (event.defaultPrevented) return undefined;
     if (this.hasUnsavedChanges()) {
       event.preventDefault();
       return '';

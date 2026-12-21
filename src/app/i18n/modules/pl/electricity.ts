@@ -56,7 +56,7 @@ export const electricity = {
       'Sortuj rekordy według daty lub zużycia. Kontroluj ile rekordów wyświetlić na stronę (5, 10, 20 lub 50) i nawiguj przyciskami Poprzedni/Następny.',
     RECORDS_HELP_STEP_3_TITLE: 'Edycja i Usuwanie',
     RECORDS_HELP_STEP_3_DESC:
-      'Kliknij ikonę edycji (✏️), aby zmodyfikować rekord lub kosz (🗑️), aby go usunąć. Możesz też usunąć wszystkie widoczne przefiltrowane rekordy naraz.',
+      'Kliknij ikonę edycji, aby zmodyfikować rekord lub kosz, aby go usunąć. Możesz też usunąć wszystkie widoczne przefiltrowane rekordy naraz.',
     RECORDS_HELP_STEP_4_TITLE: 'Eksport i Import',
     RECORDS_HELP_STEP_4_DESC:
       'Eksportuj dane jako pliki JSON, Excel lub PDF. Importuj wcześniej wyeksportowane pliki, aby przywrócić rekordy. Importowane są tylko rekordy niezerowe.',

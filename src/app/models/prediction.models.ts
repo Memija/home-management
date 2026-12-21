@@ -1,3 +1,9 @@
+/** Direction of a consumption trend */
+export type PredictionTrend = 'rising' | 'falling' | 'stable';
+
+/** Confidence level of a consumption prediction */
+export type PredictionConfidence = 'high' | 'medium' | 'low';
+
 /**
  * Prediction result for a consumption type
  */
@@ -25,11 +31,11 @@ export interface PredictionResult {
   /** Monthly seasonal factors: index 0=Jan … 11=Dec, each with expected/min/max daily rate */
   monthlyRates: { expected: number; min: number; max: number }[];
   /** Direction of the consumption trend */
-  trend: 'rising' | 'falling' | 'stable';
+  trend: PredictionTrend;
   /** Percentage change over the last few readings */
   trendPercentage: number;
   /** Confidence level of the prediction */
-  confidence: 'high' | 'medium' | 'low';
+  confidence: PredictionConfidence;
   /** Average daily consumption based on historical data */
   averageDaily: number;
   /** Unit of measurement */

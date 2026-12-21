@@ -3,6 +3,7 @@ import puppeteer from 'puppeteer-core';
 import { startFlow } from 'lighthouse';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'node:url';
 import { spawn, exec, execSync } from 'child_process';
 import { extractFailingAudits } from './generate-lighthouse-summary.js';
 
@@ -10,17 +11,141 @@ let BASE_URL = process.env.TARGET_URL || '';
 const IS_HEADLESS = process.env.HEADLESS !== 'false' && !process.argv.includes('--headful');
 const OUTPUT_DIR = path.resolve(process.cwd(), '.lighthouseci');
 
-// CLI filter options
-const ONLY_DESKTOP = process.argv.includes('--desktop');
-const ONLY_MOBILE = process.argv.includes('--mobile');
-const ONLY_LIGHT = process.argv.includes('--light');
-const ONLY_DARK = process.argv.includes('--dark');
-const IS_QUICK = process.argv.includes('--quick');
+export const THEME_META = {
+  light: { label: 'Light', desktopIcon: '💻☀️', mobileIcon: '📱☀️', colorScheme: 'light' },
+  sand: { label: 'Sand', desktopIcon: '💻🏜️', mobileIcon: '📱🏜️', colorScheme: 'light' },
+  dark: { label: 'Dark', desktopIcon: '💻🌙', mobileIcon: '📱🌙', colorScheme: 'dark' },
+};
 
-const RUN_DESKTOP = !ONLY_MOBILE;
-const RUN_MOBILE = !ONLY_DESKTOP;
-const RUN_LIGHT = !ONLY_DARK;
-const RUN_DARK = !ONLY_LIGHT;
+/**
+ * Parses CLI flags controlling platform, theme, and quick mode filters.
+ * @param {string[]} [argv]
+ */
+export function parseFlowArgs(argv = process.argv.slice(2)) {
+  const onlyDesktop = argv.includes('--desktop');
+  const onlyMobile = argv.includes('--mobile');
+  const onlyLight = argv.includes('--light');
+  const onlySand = argv.includes('--sand');
+  const onlyDark = argv.includes('--dark');
+  const isQuick = argv.includes('--quick');
+
+  const hasPlatformFilter = onlyDesktop || onlyMobile;
+  const hasThemeFilter = onlyLight || onlySand || onlyDark;
+
+  return {
+    onlyDesktop,
+    onlyMobile,
+    onlyLight,
+    onlySand,
+    onlyDark,
+    isQuick,
+    runDesktop: !hasPlatformFilter || onlyDesktop,
+    runMobile: !hasPlatformFilter || onlyMobile,
+    runLight: !hasThemeFilter || onlyLight,
+    runSand: !hasThemeFilter || onlySand,
+    runDark: !hasThemeFilter || onlyDark,
+  };
+}
+
+/**
+ * Maps an app theme to a valid CSS prefers-color-scheme value ('light' or 'dark').
+ * @param {'light' | 'sand' | 'dark'} theme
+ */
+export function getColorSchemeForTheme(theme) {
+  return (THEME_META[theme] || THEME_META.light).colorScheme;
+}
+
+/**
+ * Builds the list of platform/theme suites to audit for the parsed CLI flags.
+ * @param {ReturnType<typeof parseFlowArgs>} flags
+ */
+export function buildSuites(flags) {
+  const hasAnyFilter =
+    flags.onlyDesktop || flags.onlyMobile || flags.onlyLight || flags.onlySand || flags.onlyDark;
+
+  if (flags.isQuick && !hasAnyFilter) {
+    // In quick mode without explicit filters, audit Desktop Light and Mobile Dark for fast cross-coverage
+    return [
+      { isMobile: false, theme: 'light' },
+      { isMobile: true, theme: 'dark' },
+    ];
+  }
+
+  const platforms = [];
+  if (flags.runDesktop) platforms.push(false);
+  if (flags.runMobile) platforms.push(true);
+
+  const themes = [];
+  if (flags.runLight) themes.push('light');
+  if (flags.runSand) themes.push('sand');
+  if (flags.runDark) themes.push('dark');
+
+  const suites = [];
+  for (const isMobile of platforms) {
+    for (const theme of themes) {
+      suites.push({ isMobile, theme });
+    }
+  }
+  return suites;
+}
+
+/**
+ * Builds a descriptive Lighthouse flow title for the active CLI flags.
+ * @param {ReturnType<typeof parseFlowArgs>} flags
+ */
+export function buildFlowTitle(flags) {
+  const selectedThemes = [
+    flags.onlyLight ? 'Light' : '',
+    flags.onlySand ? 'Sand' : '',
+    flags.onlyDark ? 'Dark' : '',
+  ].filter(Boolean);
+  const themeSuffix = selectedThemes.length === 1 ? ` ${selectedThemes[0]}` : '';
+
+  if (flags.onlyDesktop && !flags.onlyMobile) {
+    return `Home Management - Desktop${themeSuffix} User Flows`;
+  }
+  if (flags.onlyMobile && !flags.onlyDesktop) {
+    return `Home Management - Mobile${themeSuffix} User Flows`;
+  }
+  if (themeSuffix) {
+    return `Home Management -${themeSuffix} User Flows`;
+  }
+  return 'Home Management - Desktop/Mobile & All Modals Audit';
+}
+
+/**
+ * Builds the report filename suffix when a single platform + single theme is selected.
+ * @param {ReturnType<typeof parseFlowArgs>} flags
+ */
+export function buildSuiteTag(flags) {
+  const platform =
+    flags.onlyDesktop && !flags.onlyMobile
+      ? 'desktop'
+      : flags.onlyMobile && !flags.onlyDesktop
+        ? 'mobile'
+        : '';
+
+  const selectedThemes = [
+    flags.onlyLight ? 'light' : '',
+    flags.onlySand ? 'sand' : '',
+    flags.onlyDark ? 'dark' : '',
+  ].filter(Boolean);
+  const theme = selectedThemes.length === 1 ? selectedThemes[0] : '';
+
+  return platform && theme ? `-${platform}-${theme}` : '';
+}
+
+/**
+ * Detects the human-readable theme label from a Lighthouse flow step name.
+ * @param {string} stepName
+ */
+export function detectStepTheme(stepName) {
+  const text = String(stepName || '');
+  const lower = text.toLowerCase();
+  if (text.includes('🌙') || lower.includes('dark')) return 'Dark';
+  if (text.includes('🏜️') || lower.includes('sand')) return 'Sand';
+  return 'Light';
+}
 
 const DESKTOP_CONFIG = {
   formFactor: 'desktop',
@@ -104,7 +229,9 @@ async function applyTheme(page, theme) {
     localStorage.setItem('hm_theme', t);
     document.documentElement.setAttribute('data-theme', t);
   }, theme);
-  await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme }]);
+  await page.emulateMediaFeatures([
+    { name: 'prefers-color-scheme', value: getColorSchemeForTheme(theme) },
+  ]);
   await new Promise((resolve) => setTimeout(resolve, 300));
 }
 
@@ -237,10 +364,91 @@ async function auditModal(
 /**
  * Reusable suite covering all primary pages and all 10 interactive modals
  */
-async function auditSuite(flow, page, { isMobile, theme, suiteNum, totalSuites, isQuick }) {
+async function auditMotivationNotifications(flow, page, { name, isMobile = false, demoData }) {
+  console.log(`   👉 Auditing Notification Dropdown & Motivation Alerts: ${name}...`);
+  try {
+    await page.evaluate(() => {
+      const dayMs = 24 * 60 * 60 * 1000;
+      const d21 = new Date(Date.now() - 21 * dayMs).toISOString();
+      const d11 = new Date(Date.now() - 11 * dayMs).toISOString();
+      const d1 = new Date(Date.now() - 1 * dayMs).toISOString();
+
+      localStorage.removeItem('hm_demo_mode_is_active');
+      localStorage.removeItem('hm_dismissed_notifications');
+
+      localStorage.setItem(
+        'hm_water_consumption_records',
+        JSON.stringify([
+          { date: d21, kitchenWarm: 0, kitchenCold: 0, bathroomWarm: 0, bathroomCold: 0 },
+          { date: d11, kitchenWarm: 0, kitchenCold: 0, bathroomWarm: 300, bathroomCold: 700 },
+          { date: d1, kitchenWarm: 0, kitchenCold: 0, bathroomWarm: 500, bathroomCold: 1250 },
+        ]),
+      );
+      localStorage.setItem(
+        'hm_heating_consumption_records',
+        JSON.stringify([
+          { date: d21, rooms: { room_1: 100 } },
+          { date: d11, rooms: { room_1: 200 } },
+          { date: d1, rooms: { room_1: 300 } },
+        ]),
+      );
+      localStorage.setItem(
+        'hm_electricity_consumption_records',
+        JSON.stringify([
+          { date: d21, value: 1000 },
+          { date: d11, value: 1100 },
+          { date: d1, value: 1235 },
+        ]),
+      );
+    });
+
+    await page.goto(`${BASE_URL}/dashboard`, { waitUntil: 'networkidle0' });
+    await page.waitForSelector('.motivation-status', { visible: true, timeout: 6000 });
+    await page.waitForSelector('.notification-bell.has-notifications', {
+      visible: true,
+      timeout: 6000,
+    });
+
+    await page.evaluate(() => {
+      const refreshBtn = document.querySelector('.motivation-refresh-btn');
+      if (refreshBtn) refreshBtn.click();
+      const bellBtn = document.querySelector('.notification-bell');
+      if (bellBtn) bellBtn.click();
+    });
+
+    await page.waitForSelector('.notification-panel', { visible: true, timeout: 6000 });
+    await new Promise((resolve) => setTimeout(resolve, 350));
+
+    const settingsOverrides = isMobile ? MOBILE_CONFIG : DESKTOP_CONFIG;
+    await flow.snapshot({
+      name,
+      stepName: name,
+      configContext: { settingsOverrides },
+    });
+
+    await page.evaluate(() => {
+      const dismissBtn = document.querySelector('.notification-panel .dismiss-btn');
+      if (dismissBtn) dismissBtn.click();
+      const closeBtn = document.querySelector('.notification-panel .close-btn');
+      if (closeBtn) closeBtn.click();
+    });
+    console.log(`   ✅ Completed: ${name}`);
+  } catch (error) {
+    console.warn(`   ⚠️ Warning: Could not complete motivation step "${name}":`, error.message);
+  } finally {
+    await setupDemoMode(page, demoData);
+  }
+}
+
+async function auditSuite(
+  flow,
+  page,
+  { isMobile, theme, suiteNum, totalSuites, isQuick, demoData },
+) {
   const platformName = isMobile ? 'Mobile' : 'Desktop';
-  const themeName = theme === 'dark' ? 'Dark' : 'Light';
-  const icon = isMobile ? (theme === 'dark' ? '📱🌙' : '📱☀️') : theme === 'dark' ? '💻🌙' : '💻☀️';
+  const themeMeta = THEME_META[theme] || THEME_META.light;
+  const themeName = themeMeta.label;
+  const icon = isMobile ? themeMeta.mobileIcon : themeMeta.desktopIcon;
 
   console.log(
     `\n${icon} [${suiteNum}/${totalSuites}] Auditing ${platformName} - ${themeName} Theme & All Modals...`,
@@ -258,7 +466,8 @@ async function auditSuite(flow, page, { isMobile, theme, suiteNum, totalSuites, 
     });
   }
 
-  // 2. Dashboard Page
+  // 2. Dashboard Page (with initial header notification badge & motivation banners)
+  await page.evaluate(() => localStorage.removeItem('hm_dismissed_notifications'));
   await auditPage(flow, page, {
     url: `${BASE_URL}/dashboard`,
     name: `${icon} Dashboard Page (${platformName} ${themeName})`,
@@ -274,11 +483,13 @@ async function auditSuite(flow, page, { isMobile, theme, suiteNum, totalSuites, 
     isMobile,
     beforeSnapshot: async (p) => {
       await p.evaluate(() => {
-        const sel = document.querySelector('.custom-select');
+        const sel =
+          document.querySelector('app-contact-modal .select-trigger') ||
+          document.querySelector('.custom-select');
         if (sel) sel.click();
       });
       try {
-        await p.waitForSelector('#email-client-dropdown', { visible: true, timeout: 3000 });
+        await p.waitForSelector('#contact-category-dropdown', { visible: true, timeout: 3000 });
       } catch {
         await new Promise((r) => setTimeout(r, 300));
       }
@@ -409,6 +620,20 @@ async function auditSuite(flow, page, { isMobile, theme, suiteNum, totalSuites, 
     name: `${icon} Delete Confirmation Modal (${platformName} ${themeName})`,
     isMobile,
   });
+
+  // 17. Modal 11: Notification Bell Dropdown & All 3 Motivation States (Saving, Stable, Spike)
+  await auditMotivationNotifications(flow, page, {
+    name: `${icon} Notification Panel & Motivation Alerts (${platformName} ${themeName})`,
+    isMobile,
+    demoData,
+  });
+
+  // 18. 404 Not Found Page (Aerial Landscape in Day/Night Theme)
+  await auditPage(flow, page, {
+    url: `${BASE_URL}/not-found`,
+    name: `${icon} 404 Not Found Page (${platformName} ${themeName})`,
+    isMobile,
+  });
 }
 
 /**
@@ -467,7 +692,8 @@ async function stopProcess(child) {
 }
 
 /**
- * Discovers an active web server or automatically spawns the Express SSR server
+ * Discovers an active web server or automatically spawns the Firebase Hosting emulation
+ * (scripts/serve-hosting.js), which serves the build exactly like production does
  */
 async function resolveServer() {
   if (process.env.TARGET_URL) {
@@ -486,26 +712,26 @@ async function resolveServer() {
     return { url: 'http://localhost:4200', process: null };
   }
 
-  // 2. Check if Express SSR server is already active on port 4000
+  // 2. Check if a production server (hosting emulation) is already active on port 4000
   if (await isServerReachable('http://localhost:4000')) {
-    console.log('📡 Connected to active SSR server at http://localhost:4000\n');
+    console.log('📡 Connected to active server at http://localhost:4000\n');
     return { url: 'http://localhost:4000', process: null };
   }
 
-  // 3. Neither server is active: automatically launch Express SSR server
-  const serverPath = path.resolve(process.cwd(), 'dist/home-management/server/server.mjs');
-  if (!fs.existsSync(serverPath)) {
-    console.log('📦 SSR production build not found. Building application (npm run build)...');
+  // 3. Neither server is active: automatically launch the Firebase Hosting emulation
+  const buildIndexPath = path.resolve(process.cwd(), 'dist/home-management/browser/index.csr.html');
+  if (!fs.existsSync(buildIndexPath)) {
+    console.log('📦 Production build not found. Building application (npm run build)...');
     execSync('npm run build', { stdio: 'inherit' });
   }
 
-  console.log('🚀 Spawning local Express SSR server on port 4000...');
+  console.log('🚀 Spawning Firebase Hosting emulation on port 4000...');
+  const serverPath = path.resolve(process.cwd(), 'scripts/serve-hosting.js');
   const serverProc = spawn(process.execPath, [serverPath], {
     stdio: ['ignore', 'pipe', 'pipe'],
     env: {
       ...process.env,
       PORT: '4000',
-      NG_ALLOWED_HOSTS: 'localhost,127.0.0.1',
     },
   });
 
@@ -520,11 +746,11 @@ async function resolveServer() {
   if (!isReady) {
     await stopProcess(serverProc);
     throw new Error(
-      `Failed to start Express SSR server on http://localhost:4000.\n${serverErrOutput}`,
+      `Failed to start Firebase Hosting emulation on http://localhost:4000.\n${serverErrOutput}`,
     );
   }
 
-  console.log('✅ Express SSR server ready on http://localhost:4000\n');
+  console.log('✅ Firebase Hosting emulation ready on http://localhost:4000\n');
   return { url: 'http://localhost:4000', process: serverProc };
 }
 
@@ -535,7 +761,7 @@ async function runAudit() {
 
   const handleTermination = async () => {
     if (serverProcess) {
-      console.log('\n🛑 Stopping background SSR server...');
+      console.log('\n🛑 Stopping background server...');
       await stopProcess(serverProcess);
       serverProcess = null;
     }
@@ -545,6 +771,7 @@ async function runAudit() {
   process.once('SIGTERM', handleTermination);
 
   try {
+    const flags = parseFlowArgs();
     const serverInfo = await resolveServer();
     BASE_URL = serverInfo.url;
     serverProcess = serverInfo.process;
@@ -554,11 +781,12 @@ async function runAudit() {
     console.log('================================================================');
     console.log(`🌐 Base URL:        ${BASE_URL}`);
     console.log(`🕶️ Headless:        ${IS_HEADLESS ? 'Yes' : 'No (Visible Browser)'}`);
-    console.log(`💻 Desktop:         ${RUN_DESKTOP ? 'Enabled' : 'Skipped'}`);
-    console.log(`📱 Mobile:          ${RUN_MOBILE ? 'Enabled' : 'Skipped'}`);
-    console.log(`☀️ Light Theme:     ${RUN_LIGHT ? 'Enabled' : 'Skipped'}`);
-    console.log(`🌙 Dark Theme:      ${RUN_DARK ? 'Enabled' : 'Skipped'}`);
-    console.log(`⚡ Quick Mode:      ${IS_QUICK ? 'Yes' : 'No'}\n`);
+    console.log(`💻 Desktop:         ${flags.runDesktop ? 'Enabled' : 'Skipped'}`);
+    console.log(`📱 Mobile:          ${flags.runMobile ? 'Enabled' : 'Skipped'}`);
+    console.log(`☀️ Light Theme:     ${flags.runLight ? 'Enabled' : 'Skipped'}`);
+    console.log(`🏜️ Sand Theme:      ${flags.runSand ? 'Enabled' : 'Skipped'}`);
+    console.log(`🌙 Dark Theme:      ${flags.runDark ? 'Enabled' : 'Skipped'}`);
+    console.log(`⚡ Quick Mode:      ${flags.isQuick ? 'Yes' : 'No'}\n`);
 
     if (!fs.existsSync(OUTPUT_DIR)) {
       fs.mkdirSync(OUTPUT_DIR, { recursive: true });
@@ -589,13 +817,8 @@ async function runAudit() {
     await setupDemoMode(page, demoData);
     console.log('✅ Demo Mode activated with complete records, settings, and family.\n');
 
-    const flowTitle = ONLY_DESKTOP
-      ? `Home Management - Desktop ${ONLY_LIGHT ? 'Light' : ONLY_DARK ? 'Dark' : ''} User Flows`
-      : ONLY_MOBILE
-        ? `Home Management - Mobile ${ONLY_LIGHT ? 'Light' : ONLY_DARK ? 'Dark' : ''} User Flows`
-        : 'Home Management - Desktop/Mobile & All Modals Audit';
-
-    const initialConfig = ONLY_MOBILE ? MOBILE_CONFIG : DESKTOP_CONFIG;
+    const flowTitle = buildFlowTitle(flags);
+    const initialConfig = flags.onlyMobile && !flags.onlyDesktop ? MOBILE_CONFIG : DESKTOP_CONFIG;
 
     const flow = await startFlow(page, {
       name: flowTitle,
@@ -609,18 +832,7 @@ async function runAudit() {
     });
 
     // Build list of suites to run
-    const suites = [];
-    if (RUN_DESKTOP && RUN_LIGHT) suites.push({ isMobile: false, theme: 'light' });
-    if (RUN_DESKTOP && RUN_DARK) suites.push({ isMobile: false, theme: 'dark' });
-    if (RUN_MOBILE && RUN_LIGHT) suites.push({ isMobile: true, theme: 'light' });
-    if (RUN_MOBILE && RUN_DARK) suites.push({ isMobile: true, theme: 'dark' });
-
-    if (IS_QUICK && !ONLY_DESKTOP && !ONLY_MOBILE && !ONLY_LIGHT && !ONLY_DARK) {
-      // In quick mode without explicit filters, audit Desktop Light and Mobile Dark for full cross-coverage
-      suites.length = 0;
-      suites.push({ isMobile: false, theme: 'light' });
-      suites.push({ isMobile: true, theme: 'dark' });
-    }
+    const suites = buildSuites(flags);
 
     for (let i = 0; i < suites.length; i++) {
       const suite = suites[i];
@@ -629,7 +841,8 @@ async function runAudit() {
         theme: suite.theme,
         suiteNum: i + 1,
         totalSuites: suites.length,
-        isQuick: IS_QUICK,
+        isQuick: flags.isQuick,
+        demoData,
       });
     }
 
@@ -641,16 +854,7 @@ async function runAudit() {
     const reportPath = path.join(OUTPUT_DIR, 'lighthouse-userflow-report.html');
     fs.writeFileSync(reportPath, reportHtml, 'utf8');
 
-    const suiteTag =
-      ONLY_DESKTOP && ONLY_LIGHT
-        ? '-desktop-light'
-        : ONLY_DESKTOP && ONLY_DARK
-          ? '-desktop-dark'
-          : ONLY_MOBILE && ONLY_LIGHT
-            ? '-mobile-light'
-            : ONLY_MOBILE && ONLY_DARK
-              ? '-mobile-dark'
-              : '';
+    const suiteTag = buildSuiteTag(flags);
 
     if (suiteTag) {
       fs.writeFileSync(
@@ -663,7 +867,6 @@ async function runAudit() {
     const flowResult = await flow.createFlowResult();
     const summary = flowResult.steps.map((step) => {
       const isMob = step.name.includes('📱') || step.name.toLowerCase().includes('mobile');
-      const isDk = step.name.includes('🌙') || step.name.toLowerCase().includes('dark');
       const a11yScore = step.lhr.categories?.accessibility
         ? Math.round(step.lhr.categories.accessibility.score * 100)
         : 'N/A';
@@ -679,7 +882,7 @@ async function runAudit() {
       return {
         Step: step.name,
         Platform: isMob ? 'Mobile' : 'Desktop',
-        Theme: isDk ? 'Dark' : 'Light',
+        Theme: detectStepTheme(step.name),
         Accessibility: a11yScore,
         'Best Practices': bpScore,
         SEO: seoScore,
@@ -765,13 +968,18 @@ async function runAudit() {
       }
     }
     if (serverProcess) {
-      console.log('🛑 Stopping background SSR server...');
+      console.log('🛑 Stopping background server...');
       await stopProcess(serverProcess);
     }
   }
 }
 
-runAudit().catch((err) => {
-  console.error('Fatal error:', err);
-  process.exit(1);
-});
+const isDirectRun =
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+
+if (isDirectRun) {
+  runAudit().catch((err) => {
+    console.error('Fatal error:', err);
+    process.exit(1);
+  });
+}

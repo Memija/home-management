@@ -1,0 +1,83 @@
+<div class="members-list" [class.editing]="isEditing()">
+  @if (isEditing()) {
+    <div class="list-header">
+      <h3>{{ 'SETTINGS.CURRENT_MEMBERS' | translate }}</h3>
+    </div>
+  }
+  @if (members().length === 0) {
+    <div class="empty-state">
+      <span class="empty-icon-ring" aria-hidden="true">
+        <lucide-icon [img]="UsersIcon" [size]="20"></lucide-icon>
+      </span>
+      <p class="empty-title">{{ 'SETTINGS.NO_MEMBERS' | translate }}</p>
+    </div>
+  } @else {
+    <ul class="members-grid">
+      @for (member of members(); track member.id) {
+        <li class="member-card">
+          <div class="avatar-wrapper">
+            <img
+              [src]="member.avatar"
+              [alt]="member.name"
+              title="{{ member.name }}"
+              width="48"
+              height="48"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div class="member-info">
+            <div class="member-top">
+              <span class="name">{{ member.name }} {{ member.surname }}</span>
+              <div class="member-actions">
+                <button
+                  type="button"
+                  class="action-icon-btn edit-action-btn edit-btn"
+                  (click)="editMember.emit(member)"
+                  title="{{ 'SETTINGS.EDIT_MEMBER' | translate }}"
+                  aria-label="{{ 'SETTINGS.EDIT_MEMBER' | translate }}"
+                >
+                  <lucide-icon [img]="EditIcon" [size]="14"></lucide-icon>
+                </button>
+                <button
+                  type="button"
+                  class="action-icon-btn remove-action-btn remove-btn"
+                  (click)="removeMember.emit(member.id)"
+                  title="{{ 'SETTINGS.REMOVE' | translate }}"
+                  aria-label="{{ 'SETTINGS.REMOVE' | translate }}"
+                >
+                  <lucide-icon [img]="DeleteIcon" [size]="14"></lucide-icon>
+                </button>
+              </div>
+            </div>
+            @if (
+              (member.type && member.type !== 'other') ||
+              (member.gender && member.gender !== 'other')
+            ) {
+              <div class="badges">
+                @if (member.type && member.type !== 'other') {
+                  <span class="badge" [class.kid]="member.type === 'kid'">
+                    <lucide-icon
+                      [img]="member.type === 'kid' ? KidIcon : AdultIcon"
+                      [size]="12"
+                    ></lucide-icon>
+                    <span class="badge-text">{{ typeKeys[member.type] | translate }}</span>
+                  </span>
+                }
+                @if (member.gender && member.gender !== 'other') {
+                  <span class="badge gender" [class.female]="member.gender === 'female'">
+                    <lucide-icon
+                      [img]="member.gender === 'female' ? FemaleIcon : MaleIcon"
+                      [size]="12"
+                    ></lucide-icon>
+                    <span class="badge-text">{{ genderKeys[member.gender] | translate }}</span>
+                  </span>
+                }
+              </div>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>

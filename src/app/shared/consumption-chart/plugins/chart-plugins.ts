@@ -1,4 +1,5 @@
 import { Chart } from 'chart.js';
+import { chartZoomPanPlugin } from './chart-zoom-pan.plugin';
 import {
   AppChartDataset,
   DynamicHeatingRecord,
@@ -14,6 +15,37 @@ export interface SummerSunPeriod {
   isPrediction?: boolean;
 }
 
+const historicalPeriodsCache = new WeakMap<
+  (DynamicHeatingRecord | { date: Date })[],
+  SummerSunPeriod[]
+>();
+
+const yearChangesCache = new WeakMap<{ date: Date }[], { index: number; year: number }[]>();
+
+function getRecordYear(record: { date: Date }): number {
+  const d = record.date;
+  return d instanceof Date ? d.getFullYear() : new Date(d).getFullYear();
+}
+
+function findYearChanges(records: { date: Date }[]): { index: number; year: number }[] {
+  const cached = yearChangesCache.get(records);
+  if (cached) return cached;
+
+  const yearChanges: { index: number; year: number }[] = [];
+  let prevYear = getRecordYear(records[0]);
+
+  for (let i = 1; i < records.length; i++) {
+    const currYear = getRecordYear(records[i]);
+    if (currYear > prevYear) {
+      yearChanges.push({ index: i, year: currYear });
+    }
+    prevYear = currYear;
+  }
+
+  yearChangesCache.set(records, yearChanges);
+  return yearChanges;
+}
+
 function getHeatingRecordTotal(record: DynamicHeatingRecord | { date: Date }): number {
   if ('rooms' in record && typeof record.rooms === 'object') {
     return calculateDynamicHeatingTotal(record as DynamicHeatingRecord);
@@ -24,11 +56,17 @@ function getHeatingRecordTotal(record: DynamicHeatingRecord | { date: Date }): n
 function findHistoricalPeriods(
   records: (DynamicHeatingRecord | { date: Date })[],
 ): SummerSunPeriod[] {
+  const cached = historicalPeriodsCache.get(records);
+  if (cached) return cached;
+
   const historicalPeriods: SummerSunPeriod[] = [];
   let histPeriodStart: number | null = null;
+  let prevTotal = getHeatingRecordTotal(records[0]);
 
   for (let i = 1; i < records.length; i++) {
-    const isFlat = getHeatingRecordTotal(records[i]) === getHeatingRecordTotal(records[i - 1]);
+    const currTotal = getHeatingRecordTotal(records[i]);
+    const isFlat = currTotal === prevTotal;
+    prevTotal = currTotal;
 
     if (isFlat && histPeriodStart === null) {
       histPeriodStart = i - 1;
@@ -50,24 +88,32 @@ function findHistoricalPeriods(
     });
   }
 
+  historicalPeriodsCache.set(records, historicalPeriods);
   return historicalPeriods;
 }
 
 function getActivePredictionDatasets(chart: Chart): AppChartDataset[] {
   const datasets = (chart.data?.datasets || []) as AppChartDataset[];
-  const predDatasets = datasets.filter(
-    (ds) =>
+  const predDatasets: AppChartDataset[] = [];
+  const visible: AppChartDataset[] = [];
+  const canCheckVisibility = typeof chart.isDatasetVisible === 'function';
+
+  for (let i = 0; i < datasets.length; i++) {
+    const ds = datasets[i];
+    if (
       Boolean(ds.data) &&
       ds.borderDash?.[0] === 4 &&
       ds.borderDash?.[1] === 4 &&
-      !ds.isPredictionExtension,
-  );
-  if (predDatasets.length === 0) return [];
+      !ds.isPredictionExtension
+    ) {
+      predDatasets.push(ds);
+      if (!canCheckVisibility || chart.isDatasetVisible(i)) {
+        visible.push(ds);
+      }
+    }
+  }
 
-  const visible = predDatasets.filter((ds) => {
-    const dsIdx = (chart.data?.datasets || []).indexOf(ds);
-    return typeof chart.isDatasetVisible === 'function' ? chart.isDatasetVisible(dsIdx) : true;
-  });
+  if (predDatasets.length === 0) return [];
   return visible.length > 0 ? visible : predDatasets;
 }
 
@@ -107,6 +153,81 @@ function findPredictedPeriods(chart: Chart, historyLength: number): SummerSunPer
   return predictedPeriods;
 }
 
+const VECTOR_SUN_RAY_COUNT = 8;
+const VECTOR_SUN_CORE_RADIUS = 3.8;
+const VECTOR_SUN_RAY_INNER = 6.2;
+const VECTOR_SUN_RAY_OUTER = 8.4;
+
+const VECTOR_STAR_POINTS = 5;
+const VECTOR_STAR_OUTER_RADIUS = 6.5;
+const VECTOR_STAR_INNER_RADIUS = 2.9;
+
+/**
+ * Draws a crisp vector sun emblem on Canvas 2D instead of a Unicode text glyph.
+ */
+function drawVectorSun(ctx: CanvasRenderingContext2D, cx: number, cy: number, color: string): void {
+  ctx.setLineDash([]);
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 1.65;
+  ctx.lineCap = 'round';
+
+  // Soft tinted core fill
+  ctx.globalAlpha = 0.2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, VECTOR_SUN_CORE_RADIUS, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Crisp core outline
+  ctx.globalAlpha = 1;
+  ctx.beginPath();
+  ctx.arc(cx, cy, VECTOR_SUN_CORE_RADIUS, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // 8 symmetric rounded rays
+  for (let i = 0; i < VECTOR_SUN_RAY_COUNT; i++) {
+    const angle = (i * Math.PI * 2) / VECTOR_SUN_RAY_COUNT;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    ctx.beginPath();
+    ctx.moveTo(cx + cos * VECTOR_SUN_RAY_INNER, cy + sin * VECTOR_SUN_RAY_INNER);
+    ctx.lineTo(cx + cos * VECTOR_SUN_RAY_OUTER, cy + sin * VECTOR_SUN_RAY_OUTER);
+    ctx.stroke();
+  }
+}
+
+/**
+ * Draws a crisp vector 5-point star marker on Canvas 2D for year boundaries.
+ */
+function drawVectorStar(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  fillColor: string,
+  strokeColor: string,
+): void {
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  for (let i = 0; i < VECTOR_STAR_POINTS * 2; i++) {
+    const radius = i % 2 === 0 ? VECTOR_STAR_OUTER_RADIUS : VECTOR_STAR_INNER_RADIUS;
+    const angle = (i * Math.PI) / VECTOR_STAR_POINTS - Math.PI / 2;
+    const px = cx + Math.cos(angle) * radius;
+    const py = cy + Math.sin(angle) * radius;
+    if (i === 0) {
+      ctx.moveTo(px, py);
+    } else {
+      ctx.lineTo(px, py);
+    }
+  }
+  ctx.closePath();
+  ctx.fillStyle = fillColor;
+  ctx.fill();
+  ctx.strokeStyle = strokeColor;
+  ctx.lineWidth = 1.15;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+}
+
 function drawHistoricalPeriod(
   ctx: CanvasRenderingContext2D,
   xScale: { getPixelForValue: (val: number) => number },
@@ -140,12 +261,7 @@ function drawHistoricalPeriod(
   const centerX = (xStart + xEnd) / 2;
   const centerY = chartArea.top + 20;
 
-  ctx.setLineDash([]);
-  ctx.fillStyle = '#FFA500';
-  ctx.font = 'bold 20px Arial';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('☼', centerX, centerY);
+  drawVectorSun(ctx, centerX, centerY, '#D97706');
 
   ctx.restore();
 }
@@ -194,12 +310,7 @@ function drawPredictedPeriod(
   const centerX = (xStart + xEnd) / 2;
   const centerY = chartArea.top + 20;
 
-  ctx.setLineDash([]);
-  ctx.fillStyle = '#EA580C';
-  ctx.font = 'bold 20px Arial';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('☼', centerX, centerY);
+  drawVectorSun(ctx, centerX, centerY, '#EA580C');
 
   ctx.restore();
 }
@@ -266,12 +377,7 @@ function drawMergedPeriod(
   const centerX = (xStart + xEnd) / 2;
   const centerY = chartArea.top + 20;
 
-  ctx.setLineDash([]);
-  ctx.fillStyle = '#F59E0B';
-  ctx.font = 'bold 20px Arial';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('☼', centerX, centerY);
+  drawVectorSun(ctx, centerX, centerY, '#F59E0B');
 
   ctx.restore();
 }
@@ -341,20 +447,12 @@ export const newYearMarkerPlugin = {
 
     if (!xScale || !chartArea || records.length < 2) return;
 
-    // Find indices where year changes
-    const yearChanges: number[] = [];
-    for (let i = 1; i < records.length; i++) {
-      const prevYear = new Date(records[i - 1].date).getFullYear();
-      const currYear = new Date(records[i].date).getFullYear();
-      if (currYear > prevYear) {
-        yearChanges.push(i);
-      }
-    }
+    // Find indices where year changes (cached per records array reference)
+    const yearChanges = findYearChanges(records);
 
     // Draw marker for each year change
-    yearChanges.forEach((index) => {
+    yearChanges.forEach(({ index, year }) => {
       const x = xScale.getPixelForValue(index);
-      const year = new Date(records[index].date).getFullYear();
 
       ctx.save();
 
@@ -388,13 +486,35 @@ export const newYearMarkerPlugin = {
       ctx.textBaseline = 'middle';
       ctx.fillText(label, x, boxY + boxHeight / 2);
 
-      // Draw star icon at top
-      ctx.fillStyle = '#FFD700'; // Gold
-      ctx.font = 'bold 16px Arial';
-      ctx.fillText('★', x, chartArea.top + 12);
+      // Draw vector star marker at top
+      drawVectorStar(ctx, x, chartArea.top + 12, '#F59E0B', '#B45309');
 
       ctx.restore();
     });
+  },
+};
+
+export const crosshairGuidePlugin = {
+  id: 'crosshairGuide',
+  afterDatasetsDraw: (chart: Chart): void => {
+    const activeElements = chart.getActiveElements?.();
+    if (!activeElements || activeElements.length === 0) return;
+
+    const { ctx, chartArea } = chart;
+    if (!ctx || !chartArea) return;
+
+    const x = activeElements[0].element?.x;
+    if (typeof x !== 'number' || x < chartArea.left || x > chartArea.right) return;
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(x, chartArea.top);
+    ctx.lineTo(x, chartArea.bottom);
+    ctx.stroke();
+    ctx.restore();
   },
 };
 
@@ -405,4 +525,6 @@ export const newYearMarkerPlugin = {
 export function registerChartPlugins(): void {
   Chart.register(summerSunPlugin);
   Chart.register(newYearMarkerPlugin);
+  Chart.register(crosshairGuidePlugin);
+  Chart.register(chartZoomPanPlugin);
 }

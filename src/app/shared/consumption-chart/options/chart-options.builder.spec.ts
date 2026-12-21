@@ -3,6 +3,7 @@ import {
   buildChartOptions,
   ChartOptionsBuilderDeps,
   escapeRegExp,
+  formatCompactAxisTick,
   replaceLabelWithIcon,
 } from './chart-options.builder';
 import { LanguageService } from '../../../services/language.service';
@@ -212,9 +213,11 @@ describe('legend filter', () => {
 describe('legend click handler', () => {
   const TRANSLATIONS = {
     'CHART.CONSUMPTION_PREDICTION': 'Prediction',
+    'CHART.PAST_FORECAST': 'Past Forecast',
     'CHART.TRENDLINE': 'Trendline',
     'CHART.COUNTRY_AVERAGE': 'Average',
     'CHART.TOTAL_WEEKLY_CONSUMPTION': 'Weekly Total View',
+    'CHART.INCREMENTAL_CONSUMPTION': 'Daily Average Consumption',
     'PREDICTIONS.MIN': 'Min',
     'PREDICTIONS.MAX': 'Max',
   };
@@ -275,46 +278,60 @@ describe('legend click handler', () => {
     });
   });
 
-  describe('trendline/average sync — total view', () => {
-    it('should toggle standalone trendline and average datasets when total series is clicked', () => {
+  describe('independent legend toggling & hidden trendline extension sync', () => {
+    it('should toggle only the clicked total series without affecting trendline or average overlays', () => {
       const handler = getHandler();
       const datasets = [
         { label: 'Weekly Total View' },
         { label: 'Trendline' },
+        { label: 'Trendline', isPredictionExtension: true },
         { label: 'Average' },
-        { label: 'Kitchen Warm' },
       ];
       const chart = makeChart(datasets);
       chart.isDatasetVisible.mockReturnValue(true);
 
       handler?.({}, { datasetIndex: 0 }, { chart });
 
-      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
-      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(2, false);
-      expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(3, expect.anything());
+      expect(chart.setDatasetVisibility).toHaveBeenCalledTimes(1);
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(0, false);
     });
-  });
 
-  describe('trendline/average sync — category view', () => {
-    it('should toggle category trendline when category series is clicked', () => {
+    it('should toggle only Daily Average Consumption when total incremental series is clicked', () => {
       const handler = getHandler();
       const datasets = [
-        { label: 'Kitchen Total' },
-        { label: 'Kitchen Trendline' },
-        { label: 'Kitchen Average' },
-        { label: 'Bathroom Trendline' },
+        { label: 'Daily Average Consumption' },
+        { label: 'Trendline' },
+        { label: 'Trendline', isPredictionExtension: true },
+        { label: 'Average' },
+        { label: 'Prediction' },
       ];
       const chart = makeChart(datasets);
       chart.isDatasetVisible.mockReturnValue(true);
 
       handler?.({}, { datasetIndex: 0 }, { chart });
 
-      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
-      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(2, false);
-      expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(3, expect.anything());
+      expect(chart.setDatasetVisibility).toHaveBeenCalledTimes(1);
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(0, false);
     });
 
-    it('should not sync related datasets when a trendline itself is clicked', () => {
+    it('should toggle only the clicked category series without hiding its trendline or average', () => {
+      const handler = getHandler();
+      const datasets = [
+        { label: 'Living Room (Daily Average Consumption)', categoryId: 'room-1' },
+        { label: 'Living Room Trendline', trendlineFor: 'room-1' },
+        { label: 'Living Room Trendline', isPredictionExtension: true, trendlineFor: 'room-1' },
+        { label: 'Kitchen Average' },
+      ];
+      const chart = makeChart(datasets);
+      chart.isDatasetVisible.mockReturnValue(true);
+
+      handler?.({}, { datasetIndex: 0 }, { chart });
+
+      expect(chart.setDatasetVisibility).toHaveBeenCalledTimes(1);
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(0, false);
+    });
+
+    it('should not toggle parent data series when a trendline itself is clicked', () => {
       const handler = getHandler();
       const datasets = [{ label: 'Kitchen Total' }, { label: 'Kitchen Trendline' }];
       const chart = makeChart(datasets);
@@ -325,86 +342,87 @@ describe('legend click handler', () => {
       expect(chart.setDatasetVisibility).toHaveBeenCalledTimes(1);
       expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
     });
-  });
-});
 
-// ─── Suffix stripping in syncRelatedDatasets ──────────────────────────────────
+    it('should hide and show the future trendline extension when total trendline is toggled', () => {
+      const handler = getHandler();
+      const datasets = [
+        { label: 'Daily Average Consumption' },
+        { label: 'Trendline' },
+        { label: 'Trendline', isPredictionExtension: true },
+        { label: 'Kitchen Trendline', isPredictionExtension: true, trendlineFor: 'kitchen' },
+      ];
+      const chart = makeChart(datasets);
+      chart.isDatasetVisible.mockReturnValue(true);
 
-describe('category suffix stripping (syncRelatedDatasets)', () => {
-  const TRANSLATIONS = {
-    'CHART.CONSUMPTION_PREDICTION': 'Prediction',
-    'CHART.TRENDLINE': 'Trendline',
-    'CHART.COUNTRY_AVERAGE': 'Average',
-    'CHART.TOTAL_WEEKLY_CONSUMPTION': 'Total weekly consumption',
-    'PREDICTIONS.MIN': 'Min',
-    'PREDICTIONS.MAX': 'Max',
-  };
+      handler?.({}, { datasetIndex: 1 }, { chart });
 
-  const clickAndCapture = (clickedLabel: string, allDatasets: { label: string }[]) => {
-    const langService = makeLangService(TRANSLATIONS);
-    const options = buildChartOptions({
-      languageService: langService,
-      chartType: 'water',
-      getData: () => [],
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(2, false);
+      expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(0, expect.anything());
+      expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(3, expect.anything());
+
+      chart.setDatasetVisibility.mockClear();
+      chart.isDatasetVisible.mockReturnValue(false);
+
+      handler?.({}, { datasetIndex: 1 }, { chart });
+
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, true);
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(2, true);
     });
-    const handler = (options?.plugins as CustomChartPluginOptions)?.legend?.onClick;
 
-    const chart = makeChart(allDatasets);
-    chart.isDatasetVisible.mockReturnValue(true);
+    it('should hide only the matching category future trendline extension when a category trendline is deselected', () => {
+      const handler = getHandler();
+      const datasets = [
+        { label: 'Kitchen Warm (Daily Average Consumption)', categoryId: 'kitchenWarm' },
+        { label: 'Kitchen Warm Trendline', trendlineFor: 'kitchenWarm' },
+        {
+          label: 'Kitchen Warm Trendline',
+          isPredictionExtension: true,
+          trendlineFor: 'kitchenWarm',
+        },
+        { label: 'Bathroom Warm Trendline', trendlineFor: 'bathroomWarm' },
+        {
+          label: 'Bathroom Warm Trendline',
+          isPredictionExtension: true,
+          trendlineFor: 'bathroomWarm',
+        },
+      ];
+      const chart = makeChart(datasets);
+      chart.isDatasetVisible.mockReturnValue(true);
 
-    const clickedIndex = allDatasets.findIndex((d) => d.label === clickedLabel);
-    handler?.({}, { datasetIndex: clickedIndex }, { chart });
-    return chart;
-  };
+      handler?.({}, { datasetIndex: 1 }, { chart });
 
-  it('should strip " Total" suffix and sync trendline', () => {
-    const chart = clickAndCapture('Kitchen Total', [
-      { label: 'Kitchen Total' },
-      { label: 'Kitchen Trendline' },
-      { label: 'Bathroom Trendline' },
-    ]);
-    expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
-    expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(2, expect.anything());
-  });
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(2, false);
+      expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(0, expect.anything());
+      expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(3, expect.anything());
+      expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(4, expect.anything());
+    });
 
-  it('should strip " Gesamt" suffix and sync trendline', () => {
-    const chart = clickAndCapture('Küche Gesamt', [
-      { label: 'Küche Gesamt' },
-      { label: 'Küche Trendline' },
-      { label: 'Bad Trendline' },
-    ]);
-    expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
-    expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(2, expect.anything());
-  });
+    it('should not toggle category trendline when clicking a category prediction line', () => {
+      const handler = getHandler();
+      const datasets = [
+        { label: 'Kitchen Warm - Prediction', categoryId: 'kitchenWarm' },
+        { label: 'Min', categoryId: 'kitchenWarm' },
+        { label: 'Max', categoryId: 'kitchenWarm' },
+        { label: 'Kitchen Warm Trendline', trendlineFor: 'kitchenWarm' },
+        {
+          label: 'Kitchen Warm Trendline',
+          isPredictionExtension: true,
+          trendlineFor: 'kitchenWarm',
+        },
+      ];
+      const chart = makeChart(datasets);
+      chart.isDatasetVisible.mockReturnValue(true);
 
-  it('should use the full label as category for " Warm" detailed-view datasets', () => {
-    const chart = clickAndCapture('Kitchen Warm', [
-      { label: 'Kitchen Warm' },
-      { label: 'Kitchen Warm Trendline' },
-      { label: 'Bathroom Warm Trendline' },
-    ]);
-    expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
-    expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(2, expect.anything());
-  });
+      handler?.({}, { datasetIndex: 0 }, { chart });
 
-  it('should use the full label as category for " Kalt" detailed-view datasets', () => {
-    const chart = clickAndCapture('Kitchen Kalt', [
-      { label: 'Kitchen Kalt' },
-      { label: 'Kitchen Kalt Trendline' },
-      { label: 'Bathroom Kalt Trendline' },
-    ]);
-    expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
-    expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(2, expect.anything());
-  });
-
-  it('should use the full label as category for " Cold" detailed-view datasets', () => {
-    const chart = clickAndCapture('Kitchen Cold', [
-      { label: 'Kitchen Cold' },
-      { label: 'Kitchen Cold Trendline' },
-      { label: 'Bathroom Cold Trendline' },
-    ]);
-    expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
-    expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(2, expect.anything());
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(0, false);
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(1, false);
+      expect(chart.setDatasetVisibility).toHaveBeenCalledWith(2, false);
+      expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(3, expect.anything());
+      expect(chart.setDatasetVisibility).not.toHaveBeenCalledWith(4, expect.anything());
+    });
   });
 });
 
@@ -635,46 +653,46 @@ describe('escapeRegExp', () => {
 
 describe('replaceLabelWithIcon', () => {
   it('should return text unchanged when label is empty', () => {
-    expect(replaceLabelWithIcon('Livingroom - Trendline', '', '📈')).toBe('Livingroom - Trendline');
+    expect(replaceLabelWithIcon('Livingroom - Trendline', '', '→')).toBe('Livingroom - Trendline');
   });
 
   it('should return text unchanged when label is not found in text', () => {
-    expect(replaceLabelWithIcon('Livingroom', 'Trendline', '📈')).toBe('Livingroom');
+    expect(replaceLabelWithIcon('Livingroom', 'Trendline', '→')).toBe('Livingroom');
   });
 
   it('should replace standalone label with icon', () => {
     expect(
-      replaceLabelWithIcon('Daily Average Consumption', 'Daily Average Consumption', '📅'),
-    ).toBe('📅');
+      replaceLabelWithIcon('Daily Average Consumption', 'Daily Average Consumption', 'Δ'),
+    ).toBe('Δ');
   });
 
   it.each([
     {
       input: 'Livingroom - Trendline',
       label: 'Trendline',
-      icon: '📈',
-      expected: 'Livingroom 📈',
+      icon: '→',
+      expected: 'Livingroom →',
       desc: '" - Label" suffix',
     },
     {
       input: 'Livingroom (Daily Average Consumption)',
       label: 'Daily Average Consumption',
-      icon: '📅',
-      expected: 'Livingroom 📅',
+      icon: 'Δ',
+      expected: 'Livingroom Δ',
       desc: '" (Label)" suffix',
     },
     {
       input: 'Livingroom — Trendline',
       label: 'Trendline',
-      icon: '📈',
-      expected: 'Livingroom 📈',
+      icon: '→',
+      expected: 'Livingroom →',
       desc: 'em-dash separator',
     },
     {
       input: 'Livingroom – Trendline',
       label: 'Trendline',
-      icon: '📈',
-      expected: 'Livingroom 📈',
+      icon: '→',
+      expected: 'Livingroom →',
       desc: 'en-dash separator',
     },
   ])('should replace $desc with icon', ({ input, label, icon, expected }) => {
@@ -682,42 +700,40 @@ describe('replaceLabelWithIcon', () => {
   });
 
   it('should be case-insensitive', () => {
-    expect(replaceLabelWithIcon('Livingroom - TRENDLINE', 'Trendline', '📈')).toBe('Livingroom 📈');
+    expect(replaceLabelWithIcon('Livingroom - TRENDLINE', 'Trendline', '→')).toBe('Livingroom →');
   });
 
   it('should handle labels with special regex characters', () => {
-    const result = replaceLabelWithIcon('Kitchen (avg.)', '(avg.)', '📊');
+    const result = replaceLabelWithIcon('Kitchen (avg.)', '(avg.)', 'Ø');
     expect(result).toContain('Kitchen');
-    expect(result).toContain('📊');
+    expect(result).toContain('Ø');
     expect(result).not.toContain('(avg.)');
   });
 
   it('should not leave trailing whitespace after replacement', () => {
-    const result = replaceLabelWithIcon('Livingroom - Trendline', 'Trendline', '📈');
+    const result = replaceLabelWithIcon('Livingroom - Trendline', 'Trendline', '→');
     expect(result).not.toMatch(/\s$/);
   });
 
   it('should not leave double spaces after replacement', () => {
-    const result = replaceLabelWithIcon('Livingroom - Trendline', 'Trendline', '📈');
+    const result = replaceLabelWithIcon('Livingroom - Trendline', 'Trendline', '→');
     expect(result).not.toContain('  ');
   });
 
   it('should handle square and full-width brackets', () => {
-    expect(replaceLabelWithIcon('Livingroom [Trendline]', 'Trendline', '📈')).toBe('Livingroom 📈');
-    expect(replaceLabelWithIcon('Livingroom （Trendline）', 'Trendline', '📈')).toBe(
-      'Livingroom 📈',
-    );
+    expect(replaceLabelWithIcon('Livingroom [Trendline]', 'Trendline', '→')).toBe('Livingroom →');
+    expect(replaceLabelWithIcon('Livingroom （Trendline）', 'Trendline', '→')).toBe('Livingroom →');
   });
 
   it('should not swallow outer parentheses when replacing a dash-prefixed label', () => {
-    expect(replaceLabelWithIcon('(Livingroom - Trendline)', 'Trendline', '📈')).toBe(
-      '(Livingroom 📈)',
+    expect(replaceLabelWithIcon('(Livingroom - Trendline)', 'Trendline', '→')).toBe(
+      '(Livingroom →)',
     );
   });
 
   it('should normalize consecutive whitespace in results', () => {
-    expect(replaceLabelWithIcon('Livingroom   -   Trendline', 'Trendline', '📈')).toBe(
-      'Livingroom 📈',
+    expect(replaceLabelWithIcon('Livingroom   -   Trendline', 'Trendline', '→')).toBe(
+      'Livingroom →',
     );
   });
 });
@@ -806,11 +822,11 @@ describe('buildGenerateLabels', () => {
       expectedSubstrings: { index: number; contains: string }[],
     ) => {
       const replacements: [string, string][] = [
-        [TRANSLATIONS['CHART.CONSUMPTION_PREDICTION'], '🔮'],
-        [TRANSLATIONS['CHART.TRENDLINE'], '📈'],
-        [TRANSLATIONS['CHART.COUNTRY_AVERAGE'], '🌐'],
-        [TRANSLATIONS['CHART.PAST_FORECAST'], '🎯'],
-        [TRANSLATIONS['CHART.INCREMENTAL_CONSUMPTION'], '📅'],
+        [TRANSLATIONS['CHART.CONSUMPTION_PREDICTION'], '~'],
+        [TRANSLATIONS['CHART.TRENDLINE'], '→'],
+        [TRANSLATIONS['CHART.COUNTRY_AVERAGE'], 'Ø'],
+        [TRANSLATIONS['CHART.PAST_FORECAST'], '◎'],
+        [TRANSLATIONS['CHART.INCREMENTAL_CONSUMPTION'], 'Δ'],
         [TRANSLATIONS['CHART.TOTAL_WEEKLY_CONSUMPTION'], '∑'],
         [TRANSLATIONS['CHART.TOTAL_CONSUMPTION'], '∑'],
       ];
@@ -827,24 +843,24 @@ describe('buildGenerateLabels', () => {
       }
     };
 
-    it('should replace "Daily Average Consumption" suffix with 📅', () => {
-      runMobileTest(['Livingroom (Daily Average Consumption)'], [{ index: 0, contains: '📅' }]);
+    it('should replace "Daily Average Consumption" suffix with Δ', () => {
+      runMobileTest(['Livingroom (Daily Average Consumption)'], [{ index: 0, contains: 'Δ' }]);
     });
 
-    it('should replace "Trendline" suffix with 📈', () => {
-      runMobileTest(['Livingroom - Trendline'], [{ index: 0, contains: '📈' }]);
+    it('should replace "Trendline" suffix with →', () => {
+      runMobileTest(['Livingroom - Trendline'], [{ index: 0, contains: '→' }]);
     });
 
-    it('should replace "Country Average" suffix with 🌐', () => {
-      runMobileTest(['Livingroom - Country Average'], [{ index: 0, contains: '🌐' }]);
+    it('should replace "Country Average" suffix with Ø', () => {
+      runMobileTest(['Livingroom - Country Average'], [{ index: 0, contains: 'Ø' }]);
     });
 
-    it('should replace "Consumption prediction" suffix with 🔮', () => {
-      runMobileTest(['Livingroom - Consumption prediction'], [{ index: 0, contains: '🔮' }]);
+    it('should replace "Consumption prediction" suffix with ~', () => {
+      runMobileTest(['Livingroom - Consumption prediction'], [{ index: 0, contains: '~' }]);
     });
 
-    it('should replace "Past Forecast" suffix with 🎯', () => {
-      runMobileTest(['Livingroom - Past Forecast'], [{ index: 0, contains: '🎯' }]);
+    it('should replace "Past Forecast" suffix with ◎', () => {
+      runMobileTest(['Livingroom - Past Forecast'], [{ index: 0, contains: '◎' }]);
     });
 
     it('should replace "Total Cumulative Meter Reading" standalone label with ∑', () => {
@@ -863,7 +879,7 @@ describe('buildGenerateLabels', () => {
       const replaced = replaceLabelWithIcon(
         'Livingroom - Daily Average Consumption',
         TRANSLATIONS['CHART.INCREMENTAL_CONSUMPTION'],
-        '📅',
+        'Δ',
       );
       expect(replaced).not.toMatch(/\s$/);
     });
@@ -872,11 +888,54 @@ describe('buildGenerateLabels', () => {
       runMobileTest(
         ['Livingroom - Trendline', 'Kitchen (Daily Average Consumption)', 'Bathroom'],
         [
-          { index: 0, contains: '📈' },
-          { index: 1, contains: '📅' },
+          { index: 0, contains: '→' },
+          { index: 1, contains: 'Δ' },
           { index: 2, contains: 'Bathroom' },
         ],
       );
+    });
+  });
+
+  describe('mobile layout and compact axis ticks', () => {
+    afterEach(() => {
+      Object.defineProperty(window, 'innerWidth', {
+        value: 1024,
+        writable: true,
+        configurable: true,
+      });
+    });
+
+    it('should format compact axis ticks cleanly', () => {
+      expect(formatCompactAxisTick(450)).toBe('450');
+      expect(formatCompactAxisTick(1500)).toBe('1.5k');
+      expect(formatCompactAxisTick(1200000)).toBe('1.2M');
+    });
+
+    it('should configure index scrubbing and hide axis titles on mobile viewports', () => {
+      Object.defineProperty(window, 'innerWidth', {
+        value: 390,
+        writable: true,
+        configurable: true,
+      });
+
+      const options = buildChartOptions({
+        languageService: makeLangService({ 'CHART.AXIS_LITERS': 'L', 'CHART.AXIS_DATE': 'Date' }),
+        chartType: 'water',
+        getData: () => [],
+      });
+
+      expect(options?.interaction).toEqual({ mode: 'index', intersect: false });
+      const scales = options?.scales as {
+        x?: { title?: { display?: boolean }; ticks?: { maxRotation?: number } };
+        y?: {
+          title?: { display?: boolean };
+          ticks?: { callback?: (v: number) => string };
+        };
+      };
+      expect(scales.x?.title?.display).toBe(false);
+      expect(scales.x?.ticks?.maxRotation).toBe(0);
+      expect(scales.y?.title?.display).toBe(false);
+      expect(scales.y?.ticks?.callback?.(2500)).toBe('2.5k');
     });
   });
 });

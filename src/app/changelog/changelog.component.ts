@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '../pipes/translate.pipe';
 import {
   LucideAngularModule,
@@ -10,6 +10,9 @@ import {
   Brain,
   Zap,
   ShieldCheck,
+  TrendingUp,
+  Gauge,
+  MessageSquareHeart,
   LucideIconData,
 } from 'lucide-angular';
 
@@ -19,6 +22,7 @@ interface ChangelogEntry {
   descKey: string;
   icon: LucideIconData;
   colorClass: string;
+  isUserRequest?: boolean;
 }
 
 @Component({
@@ -27,10 +31,12 @@ interface ChangelogEntry {
   imports: [TranslatePipe, LucideAngularModule],
   templateUrl: './changelog.component.html',
   styleUrl: './changelog.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChangelogComponent {
   readonly HistoryIcon = History;
   readonly CheckCircleIcon = CircleCheck;
+  readonly UserRequestIcon = MessageSquareHeart;
 
   readonly versions: { version: string; labelKey: string; entries: ChangelogEntry[] }[] = [
     {
@@ -50,6 +56,21 @@ export class ChangelogComponent {
           descKey: 'RELEASE_PLAN.FEATURE_6_DESC',
           icon: ShieldCheck,
           colorClass: 'enhancement-feature',
+        },
+        {
+          id: 7,
+          titleKey: 'RELEASE_PLAN.FEATURE_7_TITLE',
+          descKey: 'RELEASE_PLAN.FEATURE_7_DESC',
+          icon: TrendingUp,
+          colorClass: 'prediction-feature',
+        },
+        {
+          id: 8,
+          titleKey: 'RELEASE_PLAN.FEATURE_15_TITLE',
+          descKey: 'RELEASE_PLAN.FEATURE_15_DESC',
+          icon: Gauge,
+          colorClass: 'new-feature',
+          isUserRequest: true,
         },
       ],
     },

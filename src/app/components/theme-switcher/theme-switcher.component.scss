@@ -1,0 +1,226 @@
+:host {
+  display: inline-flex;
+}
+
+.theme-switcher-container {
+  display: inline-flex;
+  position: relative;
+}
+
+.dropdown {
+  position: relative;
+  display: inline-flex;
+}
+
+lucide-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  height: 34px;
+  padding: 0 0.62rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-family: inherit;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--bg-tertiary);
+      border-color: var(--border-color);
+    }
+  }
+
+  @media (max-width: 768px) {
+    height: 38px;
+    padding: 0 0.68rem;
+  }
+
+  .trigger-icon {
+    width: 16px;
+    height: 16px;
+    pointer-events: none;
+  }
+
+  &.theme-trigger--light .trigger-icon {
+    color: #d97706;
+  }
+
+  &.theme-trigger--sand .trigger-icon {
+    color: #b84314;
+  }
+
+  &.theme-trigger--dark .trigger-icon {
+    color: #93c5fd;
+  }
+
+  &.theme-trigger--system .trigger-icon {
+    color: var(--text-secondary);
+  }
+
+  .chevron {
+    width: 13px;
+    height: 13px;
+    transition: transform 0.2s ease;
+    color: var(--text-muted);
+    pointer-events: none;
+
+    &.open {
+      transform: rotate(180deg);
+    }
+  }
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  min-width: 172px;
+  background: var(--card-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 0.35rem;
+  box-shadow: var(--shadow-lg);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.15rem;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px) scale(0.98);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0.18s ease;
+  pointer-events: none;
+
+  &.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    pointer-events: all;
+  }
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.52rem 0.72rem;
+  border: none;
+  background: transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.85rem;
+  line-height: 1.25;
+  text-align: left;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+  }
+
+  &.active {
+    background: var(--primary-light-bg);
+    color: var(--theme-primary);
+    font-weight: 500;
+  }
+
+  &.theme-option--light .theme-item-icon {
+    color: #d97706;
+  }
+
+  &.theme-option--sand .theme-item-icon {
+    color: #b84314;
+  }
+
+  &.theme-option--dark .theme-item-icon {
+    color: #60a5fa;
+  }
+}
+
+.theme-option-main {
+  display: flex;
+  align-items: center;
+  gap: 0.52rem;
+  min-width: 0;
+}
+
+.theme-swatch {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  flex-shrink: 0;
+
+  &--light {
+    background: #ffffff;
+  }
+
+  &--sand {
+    background: #e5d8c3;
+  }
+
+  &--dark {
+    background: #22252d;
+  }
+
+  &--system {
+    background: #ffffff;
+    box-shadow: inset 5px 0 0 #22252d;
+  }
+}
+
+.theme-item-icon {
+  width: 15px;
+  height: 15px;
+  color: var(--text-muted);
+}
+
+.theme-name {
+  display: block;
+  font-size: inherit;
+  line-height: inherit;
+  white-space: nowrap;
+}
+
+.check-icon {
+  width: 15px;
+  height: 15px;
+  color: var(--theme-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropdown-trigger,
+  .dropdown-trigger .chevron,
+  .dropdown-menu,
+  .dropdown-item {
+    transition: none;
+  }
+}

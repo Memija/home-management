@@ -24,7 +24,7 @@
 
 # Content Security Policy (CSP) Framework Requirements
 # - Missing directives without fallback (base-uri, form-action, frame-ancestors, object-src) resolved in firebase.json.
-# - script-src 'unsafe-eval' removed from firebase.json.
+# - script-src 'unsafe-eval' removed from firebase.json; replaced with 'wasm-unsafe-eval' for client-side Tesseract.js WASM OCR (JS eval() remains blocked).
 # - style-src 'unsafe-inline' is required by Angular's emulated component style encapsulation on static hosting.
 # - script-src 'unsafe-inline' is required by Firebase Auth popup authentication lifecycle.
-10055	IGNORE	(Content Security Policy (CSP) Header - Angular emulated style encapsulation and Firebase Auth popup requirements)
+10055	IGNORE	(Content Security Policy (CSP) Header - Angular emulated style encapsulation, Firebase Auth popup, and Tesseract.js WASM requirements)

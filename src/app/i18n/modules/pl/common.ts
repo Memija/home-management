@@ -19,6 +19,8 @@ export const common = {
     OK: 'OK',
     EXPORT_MENU: 'Menu eksportu',
     IMPORT_MENU: 'Menu importu',
+    DECREASE_VALUE: 'Zmniejsz wartość',
+    INCREASE_VALUE: 'Zwiększ wartość',
   },
   MENU: {
     HOME: 'Główna',
@@ -47,11 +49,17 @@ export const common = {
   },
   FOOTER: {
     APP_NAME: 'Zarządzanie Domem',
+    TAGLINE: 'Prywatne, lokalne monitorowanie zużycia wody, ogrzewania i energii elektrycznej.',
+    SECTION_PRODUCT: 'Produkt',
+    SECTION_PROJECT: 'Projekt',
+    SECTION_LEGAL: 'Informacje prawne',
+    NAV_LABEL: 'Nawigacja w stopce',
     SUPPORT_PROJECT: 'Wesprzyj ten Projekt',
+    BENCHMARKS: 'Średnie Krajowe',
     CHANGELOG: 'Zmiany',
     RELEASE_PLAN: 'Nadchodzące Funkcje',
     CONTRIBUTE: 'Współpracuj',
-    PRIVACY_POLICY: 'Polityka Prywatności',
+    PRIVACY_POLICY: 'Prywatność i informacje prawne',
     VERSION: 'Wersja {{version}}',
   },
   CHANGELOG: {
@@ -62,6 +70,7 @@ export const common = {
     V1_2_0_LABEL: 'Wersja 1.2.0',
     V1_1_0_LABEL: 'Wersja 1.1.0',
     SHIPPED: 'Wydano',
+    USER_REQUEST: 'Prośba użytkownika',
   },
   RELEASE_PLAN: {
     TITLE: 'Nadchodzące Funkcje',
@@ -110,6 +119,13 @@ export const common = {
     FEATURE_13_TITLE: 'Organizer Rodzinny i Szkolny',
     FEATURE_13_DESC:
       'Organizuj harmonogramy rodzinne, plany lekcji i powtarzalne rutyny domowe w jednym miejscu. Przypisuj plany członkom rodziny, aby ułatwić codzienną koordynację.',
+    FEATURE_14_TITLE: 'Dziennik Domowy i Rodzinny',
+    FEATURE_14_DESC:
+      'Prowadź wspólny chronologiczny dziennik dla całego domu. Zapisuj codzienne chwile rodzinne i wyjazdy, dodawaj osobiste notatki przypisane do poszczególnych domowników oraz dokumentuj naprawy, remonty i serwisowanie urządzeń w jednym przejrzystym miejscu.',
+    FEATURE_15_TITLE: 'Dodatkowe własne wodomierze',
+    FEATURE_15_DESC:
+      'Śledź dodatkowe wodomierze poza kuchnią i łazienką, na przykład dla pralki w piwnicy, kranu ogrodowego lub łazienki gościnnej. Dodawaj liczniki zimnej wody, ciepłej wody lub oba typy z lokalizowanymi podpowiedziami lokalizacji, w pełni zintegrowane z wykresami, historią odczytów, prognozami oraz eksportem do Excela i PDF.',
+    CTA_TITLE: 'Pomóż nam tworzyć kolejne funkcje',
     CTA_TEXT:
       'Twoje wsparcie pomaga nam budować te funkcje szybciej. Dziękujemy za bycie częścią naszej społeczności!',
     BACK_TO_HOME: 'Powrót do strony głównej',
@@ -301,7 +317,7 @@ export const common = {
     CROP_INSTRUCTION:
       'Proszę przyciąć obraz tak, aby widoczne były tylko cyfry, co zapewni lepszą dokładność.',
     CROP_DRAG_HINT: 'Kliknij i przeciągnij, aby zaznaczyć cyfry na liczniku.',
-    CROP_SELECTED: 'Wybór gotowy — kliknij Skanuj wybór.',
+    CROP_SELECTED: 'Wybór gotowy. Kliknij Skanuj wybór.',
     SKIP_CROP: 'Użyj całego obrazu',
     SCAN_SELECTION: 'Skanuj wybór',
     SCAN_FULL: 'Skanuj cały obraz',
@@ -338,19 +354,19 @@ export const common = {
     NEXT: 'Następny sezon',
     SPRING: {
       NAME: 'Wiosna',
-      TAGLINE: 'Kwiaty kwitną, alergie szaleją 🤧',
+      TAGLINE: 'Kwiaty kwitną, alergie szaleją',
     },
     SUMMER: {
       NAME: 'Lato',
-      TAGLINE: 'Zbyt gorąco, by myśleć, idealnie, by pić 🥤',
+      TAGLINE: 'Zbyt gorąco, by myśleć, idealnie, by pić',
     },
     AUTUMN: {
       NAME: 'Jesień',
-      TAGLINE: 'Zbyt deszczowo, by wyjść, przytulnie w środku 🌧️',
+      TAGLINE: 'Zbyt deszczowo, by wyjść, przytulnie w środku',
     },
     WINTER: {
       NAME: 'Zima',
-      TAGLINE: 'Zbyt zimno, by się ruszać, czas na gorące kakao ☕',
+      TAGLINE: 'Zbyt zimno, by się ruszać, czas na gorące kakao',
     },
   },
   PREDICTIONS: {
@@ -390,7 +406,12 @@ export const common = {
     NOT_ENOUGH_DATA: 'Dodaj co najmniej 4 odczyty, aby odblokować inteligentne prognozy',
   },
   PDF: {
+    DATE: 'Data',
     GENERATED_ON: 'Utworzono dnia',
     DIFFERENCE: 'Różnica',
+    PERIOD: 'Okres',
+    READINGS: 'Odczyty',
+    TOTAL_CONSUMPTION: 'Łączne zużycie',
+    UNIT_LITERS: 'L',
   },
 };

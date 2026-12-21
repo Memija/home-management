@@ -1,0 +1,60 @@
+<div
+  class="number-input"
+  [class.compact]="compact()"
+  [class.disabled]="disabled()"
+  [class.has-value]="value() !== null"
+>
+  <input
+    #inputRef
+    type="number"
+    class="number-field"
+    inputmode="numeric"
+    [id]="inputId()"
+    [name]="inputName() || inputId()"
+    [value]="displayValue()"
+    placeholder="{{ placeholder() }}"
+    title="{{ ariaLabel() || placeholder() }}"
+    aria-label="{{ ariaLabel() || placeholder() }}"
+    [attr.min]="min()"
+    [attr.max]="max()"
+    [attr.step]="step()"
+    [disabled]="disabled()"
+    (keydown)="onKeyDown($event)"
+    (input)="onInput($event)"
+    (wheel)="onWheel($event)"
+  />
+
+  @if (unit()) {
+    <span class="number-unit" aria-hidden="true">{{ unit() }}</span>
+  }
+
+  <fieldset class="stepper">
+    <button
+      type="button"
+      class="stepper-btn stepper-btn--decrement"
+      tabindex="-1"
+      [disabled]="isDecrementDisabled()"
+      title="{{ 'ACTIONS.DECREASE_VALUE' | translate }}"
+      aria-label="{{ 'ACTIONS.DECREASE_VALUE' | translate }}"
+      (pointerdown)="onStepperPointerDown($event, -1)"
+      (pointerleave)="stopRepeat()"
+      (click)="onStepperClick($event, -1)"
+    >
+      <lucide-icon [img]="MinusIcon" [size]="compact() ? 13 : 14" [strokeWidth]="2.2"></lucide-icon>
+    </button>
+    <span class="stepper-divider" aria-hidden="true"></span>
+    <button
+      type="button"
+      class="stepper-btn stepper-btn--increment"
+      tabindex="-1"
+      [disabled]="isIncrementDisabled()"
+      title="{{ 'ACTIONS.INCREASE_VALUE' | translate }}"
+      aria-label="{{ 'ACTIONS.INCREASE_VALUE' | translate }}"
+      (pointerdown)="onStepperPointerDown($event, 1)"
+      (pointerleave)="stopRepeat()"
+      (click)="onStepperClick($event, 1)"
+    >
+      <lucide-icon [img]="PlusIcon" [size]="compact() ? 13 : 14" [strokeWidth]="2.2"></lucide-icon>
+    </button>
+  </fieldset>
+</div>

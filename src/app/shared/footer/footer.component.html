@@ -1,59 +1,172 @@
-<footer class="app-footer">
-  <div class="footer-content">
-    <a
-      routerLink="/dashboard/changelog"
-      class="changelog-link"
-      title="{{ 'FOOTER.CHANGELOG' | translate }}"
-    >
-      <lucide-icon [img]="HistoryIcon" [size]="16"></lucide-icon>
-      <span>{{ 'FOOTER.CHANGELOG' | translate }}</span>
-    </a>
-    <span class="divider">•</span>
-    <a
-      routerLink="/dashboard/release-plan"
-      class="release-plan-link"
-      title="{{ 'FOOTER.RELEASE_PLAN' | translate }}"
-    >
-      <lucide-icon [img]="RocketIcon" [size]="16"></lucide-icon>
-      <span>{{ 'FOOTER.RELEASE_PLAN' | translate }}</span>
-    </a>
-    <span class="divider">•</span>
-    <button
-      type="button"
-      class="donate-link"
-      (click)="showSupportModal = true"
-      title="{{ 'FOOTER.SUPPORT_PROJECT' | translate }}"
-    >
-      <lucide-icon [img]="HeartIcon" [size]="16"></lucide-icon>
-      <span>{{ 'FOOTER.SUPPORT_PROJECT' | translate }}</span>
-    </button>
-    <span class="divider">•</span>
-    <a
-      href="https://github.com/Memija/home-management"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="github-link"
-      title="{{ 'FOOTER.CONTRIBUTE' | translate }}"
-    >
-      <lucide-icon [img]="GithubIcon" [size]="16"></lucide-icon>
-      <span>{{ 'FOOTER.CONTRIBUTE' | translate }}</span>
-    </a>
-    <span class="divider">•</span>
-    <a
-      routerLink="/dashboard/privacy"
-      class="privacy-link"
-      title="{{ 'FOOTER.PRIVACY_POLICY' | translate }}"
-    >
-      <lucide-icon [img]="ShieldIcon" [size]="16"></lucide-icon>
-      <span>{{ 'FOOTER.PRIVACY_POLICY' | translate }}</span>
-    </a>
-    <span class="divider">•</span>
-    <span class="version" title="{{ 'FOOTER.VERSION' | translate: { version: appVersion } }}">{{
-      'FOOTER.VERSION' | translate: { version: appVersion }
-    }}</span>
-  </div>
+<footer class="app-footer" [class.app-footer--full]="variant() === 'full'">
+  @if (variant() === 'full') {
+    <div class="footer-container">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <a
+            routerLink="/"
+            class="footer-brand"
+            [attr.aria-label]="'LANDING.BRAND_LABEL' | translate"
+          >
+            <span class="footer-mark" aria-hidden="true">
+              <app-brand-icon name="mark" [size]="16" />
+            </span>
+            <span class="footer-brand-name">{{ 'FOOTER.APP_NAME' | translate }}</span>
+          </a>
+          <p class="footer-tagline">{{ 'FOOTER.TAGLINE' | translate }}</p>
+          <p class="footer-meta-note">{{ 'LANDING.BADGE' | translate }}</p>
+        </div>
+
+        <nav class="footer-col" [attr.aria-label]="'FOOTER.SECTION_PRODUCT' | translate">
+          <h2 class="footer-col-heading">{{ 'FOOTER.SECTION_PRODUCT' | translate }}</h2>
+          <ul class="footer-list">
+            <li>
+              <a routerLink="/dashboard" class="footer-link">{{
+                'LANDING.FOOTER.OPEN_APP' | translate
+              }}</a>
+            </li>
+            <li>
+              <a routerLink="/dashboard/water" class="footer-link">{{
+                'MENU.WATER' | translate
+              }}</a>
+            </li>
+            <li>
+              <a routerLink="/dashboard/heating" class="footer-link">{{
+                'MENU.HEATING' | translate
+              }}</a>
+            </li>
+            <li>
+              <a routerLink="/dashboard/electricity" class="footer-link">{{
+                'MENU.ELECTRICITY' | translate
+              }}</a>
+            </li>
+            <li>
+              <a routerLink="/dashboard/benchmarks" class="footer-link benchmarks-link">{{
+                'FOOTER.BENCHMARKS' | translate
+              }}</a>
+            </li>
+          </ul>
+        </nav>
+
+        <nav class="footer-col" [attr.aria-label]="'FOOTER.SECTION_PROJECT' | translate">
+          <h2 class="footer-col-heading">{{ 'FOOTER.SECTION_PROJECT' | translate }}</h2>
+          <ul class="footer-list">
+            <li>
+              <a routerLink="/dashboard/changelog" class="footer-link changelog-link">{{
+                'FOOTER.CHANGELOG' | translate
+              }}</a>
+            </li>
+            <li>
+              <a routerLink="/dashboard/release-plan" class="footer-link release-plan-link">{{
+                'FOOTER.RELEASE_PLAN' | translate
+              }}</a>
+            </li>
+            <li>
+              <a
+                [href]="githubUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="footer-link github-link"
+              >
+                <span>{{ 'FOOTER.CONTRIBUTE' | translate }}</span>
+                <lucide-icon [img]="ArrowUpRightIcon" [size]="12" aria-hidden="true"></lucide-icon>
+              </a>
+            </li>
+            <li>
+              <button type="button" class="footer-link donate-link" (click)="openSupportModal()">
+                {{ 'FOOTER.SUPPORT_PROJECT' | translate }}
+              </button>
+            </li>
+          </ul>
+        </nav>
+
+        <nav class="footer-col" [attr.aria-label]="'FOOTER.SECTION_LEGAL' | translate">
+          <h2 class="footer-col-heading">{{ 'FOOTER.SECTION_LEGAL' | translate }}</h2>
+          <ul class="footer-list">
+            <li>
+              <a routerLink="/dashboard/privacy" class="footer-link privacy-link">{{
+                'FOOTER.PRIVACY_POLICY' | translate
+              }}</a>
+            </li>
+            <li>
+              <a routerLink="/dashboard/settings" class="footer-link">{{
+                'MENU.SETTINGS' | translate
+              }}</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <span class="footer-bottom-brand">{{ 'FOOTER.APP_NAME' | translate }}</span>
+        <div class="footer-bottom-meta">
+          <span class="footer-version" [attr.title]="'FOOTER.VERSION' | translate: versionParams">
+            {{ 'FOOTER.VERSION' | translate: versionParams }}
+          </span>
+          <a
+            [href]="githubUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-icon-btn"
+            [attr.aria-label]="'LANDING.FOOTER.GITHUB' | translate"
+            [attr.title]="'LANDING.FOOTER.GITHUB' | translate"
+          >
+            <lucide-icon [img]="GithubIcon" [size]="15" aria-hidden="true"></lucide-icon>
+          </a>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="footer-container footer-compact">
+      <div class="footer-compact-identity">
+        <a
+          routerLink="/"
+          class="footer-brand"
+          [attr.aria-label]="'LANDING.BRAND_LABEL' | translate"
+        >
+          <span class="footer-mark" aria-hidden="true">
+            <app-brand-icon name="mark" [size]="15" />
+          </span>
+          <span class="footer-brand-name">{{ 'FOOTER.APP_NAME' | translate }}</span>
+        </a>
+        <span class="footer-version" [attr.title]="'FOOTER.VERSION' | translate: versionParams">
+          {{ 'FOOTER.VERSION' | translate: versionParams }}
+        </span>
+      </div>
+
+      <nav class="footer-compact-nav" [attr.aria-label]="'FOOTER.NAV_LABEL' | translate">
+        <a routerLink="/dashboard/benchmarks" class="footer-link benchmarks-link">
+          {{ 'FOOTER.BENCHMARKS' | translate }}
+        </a>
+        <a routerLink="/dashboard/changelog" class="footer-link changelog-link">
+          {{ 'FOOTER.CHANGELOG' | translate }}
+        </a>
+        <a routerLink="/dashboard/release-plan" class="footer-link release-plan-link">
+          {{ 'FOOTER.RELEASE_PLAN' | translate }}
+        </a>
+        <a routerLink="/dashboard/privacy" class="footer-link privacy-link">
+          {{ 'FOOTER.PRIVACY_POLICY' | translate }}
+        </a>
+        <a
+          [href]="githubUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="footer-link github-link"
+        >
+          <span>{{ 'FOOTER.CONTRIBUTE' | translate }}</span>
+          <lucide-icon [img]="ArrowUpRightIcon" [size]="12" aria-hidden="true"></lucide-icon>
+        </a>
+        <button type="button" class="footer-support-btn donate-link" (click)="openSupportModal()">
+          <lucide-icon [img]="HeartIcon" [size]="13" aria-hidden="true"></lucide-icon>
+          <span>{{ 'FOOTER.SUPPORT_PROJECT' | translate }}</span>
+        </button>
+      </nav>
+    </div>
+  }
 </footer>
 
-@if (showSupportModal) {
-  <app-support-modal (closeModal)="showSupportModal = false"></app-support-modal>
+@defer (when showSupportModal()) {
+  @if (showSupportModal()) {
+    <app-support-modal (closeModal)="closeSupportModal()"></app-support-modal>
+  }
 }

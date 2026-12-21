@@ -1,8 +1,6 @@
 <div class="page-container">
   <div class="tracker-header">
     <h1>{{ 'SETTINGS.TITLE' | translate }}</h1>
-    <!-- Force dependency on language signal -->
-    <span class="visually-hidden">{{ languageService.currentLang() }}</span>
     <button
       type="button"
       class="demo-tour-btn demo-tour-btn--settings"
@@ -17,25 +15,34 @@
     </button>
   </div>
 
+  <app-appearance-settings></app-appearance-settings>
   <app-storage-settings></app-storage-settings>
   <app-address></app-address>
   <app-family></app-family>
   <app-excel-settings></app-excel-settings>
 </div>
 
-<app-demo-wizard
-  [show]="showDemoWizard()"
-  [steps]="demoWizardSteps"
-  [theme]="'settings'"
-  [titleKey]="'DEMO.WIZARD_TITLE'"
-  (closeModal)="showDemoWizard.set(false)"
->
-</app-demo-wizard>
+@defer (when showDemoWizard()) {
+  @if (showDemoWizard()) {
+    <app-demo-wizard
+      [show]="showDemoWizard()"
+      [steps]="demoWizardSteps"
+      [theme]="'settings'"
+      [titleKey]="'DEMO.WIZARD_TITLE'"
+      (closeModal)="showDemoWizard.set(false)"
+    >
+    </app-demo-wizard>
+  }
+}
 
-<app-demo-tour
-  [show]="showDemoTour()"
-  [steps]="demoTourSteps"
-  [theme]="'settings'"
-  (closeModal)="showDemoTour.set(false)"
->
-</app-demo-tour>
+@defer (when showDemoTour()) {
+  @if (showDemoTour()) {
+    <app-demo-tour
+      [show]="showDemoTour()"
+      [steps]="demoTourSteps"
+      [theme]="'settings'"
+      (closeModal)="showDemoTour.set(false)"
+    >
+    </app-demo-tour>
+  }
+}

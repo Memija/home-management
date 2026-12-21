@@ -1,0 +1,225 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.not-found-page {
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+}
+
+.nf-toolbar {
+  border-bottom: 1px solid var(--border-light);
+  padding: 0 1.5rem;
+  height: 58px;
+  display: flex;
+  align-items: center;
+
+  @media (max-width: 640px) {
+    padding: 0 1rem;
+  }
+}
+
+.nf-toolbar-inner {
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.nf-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: var(--text-primary);
+}
+
+.nf-brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--brand-ink);
+  color: var(--brand-ink-contrast);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nf-brand-name {
+  font-weight: 600;
+  font-size: 0.94rem;
+  letter-spacing: -0.02em;
+}
+
+.nf-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.nf-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 3.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2.5rem;
+  box-sizing: border-box;
+
+  @media (max-width: 768px) {
+    padding: 2rem 1rem 2.5rem;
+    gap: 1.75rem;
+  }
+}
+
+.nf-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: end;
+  gap: 2.25rem;
+  text-align: left;
+
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+}
+
+.nf-title {
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+
+.nf-title-line {
+  display: block;
+
+  &--muted {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.nf-lead-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+
+.nf-description {
+  margin: 0;
+  font-size: clamp(0.98rem, 1.35vw, 1.08rem);
+  line-height: 1.58;
+  color: var(--text-secondary);
+  max-width: 460px;
+}
+
+.nf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+
+  @media (max-width: 480px) {
+    width: 100%;
+    flex-direction: column;
+  }
+}
+
+.nf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+  padding: 0.74rem 1.5rem;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+
+  lucide-icon.nf-btn-arrow {
+    transition: transform 0.2s ease;
+  }
+
+  &--primary {
+    background: var(--theme-primary);
+    color: var(--theme-primary-contrast);
+
+    &:hover {
+      background: var(--theme-primary-dark);
+
+      lucide-icon.nf-btn-arrow {
+        transform: translateX(3px);
+      }
+    }
+  }
+
+  &--secondary {
+    background: var(--card-bg);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+    box-shadow: var(--shadow-sm);
+
+    &:hover {
+      background: var(--bg-secondary);
+    }
+  }
+
+  @media (max-width: 480px) {
+    width: 100%;
+  }
+}
+
+.nf-cinema-stage {
+  width: 100%;
+}
+
+.nf-route-line {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 0.24rem 0.58rem;
+  border-radius: 7px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+}
+
+.nf-route-path {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-btn,
+  .nf-btn lucide-icon.nf-btn-arrow {
+    transition: none;
+  }
+
+  .nf-btn--primary:hover lucide-icon.nf-btn-arrow {
+    transform: none;
+  }
+}

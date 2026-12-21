@@ -1,0 +1,14 @@
+<fieldset class="blueprint-home-switcher">
+  <legend class="sr-only">{{ 'LANDING.HOME_TYPE_LABEL' | translate }}</legend>
+  @for (home of homeTypes; track home.id) {
+    <button
+      type="button"
+      class="home-type-btn"
+      [class.active]="activeHome() === home.id"
+      [attr.aria-pressed]="activeHome() === home.id"
+      (click)="selectHome(home.id)"
+    >
+      {{ home.labelKey | translate }}
+    </button>
+  }
+</fieldset>

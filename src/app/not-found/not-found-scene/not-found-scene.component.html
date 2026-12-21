@@ -1,0 +1,395 @@
+<svg
+  class="iso-home-svg"
+  viewBox="0 0 640 462"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+>
+  <!-- Isometric Base Blueprint Grid -->
+  <g class="iso-grid">
+    <line x1="100" y1="340" x2="337" y2="204" />
+    <line x1="162" y1="376" x2="438" y2="216" />
+    <line x1="242" y1="422" x2="532" y2="255" />
+    <line x1="118" y1="279" x2="404" y2="444" />
+    <line x1="202" y1="234" x2="478" y2="394" />
+    <line x1="292" y1="191" x2="544" y2="336" />
+  </g>
+
+  <!-- Back Architectural Envelope per Habitat Type -->
+  @switch (homeType()) {
+    @case ('house') {
+      <g class="iso-dwelling iso-dwelling--house">
+        <!-- Suburban Garden Lawn Lot & Slab Edge -->
+        <polygon points="267.6,197 503.2,333 343.8,425 108.3,289" class="iso-yard-top" />
+        <polygon points="108.3,289 343.8,425 343.8,431 108.3,295" class="iso-yard-side" />
+        <polygon points="503.2,333 343.8,425 343.8,431 503.2,339" class="iso-yard-side" />
+
+        <!-- Back-Left Garden Trees -->
+        <g class="iso-tree">
+          <line x1="145" y1="264" x2="145" y2="224" class="iso-tree-trunk" />
+          <polygon points="145,180 165,222 145,232 125,222" class="iso-foliage" />
+          <polygon points="145,196 162,226 145,235 128,226" class="iso-foliage-deep" />
+        </g>
+        <g class="iso-tree">
+          <line x1="120" y1="286" x2="120" y2="254" class="iso-tree-trunk" />
+          <polygon points="120,218 137,252 120,260 103,252" class="iso-foliage" />
+        </g>
+
+        <!-- Steep Pitched Gabled Roof, Attic Gable Wall, Seam Ribs & Chimney -->
+        <polygon points="297.1,66 233.9,46.5 419.2,153.5 482.4,173" class="iso-roof-back" />
+        <g class="iso-roof-ribs">
+          <line x1="324.8" y1="82" x2="261.6" y2="62.5" />
+          <line x1="357.7" y1="101" x2="294.5" y2="81.5" />
+          <line x1="390.6" y1="120" x2="327.4" y2="100.5" />
+          <line x1="423.5" y1="139" x2="360.3" y2="119.5" />
+          <line x1="456.4" y1="158" x2="393.2" y2="138.5" />
+        </g>
+        <polygon points="177.6,139 240.8,50.5 304,66" class="iso-gable-wall" />
+        <ellipse cx="240.8" cy="84" rx="10" ry="12" class="iso-window" />
+        <line x1="240.8" y1="72" x2="240.8" y2="96" class="iso-window-mullion" />
+        <line x1="230.8" y1="84" x2="250.8" y2="84" class="iso-window-mullion" />
+        <polyline points="163.7,145 233.9,46.5 419.2,153.5" class="iso-roof-frame" />
+
+        <!-- Brick Chimney Stack & Cap -->
+        <polygon points="293.6,40 312.7,51 312.7,93 293.6,82" class="iso-fixture-side" />
+        <polygon points="331.7,40 312.7,51 312.7,93 331.7,82" class="iso-fixture-front" />
+        <polygon points="312.7,21 336.9,35 312.7,49 288.4,35" class="iso-fixture-top" />
+        <polygon points="288.4,35 312.7,49 312.7,54 288.4,40" class="iso-fixture-side" />
+        <polygon points="336.9,35 312.7,49 312.7,54 336.9,40" class="iso-fixture-front" />
+      </g>
+    }
+
+    @case ('apartment') {
+      <g class="iso-dwelling iso-dwelling--apartment">
+        <!-- Left Multi-Story Adjacent Apartment Wing (3 Stacked Neighbor Stories + Rooftop HVAC) -->
+        <polygon points="222.6,15 279.8,48 177.6,107 120.4,74" class="iso-slab-top" />
+        <polygon points="120.4,74 177.6,107 177.6,331 120.4,298" class="iso-apt-facade" />
+        <line x1="120.4" y1="254" x2="177.6" y2="287" class="iso-apt-floor-band" />
+        <line x1="120.4" y1="106" x2="177.6" y2="139" class="iso-apt-floor-band" />
+        <!-- Stacked Neighbor Windows on Adjacent Wing -->
+        <polygon points="130.8,296 146.4,305 146.4,283 130.8,274" class="iso-apt-window" />
+        <polygon points="156.8,311 170.6,319 170.6,297 156.8,289" class="iso-apt-window" />
+        <polygon points="130.8,214 146.4,223 146.4,201 130.8,192" class="iso-apt-window" />
+        <polygon points="156.8,229 170.6,237 170.6,215 156.8,207" class="iso-apt-window" />
+        <polygon points="130.8,162 146.4,171 146.4,149 130.8,140" class="iso-apt-window" />
+        <polygon points="156.8,177 170.6,185 170.6,163 156.8,155" class="iso-apt-window" />
+        <polygon points="130.8,108 146.4,117 146.4,95 130.8,86" class="iso-apt-window" />
+        <polygon points="156.8,123 170.6,131 170.6,109 156.8,101" class="iso-apt-window" />
+
+        <!-- Rooftop HVAC Box on Neighbor Wing -->
+        <polygon points="213.9,20 241.6,36 205.3,57 177.6,41" class="iso-fixture-top" />
+        <polygon points="177.6,41 205.3,57 205.3,71 177.6,55" class="iso-fixture-side" />
+        <polygon points="241.6,36 205.3,57 205.3,71 241.6,50" class="iso-fixture-front" />
+
+        <!-- Upper Neighbor Story Cutaway Back Walls & Cornice Parapet -->
+        <polygon points="177.6,139 304,66 304,20 177.6,93" class="iso-apt-facade-light" />
+        <polygon points="304,66 473.7,164 473.7,118 304,20" class="iso-apt-facade" />
+        <polygon points="177.6,93 304,20 298.8,17 172.4,90" class="iso-slab-top" />
+        <polygon points="304,20 473.7,118 478.9,115 304,14" class="iso-slab-top" />
+        <polygon points="283.2,68 248.6,88 248.6,62 283.2,42" class="iso-apt-window" />
+        <polygon points="231.3,98 196.6,118 196.6,92 231.3,72" class="iso-apt-window" />
+        <polygon points="324.8,68 362.9,90 362.9,64 324.8,42" class="iso-apt-window" />
+        <polygon points="387.1,104 425.2,126 425.2,100 387.1,78" class="iso-apt-window" />
+
+        <!-- Lower Neighbor Story Directly Below Cutaway Floor -->
+        <polygon points="177.6,301 347.3,399 347.3,429 177.6,331" class="iso-apt-facade" />
+        <polygon points="473.7,326 347.3,399 347.3,429 473.7,356" class="iso-apt-facade-light" />
+        <polygon points="193.1,316 226.1,335 226.1,353 193.1,334" class="iso-apt-window" />
+        <polygon points="297.1,376 330,395 330,413 297.1,394" class="iso-apt-window" />
+        <polygon points="458.2,341 423.5,361 423.5,379 458.2,359" class="iso-apt-window" />
+        <polygon points="402.7,373 368.1,393 368.1,411 402.7,391" class="iso-apt-window" />
+      </g>
+    }
+
+    @case ('villa') {
+      <g class="iso-dwelling iso-dwelling--villa">
+        <!-- Wide Sprawling Villa Architectural Deck Plinth -->
+        <polygon points="233,169 565.5,361 432.2,438 99.6,246" class="iso-villa-deck" />
+        <polygon points="99.6,246 432.2,438 432.2,452 99.6,260" class="iso-slab-left" />
+        <polygon points="565.5,361 432.2,438 432.2,452 565.5,375" class="iso-slab-right" />
+
+        <!-- Left Modern Glass Pavilion Annex & Thick Cantilevered Roof -->
+        <polygon points="108.3,109 177.6,149 177.6,287 108.3,247" class="iso-wall-left" />
+        <polygon points="115.2,243 168.9,274 168.9,156 115.2,125" class="iso-wing-glass" />
+        <line x1="142.1" y1="258.5" x2="142.1" y2="140.5" class="iso-window-mullion" />
+        <polygon points="219.1,23 298.8,69 170.6,143 91,97" class="iso-roof-back" />
+        <polygon points="91,97 170.6,143 170.6,153 91,107" class="iso-slab-left" />
+        <polygon points="298.8,69 170.6,143 170.6,153 298.8,79" class="iso-slab-right" />
+
+        <!-- 4-Panel Rooftop Solar PV Array on Villa Pavilion Roof -->
+        <polygon
+          points="220.9,35 279.8,69 259.8,80.5 200.9,46.5"
+          class="iso-solar-panel"
+          [class.solar-active]="activeStation() === 'electricity'"
+        />
+        <polygon
+          points="194,50.5 252.9,84.5 233,96 174.1,62"
+          class="iso-solar-panel"
+          [class.solar-active]="activeStation() === 'electricity'"
+        />
+        <polygon
+          points="167.2,66 226.1,100 206.1,111.5 147.2,77.5"
+          class="iso-solar-panel"
+          [class.solar-active]="activeStation() === 'electricity'"
+        />
+        <polygon
+          points="140.3,81.5 199.2,115.5 179.3,127 120.4,93"
+          class="iso-solar-panel"
+          [class.solar-active]="activeStation() === 'electricity'"
+        />
+
+        <!-- Upper Back Flat Cantilevered Canopy Fascia -->
+        <polygon points="307.5,45 501.5,157 480.7,169 286.7,57" class="iso-roof-back" />
+        <polygon points="286.7,57 480.7,169 480.7,178 286.7,66" class="iso-slab-left" />
+        <polygon points="501.5,157 480.7,169 480.7,178 501.5,166" class="iso-slab-right" />
+      </g>
+    }
+  }
+
+  <!-- Shared Isometric Room Cutaway Shell -->
+  <polygon points="304,214 473.7,312 347.3,385 177.6,287" class="iso-slab-top" />
+  <polygon points="177.6,287 347.3,385 347.3,399 177.6,301" class="iso-slab-left" />
+  <polygon points="473.7,312 347.3,385 347.3,399 473.7,326" class="iso-slab-right" />
+  <polygon points="177.6,287 304,214 304,66 177.6,139" class="iso-wall-left" />
+  <polygon points="304,214 473.7,312 473.7,164 304,66" class="iso-wall-right" />
+  <polygon points="177.6,139 304,66 295.3,61 168.9,134" class="iso-slab-top" />
+  <polygon points="304,66 473.7,164 482.4,159 304,56 295.3,61" class="iso-slab-top" />
+
+  @switch (activeStation()) {
+    @case ('water') {
+      <!-- STATION 1: MAIN WATER METER MANIFOLD -->
+      <g class="iso-station iso-station--water">
+        <!-- High Utility Window -->
+        <polygon points="401,168 456.4,200 456.4,170 401,138" class="iso-window" />
+
+        <!-- Floor Expansion Pressure Tank -->
+        <polygon points="243.4,203 278,223 243.4,243 208.7,223" class="iso-fixture-top" />
+        <polygon points="208.7,223 243.4,243 243.4,305 208.7,285" class="iso-fixture-side" />
+        <polygon points="278,223 243.4,243 243.4,305 278,285" class="iso-fixture-front" />
+
+        <!-- Active Floor Zone Tint under Manifold -->
+        <polygon points="304,214 473.7,312 410,348 240,250" class="iso-zone zone-active" />
+
+        <!-- Main Wall-Mounted Water Meter Housing -->
+        <polygon points="350.8,143 420,183 397.5,196 328.2,156" class="iso-fixture-top" />
+        <polygon points="328.2,156 397.5,196 397.5,246 328.2,206" class="iso-meter-housing" />
+        <polygon points="420,183 397.5,196 397.5,246 420,233" class="iso-fixture-front" />
+
+        <!-- Isometric Digital Water Meter Register Displaying 404 -->
+        <polygon points="335.2,202 390.6,234 390.6,200 335.2,168" class="iso-meter-screen" />
+        <text
+          x="0"
+          y="0"
+          text-anchor="middle"
+          dominant-baseline="central"
+          transform="matrix(0.866, 0.5, 0, 1, 362.9, 202)"
+          class="iso-404-digit"
+        >
+          404
+        </text>
+
+        <!-- Live Water Supply & Severed Outgoing Riser -->
+        <g class="circuit circuit--water circuit-active">
+          <path d="M212.2,195 L291.9,149 L338.6,176" class="circuit-track" />
+          <path d="M212.2,195 L291.9,149 L338.6,176" class="circuit-flow" />
+          <path d="M407.9,216 L433.9,231" class="circuit-track" />
+          <path d="M407.9,216 L433.9,231" class="circuit-flow" />
+          <path d="M446,238 L453,242 L453,166" class="iso-dry-pipe" />
+          <circle cx="433.9" cy="231" r="5" class="circuit-node" />
+          <circle cx="433.9" cy="231" r="12" class="circuit-ring" />
+          <circle cx="446" cy="238" r="3.5" class="iso-open-node" />
+        </g>
+      </g>
+    }
+
+    @case ('heating') {
+      <!-- STATION 2: RADIATOR HEAT-COST ALLOCATOR -->
+      <g class="iso-station iso-station--heating">
+        <!-- Sunlit Window & Sill -->
+        <polygon points="342.1,162 453,226 453,160 342.1,96" class="iso-window" />
+        <path d="M397.5,194 L397.5,128" class="iso-window-mullion" />
+        <polygon points="336.9,159 458.2,229 446,236 324.8,166" class="iso-fixture-top" />
+        <polygon points="324.8,166 446,236 446,242 324.8,172" class="iso-fixture-side" />
+        <polygon points="458.2,229 446,236 446,242 458.2,235" class="iso-fixture-front" />
+
+        <!-- Unmapped Cold Floor Zone -->
+        <polygon points="309.2,275 395.8,325 336.9,359 250.3,309" class="iso-cold-zone" />
+
+        <!-- Ribbed Architectural Radiator Body -->
+        <polygon points="342.1,178 444.3,237 428.7,246 326.5,187" class="iso-fixture-top" />
+        <polygon points="326.5,187 428.7,246 428.7,294 326.5,235" class="iso-fixture-side" />
+        <polygon points="444.3,237 428.7,246 428.7,294 444.3,285" class="iso-fixture-front" />
+        <g class="iso-rad-fins">
+          <path d="M336.9,239 L336.9,195" />
+          <path d="M347.3,245 L347.3,201" />
+          <path d="M357.7,251 L357.7,207" />
+          <path d="M368.1,257 L368.1,213" />
+          <path d="M378.5,263 L378.5,219" />
+          <path d="M388.9,269 L388.9,225" />
+          <path d="M399.3,275 L399.3,231" />
+          <path d="M409.7,281 L409.7,237" />
+          <path d="M420,287 L420,243" />
+        </g>
+
+        <!-- Proud-Mounted Radiator Heat Meter Displaying 404 -->
+        <polygon points="354.2,211 402.7,239 394.1,244 345.6,216" class="iso-fixture-top" />
+        <polygon points="345.6,216 394.1,244 394.1,274 345.6,246" class="iso-meter-housing" />
+        <polygon points="402.7,239 394.1,244 394.1,274 402.7,269" class="iso-fixture-front" />
+        <polygon points="350.8,244 388.9,266 388.9,246 350.8,224" class="iso-meter-screen" />
+        <text
+          x="0"
+          y="0"
+          text-anchor="middle"
+          dominant-baseline="central"
+          transform="matrix(0.866, 0.5, 0, 1, 369.8, 246)"
+          class="iso-404-digit iso-404-digit--sm"
+        >
+          404
+        </text>
+
+        <!-- Hydronic Supply Line & Disconnected Cold Floor Loop -->
+        <g class="circuit circuit--heating circuit-active">
+          <path d="M200.1,264 L291.9,211 L321.3,228 L321.3,184 L333.4,191" class="circuit-track" />
+          <path d="M200.1,264 L291.9,211 L321.3,228 L321.3,184 L333.4,191" class="circuit-flow" />
+          <path d="M435.6,282 L446,288 L421.8,318" class="circuit-track" />
+          <path d="M435.6,282 L446,288 L421.8,318" class="circuit-flow" />
+          <path d="M421.8,318 L380.2,324 L312.7,285 L272.8,308 L336.9,345" class="iso-dry-pipe" />
+          <circle cx="421.8" cy="318" r="5" class="circuit-node" />
+          <circle cx="421.8" cy="318" r="12" class="circuit-ring" />
+        </g>
+      </g>
+    }
+
+    @case ('electricity') {
+      <!-- STATION 3: HALLWAY ELECTRICAL BREAKER PANEL & SMART METER -->
+      <g class="iso-station iso-station--electricity">
+        <!-- Entryway Hallway Bench -->
+        <polygon points="245.1,238 276.3,256 233,281 201.8,263" class="iso-fixture-top" />
+        <polygon points="201.8,263 233,281 233,305 201.8,287" class="iso-fixture-side" />
+        <polygon points="276.3,256 233,281 233,305 276.3,280" class="iso-fixture-front" />
+
+        <!-- Subtle Hallway Zone Highlight -->
+        <polygon points="304,214 473.7,312 408,350 238,252" class="iso-zone zone-active" />
+
+        <!-- Open-Door Electrical Distribution Cabinet -->
+        <polygon points="350.8,113 435.6,162 418.3,172 333.4,123" class="iso-fixture-top" />
+        <polygon points="333.4,123 418.3,172 418.3,268 333.4,219" class="iso-meter-housing" />
+        <polygon points="435.6,162 418.3,172 418.3,268 435.6,258" class="iso-fixture-front" />
+        <!-- Swung-Open Cabinet Door -->
+        <polygon points="333.4,219 265.9,232 265.9,136 333.4,123" class="iso-cabinet-door" />
+
+        <!-- Smart Electricity Meter Screen Displaying 404 -->
+        <polygon points="343.8,177 407.9,214 407.9,178 343.8,141" class="iso-meter-screen" />
+        <text
+          x="0"
+          y="0"
+          text-anchor="middle"
+          dominant-baseline="central"
+          transform="matrix(0.866, 0.5, 0, 1, 375.9, 179)"
+          class="iso-404-digit"
+        >
+          404
+        </text>
+
+        <!-- Row of 5 DIN-Rail Circuit Breakers (MCB #4 Tripped) -->
+        <polygon points="343.8,213 353.4,218.5 353.4,196.5 343.8,191" class="iso-mcb" />
+        <polygon points="356.8,220.5 366.4,226 366.4,204 356.8,198.5" class="iso-mcb" />
+        <polygon points="369.8,228 379.3,233.5 379.3,211.5 369.8,206" class="iso-mcb" />
+        <polygon
+          points="382.8,235.5 392.3,241 392.3,219 382.8,213.5"
+          class="iso-mcb iso-mcb--tripped"
+        />
+        <polygon points="395.8,243 405.3,248.5 405.3,226.5 395.8,221" class="iso-mcb" />
+
+        <!-- Grid Supply Riser & Tripped Branch Fault -->
+        <g class="circuit circuit--electricity circuit-active">
+          <path d="M276,332 L383.7,270 L383.7,240" class="circuit-track" />
+          <path d="M276,332 L383.7,270 L383.7,240" class="circuit-flow" />
+          <path d="M385.4,143 L385.4,123 L309.2,79" class="circuit-track" />
+          <path d="M385.4,143 L385.4,123 L309.2,79" class="circuit-flow" />
+          <path d="M407.9,156 L407.9,144 L447.8,167 L447.8,233" class="circuit-track" />
+          <path d="M407.9,156 L407.9,144 L447.8,167 L447.8,233" class="circuit-flow" />
+          <circle cx="447.8" cy="233" r="5" class="circuit-node" />
+          <circle cx="447.8" cy="233" r="12" class="circuit-ring" />
+        </g>
+      </g>
+    }
+  }
+
+  <!-- Foreground Architectural Elements per Habitat Type -->
+  @switch (homeType()) {
+    @case ('house') {
+      <g class="iso-dwelling-fg iso-dwelling-fg--house">
+        <!-- Front Entry Porch Deck, Two Steps & Garden Stepping Stones -->
+        <polygon points="191.4,295 252,330 229.5,343 168.9,308" class="iso-slab-top" />
+        <polygon points="168.9,308 229.5,343 229.5,357 168.9,322" class="iso-slab-left" />
+        <polygon points="252,330 229.5,343 229.5,357 252,344" class="iso-slab-right" />
+        <polygon points="175.8,319 222.6,346 213.9,351 167.2,324" class="iso-slab-top" />
+        <polygon points="167.2,324 213.9,351 213.9,358 167.2,331" class="iso-slab-left" />
+        <polygon points="222.6,346 213.9,351 213.9,358 222.6,353" class="iso-slab-right" />
+        <polygon points="167.2,338 198.3,356 189,361.4 157.8,343.4" class="iso-path-stone" />
+        <polygon points="150,348 181.1,366 171.8,371.4 140.6,353.4" class="iso-path-stone" />
+
+        <!-- Trimmed Right Garden Hedge -->
+        <polygon points="465.1,313 477.2,320 376.7,378 364.6,371" class="iso-foliage" />
+        <polygon points="364.6,371 376.7,378 376.7,400 364.6,393" class="iso-foliage-deep" />
+        <polygon points="477.2,320 376.7,378 376.7,400 477.2,342" class="iso-foliage-deep" />
+      </g>
+    }
+
+    @case ('apartment') {
+      <g class="iso-dwelling-fg iso-dwelling-fg--apartment">
+        <!-- Cantilevered Urban Apartment Balcony, Planter & Glass Balustrade -->
+        <polygon points="239.9,323 338.6,380 309.2,397 210.5,340" class="iso-slab-top" />
+        <polygon points="210.5,340 309.2,397 309.2,407 210.5,350" class="iso-slab-left" />
+        <polygon points="338.6,380 309.2,397 309.2,407 338.6,390" class="iso-slab-right" />
+        <polygon points="231.3,328 262.4,346 250.3,353 219.1,335" class="iso-foliage" />
+        <polygon points="219.1,335 250.3,353 250.3,363 219.1,345" class="iso-fixture-side" />
+        <polygon points="262.4,346 250.3,353 250.3,363 262.4,356" class="iso-fixture-front" />
+        <polygon points="239.9,323 210.5,340 210.5,312 239.9,295" class="iso-glass-rail" />
+        <polygon points="210.5,340 309.2,397 309.2,369 210.5,312" class="iso-glass-rail" />
+        <polygon points="338.6,380 309.2,397 309.2,369 338.6,352" class="iso-glass-rail" />
+        <polyline points="239.9,295 210.5,312 309.2,369 338.6,352" class="iso-balcony-handrail" />
+      </g>
+    }
+
+    @case ('villa') {
+      <g class="iso-dwelling-fg iso-dwelling-fg--villa">
+        <!-- Expansive Front-Right Infinity Swimming Pool Built Into Terrace -->
+        <polygon points="475.5,317 553.4,362 432.2,432 354.2,387" class="iso-slab-top" />
+        <polygon points="475.5,325 539.6,362 539.6,368 475.5,331" class="iso-pool-wall" />
+        <polygon points="475.5,325 368.1,387 368.1,393 475.5,331" class="iso-pool-wall" />
+        <polygon points="475.5,328 539.6,365 432.2,427 368.1,390" class="iso-pool-water" />
+        <polygon points="475.5,328 487.6,335 459.9,351 447.8,344" class="iso-pool-step" />
+        <g class="iso-pool-ripples">
+          <line x1="459.9" y1="353" x2="496.3" y2="374" />
+          <line x1="425.2" y1="369" x2="459.9" y2="389" />
+          <line x1="404.5" y1="389" x2="440.8" y2="410" />
+        </g>
+
+        <!-- Frameless Infinity Deck Glass Rail -->
+        <polygon points="558.6,365 432.2,438 432.2,416 558.6,343" class="iso-glass-rail" />
+        <polygon points="343.8,387 432.2,438 432.2,416 343.8,365" class="iso-glass-rail" />
+
+        <!-- Front Patio Extension & Two Architectural Sun Loungers -->
+        <polygon points="123.9,256 245.1,326 219.1,341 97.9,271" class="iso-villa-deck" />
+        <polygon points="97.9,271 219.1,341 219.1,355 97.9,285" class="iso-slab-left" />
+        <polygon points="245.1,326 219.1,341 219.1,355 245.1,340" class="iso-slab-right" />
+        <polygon points="134.3,262 172.4,284 158.5,292 120.4,270" class="iso-lounger" />
+        <polygon points="120.4,270 158.5,292 158.5,298 120.4,276" class="iso-fixture-side" />
+        <polygon points="184.5,291 222.6,313 208.7,321 170.6,299" class="iso-lounger" />
+        <polygon points="170.6,299 208.7,321 208.7,327 170.6,305" class="iso-fixture-side" />
+
+        <!-- Slender Mediterranean Cypress Accents Flanking the Villa -->
+        <g class="iso-cypress">
+          <line x1="104.8" y1="262" x2="104.8" y2="244" class="iso-tree-trunk" />
+          <polygon points="104.8,194 114,244 104.8,250 95.6,244" class="iso-foliage" />
+        </g>
+        <g class="iso-cypress">
+          <line x1="560.3" y1="358" x2="560.3" y2="340" class="iso-tree-trunk" />
+          <polygon points="560.3,292 570,340 560.3,346 550.6,340" class="iso-foliage" />
+        </g>
+      </g>
+    }
+  }
+</svg>

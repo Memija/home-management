@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { AuthService } from './auth.service';
-import { Auth } from '@angular/fire/auth';
 import { PLATFORM_ID } from '@angular/core';
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 
@@ -102,23 +101,22 @@ describe('AuthService', () => {
   beforeEach(() => {
     authMock = {};
     globalAuthMock = authMock;
+    localStorage.clear();
+    localStorage.setItem('hm_has_auth_session', 'true');
     mockGetApps.mockReturnValue([]);
     mockOnAuthStateChanged.mockImplementation(() => undefined);
     vi.clearAllMocks();
   });
 
   afterEach(() => {
+    localStorage.clear();
     vi.restoreAllMocks();
   });
 
   const setupTestBed = (platformId = 'browser') => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [
-        AuthService,
-        { provide: Auth, useValue: authMock },
-        { provide: PLATFORM_ID, useValue: platformId },
-      ],
+      providers: [AuthService, { provide: PLATFORM_ID, useValue: platformId }],
     });
     service = TestBed.inject(AuthService);
   };
@@ -136,6 +134,15 @@ describe('AuthService', () => {
 
     it('should skip auth listener and not be loading in server platform', async () => {
       setupTestBed('server');
+      await flushPromises();
+
+      expect(mockOnAuthStateChanged).not.toHaveBeenCalled();
+      expect(service.isLoading()).toBe(false);
+    });
+
+    it('should skip eager Firebase auth initialization for anonymous local-only users', async () => {
+      localStorage.clear();
+      setupTestBed('browser');
       await flushPromises();
 
       expect(mockOnAuthStateChanged).not.toHaveBeenCalled();

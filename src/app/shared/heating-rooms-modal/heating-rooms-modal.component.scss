@@ -2,6 +2,8 @@
 $heating-primary: #c2410c;
 
 .modal-header {
+  padding-right: 3rem;
+
   .settings-icon {
     color: $heating-primary;
   }
@@ -29,42 +31,18 @@ $heating-primary: #c2410c;
 }
 
 .rooms-list {
+  --theme-primary: #{$heating-primary};
+  --theme-primary-rgb: 194, 65, 12;
+
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
   margin-bottom: 1rem;
   margin-top: 1rem;
-}
 
-.room-item {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
-.room-name-input {
-  flex: 1;
-  min-width: 0;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  font-size: 1rem;
-  background: var(--input-bg);
-  color: var(--text-primary);
-  transition: border-color 0.2s;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  overflow: hidden;
-
-  &:focus {
-    outline: none;
-    border-color: $heating-primary;
-  }
-
-  &::placeholder {
-    color: var(--text-secondary);
-    opacity: 0.7;
+  :host-context([data-theme='dark']) & {
+    --theme-primary: #fb923c;
+    --theme-primary-rgb: 251, 146, 60;
   }
 }
 
@@ -82,7 +60,11 @@ $heating-primary: #c2410c;
   font-size: 0.95rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
 
   &:hover:not(:disabled) {
     background: rgba($heating-primary, 0.05);
@@ -102,60 +84,6 @@ $heating-primary: #c2410c;
     cursor: not-allowed;
     border-color: var(--border-color);
     color: var(--text-secondary);
-  }
-}
-
-.lock-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
-  border-radius: 4px;
-  color: var(--text-secondary);
-  transition: all 0.2s;
-  flex-shrink: 0;
-
-  &:hover {
-    background: var(--border-light);
-    color: $heating-primary;
-  }
-}
-
-.room-item.locked {
-  .room-name-input {
-    background: var(--bg-secondary);
-    opacity: 0.7;
-    cursor: not-allowed;
-  }
-
-  .lock-btn {
-    color: $heating-primary;
-    border: none;
-  }
-}
-
-.remove-btn {
-  flex-shrink: 0;
-  min-width: 32px;
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-}
-
-.unlock-warning-overlay {
-  z-index: 1100;
-}
-
-.unlock-warning-modal {
-  max-width: 400px;
-
-  .modal-body p {
-    margin: 0;
-    line-height: 1.5;
   }
 }
 
@@ -188,7 +116,6 @@ $heating-primary: #c2410c;
   }
 }
 
-// Export/Import buttons
 .config-actions {
   display: flex;
   gap: 0.5rem;
@@ -197,15 +124,4 @@ $heating-primary: #c2410c;
 
 .hidden-input {
   display: none;
-}
-
-// Discard button - red for destructive action
-.discard-btn {
-  background: #dc2626;
-  border-color: #dc2626;
-
-  &:hover:not(:disabled) {
-    background: #b91c1c;
-    border-color: #b91c1c;
-  }
 }

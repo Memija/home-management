@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { SettingsComponent } from './settings.component';
 import { LanguageService } from '../services/language.service';
+import { DemoService } from '../services/demo.service';
 import { signal } from '@angular/core';
 import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest';
 import { FamilyComponent } from './family/family.component';
@@ -38,13 +39,21 @@ describe('SettingsComponent', () => {
     currentLang: signal('en'),
   };
 
+  const mockDemoService = {
+    isDemoMode: signal(false),
+  };
+
   beforeEach(() => {
     mockLanguageService.currentLang.set('en');
+    mockDemoService.isDemoMode.set(false);
 
     vi.clearAllMocks();
 
     TestBed.configureTestingModule({
-      providers: [{ provide: LanguageService, useValue: mockLanguageService }],
+      providers: [
+        { provide: LanguageService, useValue: mockLanguageService },
+        { provide: DemoService, useValue: mockDemoService },
+      ],
     });
 
     component = TestBed.runInInjectionContext(() => new SettingsComponent());
@@ -67,6 +76,22 @@ describe('SettingsComponent', () => {
 
     it('should initialize showDemoTour as false', () => {
       expect(component['showDemoTour']()).toBe(false);
+    });
+
+    it('should open interactive page tour when openRelevantDemoGuide is called outside demo mode', () => {
+      mockDemoService.isDemoMode.set(false);
+      component['openRelevantDemoGuide']();
+
+      expect(component['showDemoTour']()).toBe(true);
+      expect(component['showDemoWizard']()).toBe(false);
+    });
+
+    it('should open interactive page tour when openRelevantDemoGuide is called in demo mode', () => {
+      mockDemoService.isDemoMode.set(true);
+      component['openRelevantDemoGuide']();
+
+      expect(component['showDemoTour']()).toBe(true);
+      expect(component['showDemoWizard']()).toBe(false);
     });
   });
 

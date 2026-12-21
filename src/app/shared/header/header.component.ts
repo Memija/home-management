@@ -1,66 +1,116 @@
-import { Component, inject, signal, HostListener, ElementRef, computed } from '@angular/core';
-import { Router } from '@angular/router';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  inject,
+  signal,
+  ElementRef,
+  computed,
+  effect,
+  viewChild,
+} from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { LanguageSwitcherComponent } from '../../components/language-switcher/language-switcher.component';
+import { ThemeSwitcherComponent } from '../../components/theme-switcher/theme-switcher.component';
 import { AuthButtonComponent } from '../../components/auth-button/auth-button.component';
-import {
-  LucideAngularModule,
-  Play,
-  X,
-  Bell,
-  ArrowRight,
-  Sun,
-  Moon,
-  Monitor,
-  CirclePlay,
-} from 'lucide-angular';
+import { BrandIconComponent } from '../brand-icon/brand-icon.component';
+import { LucideAngularModule, LucideIconData, Play, X, Bell, ArrowRight } from 'lucide-angular';
 import { DemoService } from '../../services/demo.service';
-import { NotificationService, Notification } from '../../services/notification.service';
-import { ThemeService, Theme } from '../../services/theme.service';
-import { LanguageService } from '../../services/language.service';
-import { AuthService } from '../../services/auth.service';
-import { HybridStorageService } from '../../services/hybrid-storage.service';
+import {
+  NotificationService,
+  Notification,
+  NotificationAccent,
+  NotificationCategory,
+} from '../../services/notification.service';
+import {
+  getNotificationCategoryIcon,
+  getNotificationStatusIcon,
+  resolveNotificationAccent,
+  resolveNotificationCategory,
+} from '../../utils/notification-ui.utils';
+import { FragmentNavigationService } from '../../services/fragment-navigation.service';
+
+export interface DecoratedNotification {
+  readonly notification: Notification;
+  readonly category: NotificationCategory;
+  readonly accent: NotificationAccent;
+  readonly categoryIcon: LucideIconData;
+  readonly statusIcon: LucideIconData | null;
+  readonly actionTitleKey: string;
+}
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [TranslatePipe, LanguageSwitcherComponent, AuthButtonComponent, LucideAngularModule],
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    LanguageSwitcherComponent,
+    ThemeSwitcherComponent,
+    AuthButtonComponent,
+    LucideAngularModule,
+    BrandIconComponent,
+  ],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HeaderComponent {
+  private readonly document = inject(DOCUMENT);
   private readonly elementRef = inject(ElementRef);
-  private readonly router = inject(Router);
+  private readonly notificationWrapper = viewChild<ElementRef<HTMLElement>>('notificationWrapper');
+  private readonly fragmentNavigation = inject(FragmentNavigationService);
   protected readonly demoService = inject(DemoService);
   protected readonly notificationService = inject(NotificationService);
-  protected readonly themeService = inject(ThemeService);
-  protected readonly authService = inject(AuthService);
-  protected readonly hybridStorageService = inject(HybridStorageService);
-  private readonly languageService = inject(LanguageService);
 
   protected readonly XIcon = X;
   protected readonly PlayIcon = Play;
   protected readonly BellIcon = Bell;
   protected readonly ArrowRightIcon = ArrowRight;
-  protected readonly SunIcon = Sun;
-  protected readonly MoonIcon = Moon;
-  protected readonly MonitorIcon = Monitor;
-  protected readonly CirclePlayIcon = CirclePlay;
-
-  protected isDashboard = computed(() => {
-    const url = this.router.url;
-    // Account for both leading slash and trailing slashes
-    return url === '/' || url === '/dashboard' || url.startsWith('/dashboard/');
-  });
 
   protected readonly isNotificationPanelOpen = signal(false);
 
+  protected readonly decoratedNotifications = computed<DecoratedNotification[]>(() =>
+    this.notificationService.notifications().map((notification) => ({
+      notification,
+      category: resolveNotificationCategory(notification),
+      accent: resolveNotificationAccent(notification),
+      categoryIcon: getNotificationCategoryIcon(notification),
+      statusIcon: getNotificationStatusIcon(notification),
+      actionTitleKey: notification.route?.endsWith('/settings')
+        ? 'NOTIFICATIONS.GO_TO_SETTINGS'
+        : 'NOTIFICATIONS.GO_TO_TRACKER',
+    })),
+  );
+
   protected notificationCount = computed(() => this.notificationService.notifications().length);
 
-  // Close dropdown when clicking outside
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    if (!this.elementRef.nativeElement.contains(event.target)) {
+  constructor() {
+    effect((onCleanup) => {
+      if (!this.isNotificationPanelOpen()) return;
+      const onOutside = (event: Event) => this.onDocumentClick(event);
+      const onKeydown = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') {
+          this.isNotificationPanelOpen.set(false);
+        }
+      };
+      this.document.addEventListener('pointerdown', onOutside);
+      this.document.addEventListener('click', onOutside);
+      this.document.addEventListener('keydown', onKeydown);
+      onCleanup(() => {
+        this.document.removeEventListener('pointerdown', onOutside);
+        this.document.removeEventListener('click', onOutside);
+        this.document.removeEventListener('keydown', onKeydown);
+      });
+    });
+  }
+
+  // Close dropdown when clicking or tapping outside the notification wrapper
+  onDocumentClick(event: Event): void {
+    if (!this.isNotificationPanelOpen()) return;
+    const container = this.notificationWrapper()?.nativeElement ?? this.elementRef.nativeElement;
+    if (!container.contains(event.target as Node)) {
       this.isNotificationPanelOpen.set(false);
     }
   }
@@ -76,23 +126,17 @@ export class HeaderComponent {
 
   protected navigateToNotification(notification: Notification): void {
     this.closePanel();
-    if (notification.route) {
-      void this.router
-        .navigate([notification.route], {
-          fragment: notification.fragment,
-        })
-        .then(() => {
-          // Scroll to fragment after navigation with a small delay
-          if (notification.fragment) {
-            setTimeout(() => {
-              const element = document.getElementById(notification.fragment!);
-              if (element) {
-                element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              }
-            }, 100);
-          }
-        });
+    if (!notification.route) {
+      return;
     }
+
+    void this.fragmentNavigation.navigateToFragment(
+      notification.route,
+      notification.fragment,
+      notification.type === 'motivation'
+        ? () => this.notificationService.dismissNotification(notification.id)
+        : undefined,
+    );
   }
 
   protected async exitDemo(): Promise<void> {
@@ -101,33 +145,5 @@ export class HeaderComponent {
 
   protected closePanel(): void {
     this.isNotificationPanelOpen.set(false);
-  }
-
-  /**
-   * Cycle through themes: light → dark → system → light
-   */
-  protected cycleTheme(): void {
-    const current = this.themeService.currentTheme();
-    const themeOrder: Theme[] = ['light', 'dark', 'system'];
-    const currentIndex = themeOrder.indexOf(current);
-    const nextIndex = (currentIndex + 1) % themeOrder.length;
-    this.themeService.setTheme(themeOrder[nextIndex]);
-  }
-
-  protected getThemeTitle(): string {
-    const current = this.themeService.currentTheme();
-    const resolved = this.themeService.resolvedTheme();
-
-    const themeNames: Record<Theme, string> = {
-      light: this.languageService.translate('SETTINGS.THEME_LIGHT'),
-      dark: this.languageService.translate('SETTINGS.THEME_DARK'),
-      system: this.languageService.translate('SETTINGS.THEME_SYSTEM'),
-    };
-
-    if (current === 'system') {
-      const resolvedName = themeNames[resolved];
-      return `${themeNames.system} (${resolvedName})`;
-    }
-    return themeNames[current];
   }
 }

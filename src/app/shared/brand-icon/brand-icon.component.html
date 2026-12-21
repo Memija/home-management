@@ -1,0 +1,516 @@
+<svg
+  class="brand-svg"
+  [attr.width]="size()"
+  [attr.height]="size()"
+  viewBox="0 0 24 24"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  [attr.aria-hidden]="ariaLabel() ? null : 'true'"
+  [attr.aria-label]="ariaLabel()"
+  [attr.role]="ariaLabel() ? 'img' : null"
+>
+  @switch (name()) {
+    @case ('mark') {
+      <polygon points="16.25,6.85 16.25,4.25 18.75,4.25 18.75,8.95" fill="currentColor" />
+      <path
+        d="M5.25 9.1V19C5.25 19.69 5.81 20.25 6.5 20.25H17.5C18.19 20.25 18.75 19.69 18.75 19V9.1"
+        stroke="currentColor"
+        stroke-width="1.85"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M2.5 11.25L12 3.25L21.5 11.25"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <rect x="8.25" y="13.75" width="2" height="3.75" rx="0.75" fill="currentColor" />
+      <rect x="11" y="10.75" width="2" height="6.75" rx="0.75" fill="currentColor" />
+      <rect x="13.75" y="12.25" width="2" height="5.25" rx="0.75" fill="currentColor" />
+    }
+    @case ('home') {
+      <path
+        d="M3.5 10.25L12 3.25L20.5 10.25V19.25C20.5 19.94 19.94 20.5 19.25 20.5H4.75C4.06 20.5 3.5 19.94 3.5 19.25V10.25Z"
+        fill="currentColor"
+        fill-opacity="0.1"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M9.5 20.5V14.25C9.5 13.7 9.95 13.25 10.5 13.25H13.5C14.05 13.25 14.5 13.7 14.5 14.25V20.5"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    }
+    @case ('water') {
+      <path
+        d="M12 2.75C12 2.75 5.5 9.75 5.5 14.25C5.5 17.84 8.41 20.75 12 20.75C15.59 20.75 18.5 17.84 18.5 14.25C18.5 9.75 12 2.75 12 2.75Z"
+        fill="currentColor"
+        fill-opacity="0.12"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M8.5 14.75C9.45 14.1 10.45 14.1 11.4 14.75C12.35 15.4 13.35 15.4 14.3 14.75C14.75 14.44 15.15 14.3 15.5 14.3"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+      />
+    }
+    @case ('heating') {
+      <path
+        d="M12.4 2.75C12.4 2.75 18 7.1 18 13.2C18 17.35 15.3 20.75 12 20.75C8.7 20.75 6 17.35 6 13.2C6 10.5 7.45 8.15 8.95 6.75C8.8 8.35 9.65 9.5 10.7 9.95C10.3 7.4 11.15 4.7 12.4 2.75Z"
+        fill="currentColor"
+        fill-opacity="0.12"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linejoin="round"
+      />
+      <circle cx="12" cy="15.25" r="2.6" stroke="currentColor" stroke-width="1.5" />
+      <path
+        d="M12 15.25L13.5 13.85"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+      />
+    }
+    @case ('electricity') {
+      <path
+        d="M13.5 2.5L5.75 13H11.5L10.5 21.5L18.25 11H12.5L13.5 2.5Z"
+        fill="currentColor"
+        fill-opacity="0.12"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linejoin="round"
+      />
+    }
+    @case ('settings') {
+      <circle
+        cx="12"
+        cy="12"
+        r="7.75"
+        fill="currentColor"
+        fill-opacity="0.08"
+        stroke="currentColor"
+        stroke-width="1.65"
+      />
+      <circle cx="12" cy="12" r="2.75" stroke="currentColor" stroke-width="1.65" />
+      <path
+        d="M12 2.25V4.25M12 19.75V21.75M2.25 12H4.25M19.75 12H21.75"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linecap="round"
+      />
+    }
+    @case ('contact') {
+      <rect
+        x="3.25"
+        y="5.25"
+        width="17.5"
+        height="13.5"
+        rx="2.5"
+        fill="currentColor"
+        fill-opacity="0.1"
+        stroke="currentColor"
+        stroke-width="1.65"
+      />
+      <path
+        d="M4.5 7L12 12.5L19.5 7"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    }
+    @case ('local') {
+      <rect
+        x="3.5"
+        y="4.25"
+        width="17"
+        height="11.25"
+        rx="2.25"
+        fill="currentColor"
+        fill-opacity="0.1"
+        stroke="currentColor"
+        stroke-width="1.65"
+      />
+      <path
+        d="M8.5 19.5H15.5M12 15.5V19.5"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linecap="round"
+      />
+      <path
+        d="M9.25 10L11 11.75L14.75 8"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    }
+    @case ('forecast') {
+      <path
+        d="M3.75 18.25H20.25"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linecap="round"
+      />
+      <path
+        d="M4.75 15.25L9.25 11.25L13 13L15.75 9.25"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M15.75 9.25L19.5 5.75"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linecap="round"
+        stroke-dasharray="2.2 2.6"
+      />
+      <circle cx="19.5" cy="5.75" r="1.75" fill="currentColor" />
+    }
+    @case ('unified') {
+      <path
+        d="M12 3.5L20.25 8L12 12.5L3.75 8L12 3.5Z"
+        fill="currentColor"
+        fill-opacity="0.12"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M3.75 12L12 16.5L20.25 12"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M3.75 16L12 20.5L20.25 16"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    }
+    @case ('privacy') {
+      <path
+        d="M12 2.75L19.25 5.75V11.8C19.25 16.4 16.1 19.75 12 21.25C7.9 19.75 4.75 16.4 4.75 11.8V5.75L12 2.75Z"
+        fill="currentColor"
+        fill-opacity="0.1"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linejoin="round"
+      />
+      <circle cx="12" cy="10.75" r="1.75" stroke="currentColor" stroke-width="1.55" />
+      <path d="M12 12.5V15.25" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" />
+    }
+    @case ('family') {
+      <circle
+        cx="9"
+        cy="8.25"
+        r="2.75"
+        fill="currentColor"
+        fill-opacity="0.12"
+        stroke="currentColor"
+        stroke-width="1.65"
+      />
+      <circle
+        cx="16"
+        cy="9.25"
+        r="2.25"
+        fill="currentColor"
+        fill-opacity="0.12"
+        stroke="currentColor"
+        stroke-width="1.65"
+      />
+      <path
+        d="M3.75 19.25C3.75 16.1 6.1 14 9 14C11.9 14 14.25 16.1 14.25 19.25"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linecap="round"
+      />
+      <path
+        d="M14.75 14.35C17.4 14.35 19.75 16.15 20.25 19.25"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linecap="round"
+      />
+    }
+    @case ('analytics') {
+      <path d="M3.5 19.5H20.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
+      <rect
+        x="5"
+        y="12"
+        width="3.5"
+        height="7.5"
+        rx="1"
+        fill="currentColor"
+        fill-opacity="0.12"
+        stroke="currentColor"
+        stroke-width="1.55"
+      />
+      <rect
+        x="10.25"
+        y="8.25"
+        width="3.5"
+        height="11.25"
+        rx="1"
+        fill="currentColor"
+        fill-opacity="0.12"
+        stroke="currentColor"
+        stroke-width="1.55"
+      />
+      <rect
+        x="15.5"
+        y="4.5"
+        width="3.5"
+        height="15"
+        rx="1"
+        fill="currentColor"
+        fill-opacity="0.12"
+        stroke="currentColor"
+        stroke-width="1.55"
+      />
+    }
+    @case ('benchmarks') {
+      <circle
+        cx="12"
+        cy="12"
+        r="8.5"
+        fill="currentColor"
+        fill-opacity="0.08"
+        stroke="currentColor"
+        stroke-width="1.65"
+      />
+      <ellipse cx="12" cy="12" rx="3.75" ry="8.5" stroke="currentColor" stroke-width="1.55" />
+      <path d="M3.75 12H20.25" stroke="currentColor" stroke-width="1.55" />
+    }
+    @case ('cloud') {
+      <path
+        d="M7.25 18.25H17.25C19.32 18.25 21 16.57 21 14.5C21 12.63 19.63 11.08 17.83 10.8C17.2 7.8 14.55 5.5 11.35 5.5C7.9 5.5 5.05 8.15 4.78 11.54C3.58 12.22 2.75 13.5 2.75 15C2.75 16.8 4.2 18.25 6 18.25H7.25Z"
+        fill="currentColor"
+        fill-opacity="0.1"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M12 15.25V10.5M12 10.5L9.75 12.75M12 10.5L14.25 12.75"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    }
+    @case ('export') {
+      <path
+        d="M6.25 3.25H14L18.75 8V19.5C18.75 20.19 18.19 20.75 17.5 20.75H6.25C5.56 20.75 5 20.19 5 19.5V4.5C5 3.81 5.56 3.25 6.25 3.25Z"
+        fill="currentColor"
+        fill-opacity="0.1"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M13.75 3.25V8.25H18.75M8.5 13H15.5M8.5 16.5H13"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    }
+    @case ('meter') {
+      <circle
+        cx="12"
+        cy="12"
+        r="8.5"
+        fill="currentColor"
+        fill-opacity="0.08"
+        stroke="currentColor"
+        stroke-width="1.65"
+      />
+      <path
+        d="M7.5 14.5C7.5 11.75 9.5 9.5 12 9.5C14.5 9.5 16.5 11.75 16.5 14.5"
+        stroke="currentColor"
+        stroke-width="1.55"
+        stroke-linecap="round"
+      />
+      <path
+        d="M12 14.5L14.75 11.25"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linecap="round"
+      />
+      <circle cx="12" cy="14.75" r="1.25" fill="currentColor" />
+    }
+    @case ('entry') {
+      <rect
+        x="4"
+        y="4.5"
+        width="16"
+        height="15"
+        rx="2.5"
+        fill="currentColor"
+        fill-opacity="0.09"
+        stroke="currentColor"
+        stroke-width="1.65"
+      />
+      <path
+        d="M7.75 9.25H16.25M7.75 13H12.5M7.75 16.25H10.5"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+      />
+      <circle cx="15.5" cy="15.25" r="1.25" fill="currentColor" />
+    }
+    @case ('insights') {
+      <rect
+        x="3.5"
+        y="4.5"
+        width="17"
+        height="15"
+        rx="2.5"
+        fill="currentColor"
+        fill-opacity="0.09"
+        stroke="currentColor"
+        stroke-width="1.65"
+      />
+      <path
+        d="M6.75 14.75L10 11.25L13 13.25L17.25 8.75"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    }
+    @case ('warning') {
+      <path
+        d="M12 3.5L20.5 19H3.5L12 3.5Z"
+        fill="currentColor"
+        fill-opacity="0.12"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linejoin="round"
+      />
+      <path d="M12 9.5V13.75" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+      <circle cx="12" cy="16.5" r="1" fill="currentColor" />
+    }
+    @case ('spring') {
+      <path
+        d="M12 10.2C10.5 7.6 10.6 4.2 12 3.2C13.4 4.2 13.5 7.6 12 10.2Z"
+        fill="currentColor"
+        fill-opacity="0.12"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M13.7 11.45C15.9 9.55 19.1 8.85 20.35 9.95C19.8 11.5 16.6 12.6 13.7 11.45Z"
+        fill="currentColor"
+        fill-opacity="0.12"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M13.05 13.45C15.4 14.95 17 17.85 16.35 19.35C14.7 19.3 12.65 16.65 13.05 13.45Z"
+        fill="currentColor"
+        fill-opacity="0.12"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M10.95 13.45C11.35 16.65 9.3 19.3 7.65 19.35C7 17.85 8.6 14.95 10.95 13.45Z"
+        fill="currentColor"
+        fill-opacity="0.12"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M10.3 11.45C7.4 12.6 4.2 11.5 3.65 9.95C4.9 8.85 8.1 9.55 10.3 11.45Z"
+        fill="currentColor"
+        fill-opacity="0.12"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linejoin="round"
+      />
+      <circle
+        cx="12"
+        cy="12"
+        r="2"
+        fill="currentColor"
+        fill-opacity="0.2"
+        stroke="currentColor"
+        stroke-width="1.6"
+      />
+    }
+    @case ('summer') {
+      <circle
+        cx="12"
+        cy="12"
+        r="4.25"
+        fill="currentColor"
+        fill-opacity="0.14"
+        stroke="currentColor"
+        stroke-width="1.65"
+      />
+      <path
+        d="M12 2.75V4.75M12 19.25V21.25M2.75 12H4.75M19.25 12H21.25M5.46 5.46L6.87 6.87M17.13 17.13L18.54 18.54M18.54 5.46L17.13 6.87M6.87 17.13L5.46 18.54"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linecap="round"
+      />
+    }
+    @case ('autumn') {
+      <path
+        d="M19.25 4.75C13.75 4.75 6.75 6.75 5.5 14.25C5.25 15.8 5.65 17.15 6.45 18.1C7.4 18.9 8.75 19.3 10.3 19.05C17.8 17.8 19.25 10.25 19.25 4.75Z"
+        fill="currentColor"
+        fill-opacity="0.12"
+        stroke="currentColor"
+        stroke-width="1.65"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M4.5 20L14.5 10M10.25 14.25L10.75 10.5M12.75 11.75L16.25 12.25"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    }
+    @case ('winter') {
+      <polygon
+        points="12,8.5 15.03,10.25 15.03,13.75 12,15.5 8.97,13.75 8.97,10.25"
+        fill="currentColor"
+        fill-opacity="0.12"
+        stroke="currentColor"
+        stroke-width="1.35"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M12 2.75V21.25M4 7.38L20 16.62M20 7.38L4 16.62"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+      />
+      <path
+        d="M9.75 4.75L12 6.75L14.25 4.75M9.75 19.25L12 17.25L14.25 19.25M5.25 10.5L7.5 9.38L6.8 6.9M18.75 13.5L16.5 14.62L17.2 17.1M17.2 6.9L16.5 9.38L18.75 10.5M6.8 17.1L7.5 14.62L5.25 13.5"
+        stroke="currentColor"
+        stroke-width="1.45"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    }
+  }
+</svg>

@@ -57,7 +57,7 @@ export const electricity = {
       'Sort records by date or usage value using the dropdown. Control how many records to display per page (5, 10, 20, or 50) and navigate using Previous/Next buttons.',
     RECORDS_HELP_STEP_3_TITLE: 'Editing & Deleting',
     RECORDS_HELP_STEP_3_DESC:
-      'Click the edit icon (✏️) to modify a record or the trash icon (🗑️) to delete it. You can also delete all visible filtered records at once.',
+      'Click the edit icon to modify a record or the trash icon to delete it. You can also delete all visible filtered records at once.',
     RECORDS_HELP_STEP_4_TITLE: 'Export & Import',
     RECORDS_HELP_STEP_4_DESC:
       'Export your data as JSON, Excel, or PDF files. Import previously exported JSON or Excel files to restore your electricity consumption records. Only non-zero records are imported.',

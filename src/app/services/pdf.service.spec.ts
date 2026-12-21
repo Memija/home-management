@@ -3,35 +3,32 @@ import { PdfService } from './pdf.service';
 import { LanguageService } from './language.service';
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 
-// Define mocks at top level for vi.mock hoisting
-// Using var to ensure visibility if hoisted, though lazy import should be fine
 const mockJsPDFConstructor = vi.fn();
 const mockAutoTable = vi.fn();
 
-vi.mock('jspdf', () => ({
-  jsPDF: class {
-    constructor(...args: unknown[]) {
-      return mockJsPDFConstructor(...args);
-    }
-  },
-}));
-
-vi.mock('jspdf-autotable', () => ({
-  default: mockAutoTable,
-}));
+class MockPdfDocument {
+  constructor(...args: unknown[]) {
+    return mockJsPDFConstructor(...args);
+  }
+}
 
 interface MockDoc {
   addImage: import('vitest').Mock;
   setFontSize: import('vitest').Mock;
   setFont: import('vitest').Mock;
+  registerFont: import('vitest').Mock;
   setTextColor: import('vitest').Mock;
+  setFillColor: import('vitest').Mock;
   text: import('vitest').Mock;
+  rect: import('vitest').Mock;
+  roundedRect: import('vitest').Mock;
   save: import('vitest').Mock;
   setPage: import('vitest').Mock;
   getNumberOfPages: import('vitest').Mock<() => number>;
   setDrawColor: import('vitest').Mock;
   setLineWidth: import('vitest').Mock;
   line: import('vitest').Mock;
+  measureTextWidth: import('vitest').Mock;
   internal: {
     pageSize: { width: number; height: number };
   };
@@ -83,19 +80,24 @@ describe('PdfService', () => {
       }
     } as unknown as typeof Image;
 
-    // Mock jsPDF instance
+    // Mock PdfDocument instance
     mockDoc = {
       addImage: vi.fn(),
       setFontSize: vi.fn(),
       setFont: vi.fn(),
+      registerFont: vi.fn(),
       setTextColor: vi.fn(),
+      setFillColor: vi.fn(),
       text: vi.fn(),
+      rect: vi.fn(),
+      roundedRect: vi.fn(),
       save: vi.fn(),
       setPage: vi.fn(),
       getNumberOfPages: vi.fn().mockReturnValue(1),
       setDrawColor: vi.fn(),
       setLineWidth: vi.fn(),
       line: vi.fn(),
+      measureTextWidth: vi.fn((content: string, size = 10) => content.length * size * 0.2),
       internal: {
         pageSize: { width: 297, height: 210 },
       },
@@ -107,6 +109,10 @@ describe('PdfService', () => {
       providers: [PdfService, { provide: LanguageService, useValue: mockLanguageService }],
     });
     service = TestBed.inject(PdfService);
+    (service as unknown as { pdfLibsPromise: Promise<unknown> }).pdfLibsPromise = Promise.resolve({
+      PdfDocument: MockPdfDocument,
+      renderPdfTable: mockAutoTable,
+    });
 
     // Spy on console.warn to suppress expected warnings
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -234,6 +240,26 @@ describe('PdfService', () => {
           typeof args[0] === 'string' && (args[0] as string).startsWith('Erstellt am'),
       );
       expect(generatedText).toBeDefined();
+    });
+
+    it('should register loaded Unicode TrueType fonts on the PDF document when available', async () => {
+      const mockRegular = { id: 'regular' };
+      const mockBold = { id: 'bold' };
+      const loadPdfFontPair = vi.fn().mockResolvedValue({ regular: mockRegular, bold: mockBold });
+      (service as unknown as { pdfLibsPromise: Promise<unknown> }).pdfLibsPromise = Promise.resolve(
+        {
+          PdfDocument: MockPdfDocument,
+          renderPdfTable: mockAutoTable,
+          loadPdfFontPair,
+        },
+      );
+      mockLanguageService.currentLang.mockReturnValue('sr');
+
+      await service.exportWaterToPdf([], 'sr-water.pdf');
+
+      expect(loadPdfFontPair).toHaveBeenCalledWith('sr', expect.any(String));
+      expect(mockDoc.registerFont).toHaveBeenCalledWith('regular', mockRegular);
+      expect(mockDoc.registerFont).toHaveBeenCalledWith('bold', mockBold);
     });
 
     it('should handle image loading error gracefully', async () => {
@@ -381,7 +407,7 @@ describe('PdfService', () => {
 
       await service.exportElectricityToPdf(records, 'electricity-test.pdf');
 
-      expect(mockJsPDFConstructor).toHaveBeenCalledWith('landscape');
+      expect(mockJsPDFConstructor).toHaveBeenCalledWith('portrait');
       expect(mockDoc.text).toHaveBeenCalled();
       expect(mockDoc.save).toHaveBeenCalledWith('electricity-test.pdf');
       expect(mockAutoTable).toHaveBeenCalled();
@@ -520,10 +546,10 @@ describe('PdfService', () => {
       const callArgs = mockAutoTable.mock.calls[0];
       const data = callArgs[1].body;
 
-      // First row should be Jan 1 (12500), last should be Jan 15 (12600)
-      expect(data[0][1]).toBe('12500.00');
-      expect(data[1][1]).toBe('12550.00');
-      expect(data[2][1]).toBe('12600.00');
+      // First row should be Jan 1 (12,500.00), last should be Jan 15 (12,600.00)
+      expect(data[0][1]).toBe('12,500.00');
+      expect(data[1][1]).toBe('12,550.00');
+      expect(data[2][1]).toBe('12,600.00');
     });
 
     it('should have correct table headers', async () => {
@@ -556,10 +582,30 @@ describe('PdfService', () => {
       const callArgs = mockAutoTable.mock.calls[0];
       const options = callArgs[1];
 
-      // Verify amber theme colors for electricity
-      expect(options.headStyles.fillColor).toEqual([255, 193, 7]);
-      expect(options.headStyles.textColor).toBe(0); // Black text on amber
+      // Verify accessible amber-bronze theme colors for electricity
+      expect(options.headStyles.fillColor).toEqual([161, 98, 7]);
+      expect(options.headStyles.textColor).toBe(255); // White text on dark amber-bronze
       expect(options.theme).toBe('striped');
+    });
+
+    it('should register loaded Unicode TrueType fonts on the PDF document when available', async () => {
+      const mockRegular = { id: 'regular' };
+      const mockBold = { id: 'bold' };
+      const loadPdfFontPair = vi.fn().mockResolvedValue({ regular: mockRegular, bold: mockBold });
+      (service as unknown as { pdfLibsPromise: Promise<unknown> }).pdfLibsPromise = Promise.resolve(
+        {
+          PdfDocument: MockPdfDocument,
+          renderPdfTable: mockAutoTable,
+          loadPdfFontPair,
+        },
+      );
+      mockLanguageService.currentLang.mockReturnValue('sr');
+
+      await service.exportWaterToPdf([], 'sr-water.pdf');
+
+      expect(loadPdfFontPair).toHaveBeenCalledWith('sr', expect.any(String));
+      expect(mockDoc.registerFont).toHaveBeenCalledWith('regular', mockRegular);
+      expect(mockDoc.registerFont).toHaveBeenCalledWith('bold', mockBold);
     });
 
     it('should handle image loading error gracefully', async () => {
@@ -630,7 +676,7 @@ describe('PdfService', () => {
       const data = callArgs[1].body;
 
       expect(data).toHaveLength(1);
-      expect(data[0][1]).toBe('1000.00');
+      expect(data[0][1]).toBe('1,000.00');
       expect(data[0][2]).toBe('-'); // No previous record for difference
     });
 
@@ -647,7 +693,7 @@ describe('PdfService', () => {
       const callArgs = mockAutoTable.mock.calls[0];
       const data = callArgs[1].body;
 
-      expect(data[0][1]).toBe('99999999.99');
+      expect(data[0][1]).toBe('99,999,999.99');
     });
 
     it('should handle zero value correctly', async () => {
@@ -835,7 +881,7 @@ describe('PdfService', () => {
       const callArgs = mockAutoTable.mock.calls[0];
       const data = callArgs[1].body;
 
-      expect(data[0][5]).toBe('39999996.00');
+      expect(data[0][5]).toBe('39,999,996.00');
     });
 
     it('should add page numbers to all pages', async () => {
@@ -1160,8 +1206,8 @@ describe('PdfService', () => {
       const callArgs = mockAutoTable.mock.calls[0];
       const options = callArgs[1];
 
-      // Verify orange theme colors for heating
-      expect(options.headStyles.fillColor).toEqual([245, 124, 0]);
+      // Verify terracotta orange theme colors for heating
+      expect(options.headStyles.fillColor).toEqual([194, 65, 12]);
       expect(options.headStyles.textColor).toBe(255);
       expect(options.theme).toBe('striped');
     });
@@ -1175,13 +1221,13 @@ describe('PdfService', () => {
       ];
       const roomNames = ['Room 1'];
 
-      // Reset line mock
-      mockDoc.line.mockReset();
-
       await service.exportHeatingToPdf(records, roomNames, 'test.pdf');
 
       const callArgs = mockAutoTable.mock.calls[0];
       const options = callArgs[1];
+
+      // Clear header/footer divider lines before invoking cell hook
+      mockDoc.line.mockClear();
 
       // Invoke the hook for first row
       const mockHookData = {
@@ -1212,13 +1258,13 @@ describe('PdfService', () => {
       ];
       const roomNames = ['Room 1'];
 
-      // Reset line mock
-      mockDoc.line.mockReset();
-
       await service.exportHeatingToPdf(records, roomNames, 'test.pdf');
 
       const callArgs = mockAutoTable.mock.calls[0];
       const options = callArgs[1];
+
+      // Clear header/footer divider lines before invoking cell hook
+      mockDoc.line.mockClear();
 
       // Invoke the hook for second row, same year
       const mockHookData = {
@@ -1249,13 +1295,13 @@ describe('PdfService', () => {
       ];
       const roomNames = ['Room 1'];
 
-      // Reset line mock
-      mockDoc.line.mockReset();
-
       await service.exportHeatingToPdf(records, roomNames, 'test.pdf');
 
       const callArgs = mockAutoTable.mock.calls[0];
       const options = callArgs[1];
+
+      // Clear header/footer divider lines before invoking cell hook
+      mockDoc.line.mockClear();
 
       // Invoke the hook for header section
       const mockHookData = {
@@ -1271,6 +1317,53 @@ describe('PdfService', () => {
 
       // Should not draw line for header
       expect(mockDoc.line).not.toHaveBeenCalled();
+    });
+
+    it('should map room values strictly by roomIds when provided regardless of JSON key order', async () => {
+      const records = [
+        {
+          date: new Date('2024-01-01'),
+          rooms: { room_3: 0, room_1: 129, room_2: 253 },
+        },
+        {
+          date: new Date('2024-01-08'),
+          rooms: { room_1: 147, room_3: 5, room_2: 266 },
+        },
+      ];
+      const roomNames = ['Kids room', 'Bedroom', 'Livingroom'];
+      const roomIds = ['room_2', 'room_1', 'room_3'];
+
+      await service.exportHeatingToPdf(records, roomNames, 'ordered.pdf', roomIds);
+
+      const options = mockAutoTable.mock.calls[0][1];
+      // Row 0: Kids room (room_2=253), Bedroom (room_1=129), Livingroom (room_3=0)
+      expect(options.body[0].slice(1, 4)).toEqual(['253.00', '129.00', '0.00']);
+      // Row 1: Kids room (room_2=266), Bedroom (room_1=147), Livingroom (room_3=5)
+      expect(options.body[1].slice(1, 4)).toEqual(['266.00', '147.00', '5.00']);
+      // Summary footer row totals period consumption (+36.00)
+      expect(options.foot[0].at(-1)).toBe('+36.00');
+    });
+
+    it('should use compact table styling for dense 6+ room heating reports and wire cellTextColor & onNewPage', async () => {
+      const rooms = { r1: 10, r2: 0, r3: 20, r4: 30, r5: 40, r6: 50 };
+      const records = [
+        { date: new Date('2024-01-01'), rooms },
+        { date: new Date('2024-01-08'), rooms: { ...rooms, r1: 25 } },
+      ];
+      const roomNames = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6'];
+      const roomIds = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'];
+
+      await service.exportHeatingToPdf(records, roomNames, 'dense.pdf', roomIds);
+
+      const options = mockAutoTable.mock.calls[0][1];
+      expect(options.styles.fontSize).toBe(7.5);
+      expect(options.cellTextColor('body', 0, 2, '0.00')).toEqual([148, 163, 184]);
+      expect(options.cellTextColor('body', 0, 8, '-')).toEqual([148, 163, 184]);
+      expect(options.cellTextColor('body', 1, 8, '+15.00')).toEqual([154, 52, 18]);
+      expect(options.cellTextColor('body', 1, 8, '-5.00')).toEqual([185, 28, 28]);
+      expect(options.cellTextColor('foot', 0, 8, '+15.00')).toEqual([194, 65, 12]);
+      expect(options.cellTextColor('head', 0, 0, 'Date')).toBeNull();
+      expect(options.onNewPage(mockDoc, 2)).toBe(15.5);
     });
   });
 });

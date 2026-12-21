@@ -1,0 +1,276 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.iso-station,
+.iso-dwelling,
+.iso-dwelling-fg {
+  animation: nfStationReveal 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.iso-meter-housing {
+  fill: var(--card-bg);
+  stroke: var(--border-color);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+
+.iso-meter-screen {
+  fill: var(--bg-canvas);
+  stroke: var(--stage-accent);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.iso-404-digit {
+  fill: var(--stage-accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+
+  &--sm {
+    font-size: 16px;
+  }
+}
+
+.iso-dry-pipe {
+  fill: none;
+  stroke: var(--border-color);
+  stroke-width: 2;
+  stroke-dasharray: 4 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.iso-open-node {
+  fill: var(--card-bg);
+  stroke: var(--stage-accent);
+  stroke-width: 2;
+}
+
+.iso-window-mullion {
+  stroke: var(--border-color);
+  stroke-width: 1.1;
+}
+
+.iso-rad-fins path {
+  stroke: var(--border-color);
+  stroke-width: 1;
+}
+
+.iso-cold-zone {
+  fill: var(--stage-accent);
+  fill-opacity: 0.06;
+  stroke: var(--stage-accent);
+  stroke-opacity: 0.45;
+  stroke-width: 1.1;
+  stroke-dasharray: 4 4;
+}
+
+.iso-cabinet-door {
+  fill: var(--card-bg);
+  fill-opacity: 0.72;
+  stroke: var(--border-color);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+}
+
+.iso-mcb {
+  fill: var(--bg-tertiary);
+  stroke: var(--border-color);
+  stroke-width: 1;
+  stroke-linejoin: round;
+
+  &--tripped {
+    fill: var(--stage-accent);
+    fill-opacity: 0.25;
+    stroke: var(--stage-accent);
+    stroke-width: 1.3;
+  }
+}
+
+// House Architectural Details (Lawn, Gable, Roof Ribs, Trees, Pathway)
+.iso-yard-top {
+  fill: rgba(22, 163, 74, 0.07);
+  stroke: var(--border-color);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.iso-yard-side {
+  fill: var(--bg-tertiary);
+  stroke: var(--border-color);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.iso-gable-wall {
+  fill: var(--bg-secondary);
+  stroke: var(--border-color);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+}
+
+.iso-roof-ribs line {
+  stroke: var(--border-color);
+  stroke-width: 1;
+  stroke-opacity: 0.55;
+}
+
+.iso-tree-trunk {
+  stroke: var(--text-muted);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.iso-foliage {
+  fill: rgba(22, 163, 74, 0.16);
+  stroke: rgba(21, 128, 61, 0.45);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.iso-foliage-deep {
+  fill: rgba(21, 128, 61, 0.22);
+  stroke: rgba(21, 128, 61, 0.48);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.iso-path-stone {
+  fill: var(--card-bg);
+  stroke: var(--border-color);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+// Apartment Architectural Details (Multi-Story Facade, Neighbor Windows, Handrail)
+.iso-apt-facade {
+  fill: var(--bg-tertiary);
+  stroke: var(--border-color);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+}
+
+.iso-apt-facade-light {
+  fill: var(--bg-secondary);
+  stroke: var(--border-color);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+}
+
+.iso-apt-floor-band {
+  stroke: var(--border-color);
+  stroke-width: 1.5;
+}
+
+.iso-apt-window {
+  fill: rgba(var(--water-color-rgb, 0, 102, 204), 0.12);
+  stroke: var(--border-color);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.iso-balcony-handrail {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+// Villa Architectural Details (Wide Deck, Glass Annex, Infinity Pool, Loungers)
+.iso-villa-deck {
+  fill: var(--bg-secondary);
+  stroke: var(--border-color);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+}
+
+.iso-wing-glass {
+  fill: rgba(var(--water-color-rgb, 0, 102, 204), 0.11);
+  stroke: var(--border-color);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+}
+
+.iso-pool-wall {
+  fill: var(--bg-tertiary);
+  stroke: var(--border-color);
+  stroke-width: 1;
+}
+
+.iso-pool-water {
+  fill: rgba(var(--water-color-rgb, 0, 102, 204), 0.24);
+  stroke: var(--water-color);
+  stroke-opacity: 0.65;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.iso-pool-step {
+  fill: rgba(var(--water-color-rgb, 0, 102, 204), 0.14);
+  stroke: var(--water-color);
+  stroke-opacity: 0.45;
+  stroke-width: 1;
+}
+
+.iso-pool-ripples line {
+  stroke: var(--card-bg);
+  stroke-opacity: 0.72;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+.iso-lounger {
+  fill: var(--card-bg);
+  stroke: var(--border-color);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+:host-context([data-theme='dark']) {
+  .iso-yard-top {
+    fill: rgba(52, 211, 153, 0.08);
+  }
+
+  .iso-foliage {
+    fill: rgba(52, 211, 153, 0.16);
+    stroke: rgba(110, 231, 183, 0.42);
+  }
+
+  .iso-foliage-deep {
+    fill: rgba(16, 185, 129, 0.22);
+    stroke: rgba(110, 231, 183, 0.45);
+  }
+
+  .iso-pool-water {
+    fill: rgba(76, 195, 255, 0.24);
+  }
+
+  .iso-pool-ripples line {
+    stroke: #bae6fd;
+    stroke-opacity: 0.55;
+  }
+}
+
+@keyframes nfStationReveal {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iso-station,
+  .iso-dwelling,
+  .iso-dwelling-fg {
+    animation: none;
+  }
+}

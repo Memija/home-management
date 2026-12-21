@@ -231,9 +231,8 @@ describe('appendPredictionDatasets', () => {
       expect(pastDataset?.borderColor).toBe('#9333ea');
     });
 
-    it('should align historicalPredictions by slicing from index 1', () => {
+    it('should align trailing historicalPredictions strictly within historical indices when lengths differ', () => {
       const pred = makeMultiPrediction();
-      // Index 0 = null (no previous), index 1 = prediction for record[1], index 2 = for record[2]
       pred.total.historicalPredictions = [null, 45, 48];
       const chartData = makeChartData([10, 20]);
       const result = appendPredictionDatasets(
@@ -243,9 +242,128 @@ describe('appendPredictionDatasets', () => {
       const pastDataset = (result.datasets as ExtendedDataset[]).find((ds) =>
         ds.label?.includes('CHART.PAST_FORECAST'),
       );
-      // Sliced from index 1: [45, 48], padded to labels.length (2) → [45, 48]
-      expect((pastDataset?.data as unknown[])[0]).toBe(45);
-      expect((pastDataset?.data as unknown[])[1]).toBe(48);
+      expect(pastDataset?.data).toEqual([45, 48]);
+    });
+
+    it('should keep past forecast strictly null in future prediction slots when showPredictions is true', () => {
+      const fullRecords = [
+        makeRec('2024-01-15'),
+        makeRec('2024-02-15'),
+        makeRec('2024-03-15'),
+        makeRec('2024-04-15'),
+        makeRec('2024-05-15'),
+        makeRec('2024-06-15'),
+      ];
+      const pred = makeMultiPrediction();
+      pred.total.historicalPredictions = [null, null, null, null, null, 52];
+      const chartData = makeChartData([40, 42, 44, 46, 48, 50]);
+
+      const result = appendPredictionDatasets(
+        chartData,
+        makeDeps({
+          getData: () => fullRecords,
+          getFullData: () => fullRecords,
+          prediction: pred,
+          predictionPeriod: 90,
+          showPredictions: true,
+          showPastForecast: true,
+        }),
+      );
+
+      const pastDataset = (result.datasets as ExtendedDataset[]).find((ds) =>
+        ds.label?.includes('CHART.PAST_FORECAST'),
+      );
+      // 6 historical labels + 3 future months = 9 points; future indices [6, 7, 8] must be null
+      expect(pastDataset?.data).toEqual([null, null, null, null, null, 52, null, null, null]);
+    });
+
+    it('should align past forecast to windowed records without spilling into future slots', () => {
+      const fullRecords = [
+        makeRec('2024-01-15'),
+        makeRec('2024-02-15'),
+        makeRec('2024-03-15'),
+        makeRec('2024-04-15'),
+        makeRec('2024-05-15'),
+        makeRec('2024-06-15'),
+        makeRec('2024-07-15'),
+        makeRec('2024-08-15'),
+      ];
+      const windowedRecords = fullRecords.slice(5); // Jun, Jul, Aug (3 historical points)
+      const pred = makeMultiPrediction();
+      pred.total.historicalPredictions = [null, null, null, null, null, 51, 52, 53];
+      const chartData = makeChartData([48, 50, 54]);
+
+      const result = appendPredictionDatasets(
+        chartData,
+        makeDeps({
+          getData: () => windowedRecords,
+          getFullData: () => fullRecords,
+          prediction: pred,
+          predictionPeriod: 90, // 3 future months
+          showPredictions: true,
+          showPastForecast: true,
+        }),
+      );
+
+      const pastDataset = (result.datasets as ExtendedDataset[]).find((ds) =>
+        ds.label?.includes('CHART.PAST_FORECAST'),
+      );
+      expect(result.labels).toHaveLength(6);
+      expect(pastDataset?.data).toEqual([51, 52, 53, null, null, null]);
+    });
+
+    it('should align past forecast to monthly-aggregated records without spilling into future slots', () => {
+      const fullRecords = [
+        makeRec('2024-01-07'),
+        makeRec('2024-01-28'),
+        makeRec('2024-02-07'),
+        makeRec('2024-02-28'),
+        makeRec('2024-03-07'),
+        makeRec('2024-03-28'),
+      ];
+      // Monthly aggregation keeps the last reading of each month
+      const monthlyRecords = [fullRecords[1], fullRecords[3], fullRecords[5]];
+      const pred = makeMultiPrediction();
+      pred.total.historicalPredictions = [null, null, null, 41, 43, 47];
+      const chartData = makeChartData([40, 42, 46]);
+
+      const result = appendPredictionDatasets(
+        chartData,
+        makeDeps({
+          getData: () => monthlyRecords,
+          getFullData: () => fullRecords,
+          prediction: pred,
+          predictionPeriod: 90,
+          showPredictions: true,
+          showPastForecast: true,
+        }),
+      );
+
+      const pastDataset = (result.datasets as ExtendedDataset[]).find((ds) =>
+        ds.label?.includes('CHART.PAST_FORECAST'),
+      );
+      expect(pastDataset?.data).toEqual([null, 41, 47, null, null, null]);
+    });
+
+    it('should never spill past forecast into future slots in fallback mode when getFullData is omitted', () => {
+      const pred = makeMultiPrediction();
+      pred.total.historicalPredictions = [null, null, 35, 40, 45, 48];
+      const chartData = makeChartData([10, 20]);
+
+      const result = appendPredictionDatasets(
+        chartData,
+        makeDeps({
+          prediction: pred,
+          predictionPeriod: 90,
+          showPredictions: true,
+          showPastForecast: true,
+        }),
+      );
+
+      const pastDataset = (result.datasets as ExtendedDataset[]).find((ds) =>
+        ds.label?.includes('CHART.PAST_FORECAST'),
+      );
+      expect(pastDataset?.data).toEqual([45, 48, null, null, null]);
     });
   });
 
@@ -577,6 +695,42 @@ describe('appendPredictionDatasets', () => {
       expect(pastDs).toBeDefined();
       expect((pastDs?.data as unknown[])[0]).toBe(18);
       expect((pastDs?.data as unknown[])[1]).toBe(22);
+    });
+
+    it('should keep subcategory past forecast aligned to windowed records and null in future slots', () => {
+      const fullRecords = [
+        makeRec('2024-01-15'),
+        makeRec('2024-02-15'),
+        makeRec('2024-03-15'),
+        makeRec('2024-04-15'),
+        makeRec('2024-05-15'),
+        makeRec('2024-06-15'),
+      ];
+      const windowedRecords = fullRecords.slice(4); // May, Jun (2 historical points)
+      const chartData = makeSubcategoryChartData();
+      const kwPred = makePrediction({ daily90: 24, daily90Min: 20, daily90Max: 28 });
+      kwPred.historicalPredictions = [null, null, null, null, 19, 23];
+      const pred = makeMultiPrediction({}, { kitchenWarm: kwPred });
+
+      const result = appendPredictionDatasets(
+        chartData,
+        makeDeps({
+          chartType: 'water',
+          currentView: () => 'separate',
+          getData: () => windowedRecords,
+          getFullData: () => fullRecords,
+          prediction: pred,
+          predictionPeriod: 90,
+          showPredictions: true,
+          showPastForecast: true,
+        }),
+      );
+
+      const pastDs = (result.datasets as ExtendedDataset[]).find(
+        (ds) => ds.categoryId === 'kitchenWarm' && ds.label?.includes('CHART.PAST_FORECAST'),
+      );
+      expect(pastDs).toBeDefined();
+      expect(pastDs?.data).toEqual([19, 23, null, null, null]);
     });
 
     it('should skip datasets with borderDash or type line or missing categoryId', () => {

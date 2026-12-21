@@ -4,14 +4,17 @@
 .notification-card {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 1rem 1.25rem;
-  margin-bottom: 0.75rem;
+  margin-bottom: 1.25rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  box-shadow: var(--shadow-sm);
-  transition: all 0.2s ease;
+  box-shadow: var(--card-specular), var(--shadow-card);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 
   @media (min-width: 640px) {
     flex-direction: row;
@@ -54,7 +57,7 @@
 
 // Warning Variant (e.g. Meter Change)
 .notification-card--warning {
-  border-left: 4px solid $warning;
+  border-color: rgba(180, 83, 9, 0.28);
 
   .notification-content {
     .notification-icon {
@@ -68,38 +71,38 @@
 
   .notification-actions {
     .btn-confirm {
-      padding: 0.5rem 1rem;
+      padding: 0.48rem 1rem;
       font-size: 0.85rem;
-      font-weight: 600;
+      font-weight: 500;
       border: none;
-      border-radius: 6px;
+      border-radius: 10px;
       cursor: pointer;
       background: var(--theme-primary, $primary);
-      color: var(--theme-primary-contrast, white);
-      transition: all 0.2s ease;
-      box-shadow: var(--shadow-sm);
+      color: var(--theme-primary-contrast, #ffffff);
+      transition:
+        background-color 0.18s ease,
+        color 0.18s ease;
 
       &:hover {
         background: var(--theme-primary-dark, $primary-dark);
-        transform: translateY(-1px);
       }
     }
 
     .btn-dismiss {
-      padding: 0.5rem 1rem;
+      padding: 0.48rem 1rem;
       font-size: 0.85rem;
       font-weight: 500;
       border: 1px solid var(--border-color);
-      border-radius: 6px;
+      border-radius: 10px;
       cursor: pointer;
-      background: transparent;
-      color: var(--text-secondary);
-      transition: all 0.2s ease;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease;
 
       &:hover {
-        border-color: var(--text-muted);
-        color: var(--text-primary);
-        background: var(--bg-secondary);
+        background: var(--bg-tertiary);
       }
     }
   }
@@ -107,72 +110,25 @@
 
 // Info Variant (e.g. Water Facts)
 .notification-card--info {
-  border-left: 4px solid $info;
+  border-color: rgba(var(--theme-primary-rgb, 0, 102, 204), 0.24);
 
   .notification-content {
     .notification-icon {
-      color: $info;
+      color: var(--theme-primary, $info);
     }
 
     .notification-text strong {
-      color: $info;
+      color: var(--theme-primary, $info);
     }
   }
 }
 
-// Notification Bell & Dropdown Panel (Header)
-.notification-wrapper {
-  position: relative;
-  display: inline-flex;
-}
-
-.notification-bell {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 34px;
-  width: 34px;
-  padding: 0;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 50%;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  position: relative;
-
-  &:hover,
-  &.has-notifications {
-    color: var(--theme-primary, $primary);
-    border-color: var(--theme-primary, $primary);
-    transform: scale(1.05);
-  }
-}
-
-.notification-badge {
-  position: absolute;
-  top: -3px;
-  right: -3px;
-  height: 16px;
-  min-width: 16px;
-  padding: 0 4px;
-  background: $danger;
-  color: white;
-  font-size: 0.7rem;
-  font-weight: 700;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 0 0 2px var(--card-bg);
-  pointer-events: none;
-}
-
+// Notification Dropdown Panel (Header)
 .notification-panel {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: 340px;
+  width: 372px;
   max-width: calc(100vw - 2rem);
   background: var(--card-bg);
   border: 1px solid var(--border-color);
@@ -185,12 +141,12 @@
 
   @media (max-width: 480px) {
     position: fixed;
-    top: auto;
+    top: 64px;
     right: 1rem;
     left: 1rem;
     width: auto;
     max-width: none;
-    margin-top: 0.5rem;
+    margin-top: 0;
   }
 }
 
@@ -202,9 +158,39 @@
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border-color);
 
-  span {
-    font-weight: 600;
-    color: var(--text-primary);
+  .notification-panel-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+
+    .panel-bell-icon {
+      display: inline-flex;
+      color: var(--theme-primary, $primary);
+    }
+
+    span {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .notification-panel-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #075985;
+
+      [data-theme='dark'] & {
+        background: #075985;
+        color: #e0f2fe;
+      }
+    }
   }
 
   .close-btn {
@@ -228,39 +214,255 @@
 }
 
 .notification-panel-body {
-  max-height: 300px;
+  max-height: 360px;
   overflow-y: auto;
 }
 
 .no-notifications {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
   padding: 2rem 1rem;
   text-align: center;
   color: var(--text-secondary);
   font-size: 0.9rem;
+
+  .empty-bell-icon {
+    opacity: 0.5;
+    color: var(--theme-primary, $primary);
+  }
 }
 
 .notification-item {
+  --cat-bg: #dbeafe;
+  --cat-color: #1d4ed8;
+  --notif-border: #{$primary};
+  --notif-status: #{$primary};
+  --notif-btn-bg: #{$primary};
+  --notif-btn-hover: #{$primary-dark};
+
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  padding: 0.75rem 1rem;
+  padding: 0.8rem 0.95rem;
   border-bottom: 1px solid var(--border-light);
-  gap: 0.5rem;
+  border-left: 4px solid var(--notif-border);
+  gap: 0.65rem;
+  background: var(--card-bg);
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background: var(--bg-secondary);
+  }
 
   &:last-child {
     border-bottom: none;
   }
 }
 
+// Category Icon Badge Color Palettes
+.notification-category--water {
+  --cat-bg: #e0f2fe;
+  --cat-color: #0369a1;
+
+  [data-theme='dark'] & {
+    --cat-bg: rgba(14, 165, 233, 0.2);
+    --cat-color: #38bdf8;
+  }
+}
+
+.notification-category--heating {
+  --cat-bg: #ffedd5;
+  --cat-color: #c2410c;
+
+  [data-theme='dark'] & {
+    --cat-bg: rgba(249, 115, 22, 0.2);
+    --cat-color: #fb923c;
+  }
+}
+
+.notification-category--electricity {
+  --cat-bg: #fef9c3;
+  --cat-color: #a16207;
+
+  [data-theme='dark'] & {
+    --cat-bg: rgba(234, 179, 8, 0.2);
+    --cat-color: #facc15;
+  }
+}
+
+.notification-category--address {
+  --cat-bg: #ccfbf1;
+  --cat-color: #0f766e;
+
+  [data-theme='dark'] & {
+    --cat-bg: rgba(20, 184, 166, 0.2);
+    --cat-color: #2dd4bf;
+  }
+}
+
+.notification-category--appearance {
+  --cat-bg: var(--warning-bg);
+  --cat-color: var(--warning-text);
+}
+
+.notification-category--family,
+.notification-category--general {
+  --cat-bg: #dbeafe;
+  --cat-color: #1d4ed8;
+
+  [data-theme='dark'] & {
+    --cat-bg: rgba(59, 130, 246, 0.2);
+    --cat-color: #60a5fa;
+  }
+}
+
+// Accent Left-Border, Status Icon & Action Button Palettes
+.notification-accent--saving {
+  --notif-border: #10b981;
+  --notif-status: #059669;
+  --notif-btn-bg: #047857;
+  --notif-btn-hover: #065f46;
+
+  [data-theme='dark'] & {
+    --notif-status: #34d399;
+  }
+}
+
+.notification-accent--stable,
+.notification-accent--water {
+  --notif-border: #0ea5e9;
+  --notif-status: #0284c7;
+  --notif-btn-bg: #0369a1;
+  --notif-btn-hover: #075985;
+
+  [data-theme='dark'] & {
+    --notif-status: #38bdf8;
+  }
+}
+
+.notification-accent--spike {
+  --notif-border: #f59e0b;
+  --notif-status: #d97706;
+  --notif-btn-bg: #b45309;
+  --notif-btn-hover: #92400e;
+
+  [data-theme='dark'] & {
+    --notif-status: #fbbf24;
+  }
+}
+
+.notification-accent--heating {
+  --notif-border: #f97316;
+  --notif-status: #ea580c;
+  --notif-btn-bg: #c2410c;
+  --notif-btn-hover: #9a3412;
+
+  [data-theme='dark'] & {
+    --notif-status: #fb923c;
+  }
+}
+
+.notification-accent--electricity {
+  --notif-border: #eab308;
+  --notif-status: #ca8a04;
+  --notif-btn-bg: #a16207;
+  --notif-btn-hover: #854d0e;
+
+  [data-theme='dark'] & {
+    --notif-status: #facc15;
+  }
+}
+
+.notification-accent--caution {
+  --notif-border: #f59e0b;
+  --notif-status: #d97706;
+  --notif-btn-bg: #b45309;
+  --notif-btn-hover: #92400e;
+
+  [data-theme='dark'] & {
+    --notif-status: #fbbf24;
+  }
+}
+
+.notification-accent--warning,
+.notification-accent--family {
+  --notif-border: #3b82f6;
+  --notif-status: #2563eb;
+  --notif-btn-bg: #1d4ed8;
+  --notif-btn-hover: #1e40af;
+
+  [data-theme='dark'] & {
+    --notif-status: #60a5fa;
+  }
+}
+
+.notification-accent--danger {
+  --notif-border: #ef4444;
+  --notif-status: #dc2626;
+  --notif-btn-bg: #b91c1c;
+  --notif-btn-hover: #991b1b;
+
+  [data-theme='dark'] & {
+    --notif-status: #f87171;
+  }
+}
+
+.notification-accent--address,
+.notification-accent--settings {
+  --notif-border: #0d9488;
+  --notif-status: #0f766e;
+  --notif-btn-bg: #0f766e;
+  --notif-btn-hover: #115e59;
+
+  [data-theme='dark'] & {
+    --notif-status: #2dd4bf;
+  }
+}
+
+.notification-accent--info {
+  [data-theme='dark'] & {
+    --notif-border: #38bdf8;
+    --notif-status: #38bdf8;
+  }
+}
+
+.notification-item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  background: var(--cat-bg);
+  color: var(--cat-color);
+}
+
 .notification-item-content {
   flex: 1;
   min-width: 0;
+
+  .notification-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .notification-status-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--notif-status);
+  }
 
   strong {
     display: block;
     font-size: 0.85rem;
     color: var(--text-primary);
-    margin-bottom: 0.25rem;
+    line-height: 1.3;
   }
 
   p {
@@ -275,6 +477,7 @@
   display: flex;
   gap: 0.25rem;
   flex-shrink: 0;
+  margin-top: 2px;
 
   .action-link,
   .dismiss-btn {
@@ -284,18 +487,23 @@
     width: 28px;
     height: 28px;
     padding: 0;
-    border-radius: 4px;
+    border-radius: 6px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition:
+      background 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s ease;
   }
 
   .action-link {
-    background: $primary;
+    background: var(--notif-btn-bg);
     color: white;
     border: none;
 
     &:hover {
-      background: $primary-dark;
+      background: var(--notif-btn-hover);
+      transform: translateX(1px);
     }
   }
 
@@ -311,70 +519,74 @@
   }
 }
 
-// Demo Mode Banner
+// Demo Mode Banner — understated translucent Apple status strip
 .demo-banner-global {
   position: fixed;
-  top: 152px;
+  top: 108px;
   left: 0;
   right: 0;
-  background: linear-gradient(135deg, #4f46e5, #0d9488);
-  color: white;
-  padding: 0.5rem 1.5rem;
+  background: rgba(var(--card-bg-rgb, 255, 255, 255), 0.9);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px);
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-primary);
+  padding: 0.42rem 1.5rem;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 1rem;
+  gap: 0.85rem;
   z-index: 998;
-  box-shadow: 0 4px 10px rgba(79, 70, 229, 0.2);
   flex-wrap: wrap;
 
   @media (max-width: 768px) {
-    top: 98px;
-    padding: 0.5rem 1rem;
+    top: 102px;
+    padding: 0.4rem 1rem;
     gap: 0.5rem;
   }
 
   .demo-banner-content {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.45rem;
     font-weight: 500;
-    font-size: 0.9rem;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+
+    lucide-icon {
+      color: var(--theme-primary, $primary);
+    }
 
     @media (max-width: 768px) {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
     }
   }
 
   .exit-demo-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    padding: 0.35rem 0.75rem;
-    background: #312e81;
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    border-radius: 4px;
-    color: #ffffff;
-    font-size: 0.85rem;
+    gap: 0.35rem;
+    padding: 0.28rem 0.78rem;
+    background: var(--brand-ink);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: var(--brand-ink-contrast);
+    font-family: inherit;
+    font-size: 0.78rem;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: opacity 0.18s ease;
 
     @media (max-width: 768px) {
-      font-size: 0.75rem;
-      padding: 0.25rem 0.5rem;
-
-      .btn-text {
-        display: none;
-      }
+      font-size: 0.74rem;
+      padding: 0.24rem 0.65rem;
     }
 
     &:hover:not(:disabled) {
-      background: #1e1b4b;
+      opacity: 0.86;
     }
 
     &:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
     }
   }
@@ -382,15 +594,17 @@
 
 // Country Fact Card
 .country-fact {
-  margin-top: 1rem;
-  background: var(--card-bg);
+  margin-top: 0.85rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
   border-radius: 12px;
-  padding: 1rem 1.25rem;
+  padding: 0.85rem 1rem;
   display: flex;
   align-items: flex-start;
-  gap: 0.75rem;
-  box-shadow: var(--shadow-sm);
-  transition: background 0.3s;
+  gap: 0.7rem;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.2s ease;
 
   .fact-icon {
     color: $info;
@@ -435,17 +649,50 @@
 
 // Global Refresh Button (extracted from country-fact)
 .refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: transparent;
   border: none;
   cursor: pointer;
-  padding: 0.25rem;
+  padding: 0.3rem;
   color: $info;
   opacity: 0.6;
-  transition: all 0.2s;
-  font-size: 1.1rem;
+  line-height: 0;
+  transition:
+    opacity 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+
+  lucide-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+  }
 
   &:hover {
     opacity: 1;
     transform: rotate(180deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification-card--warning .notification-actions .btn-confirm,
+  .notification-bell,
+  .notification-panel,
+  .notification-item-actions .action-link,
+  .notification-item-actions .dismiss-btn,
+  .refresh-btn {
+    animation: none;
+    transition: none;
+  }
+
+  .notification-card--warning .notification-actions .btn-confirm:hover,
+  .notification-bell:hover,
+  .notification-bell.has-notifications,
+  .notification-item-actions .action-link:hover,
+  .refresh-btn:hover {
+    transform: none;
   }
 }

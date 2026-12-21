@@ -1,19 +1,23 @@
 @use 'sass:color';
 @use 'variables' as *;
 
+:host {
+  display: block;
+}
+
 // Consumption Input - White card with gray reading groups
 
 .input-section {
-  padding: 1.5rem;
+  padding: 1.5rem 1.75rem;
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  border-radius: 16px;
-  box-shadow: var(--shadow-card);
-  margin-bottom: 2rem;
+  border-radius: 18px;
+  box-shadow: var(--card-specular), var(--shadow-card);
+  margin-bottom: 1.75rem;
   transition:
-    background 0.3s ease,
+    background-color 0.25s ease,
     border-color 0.2s ease,
-    box-shadow 0.3s ease;
+    box-shadow 0.25s ease;
 
   .title-with-help {
     display: flex;
@@ -22,20 +26,26 @@
     gap: 0.5rem;
     margin-bottom: 1.5rem;
     border-bottom: 1px solid var(--border-light);
-    padding-bottom: 0.5rem;
+    padding-bottom: 0.75rem;
 
     h2 {
       margin: 0;
       color: var(--text-primary);
-      font-size: 1.25rem;
-      font-weight: 700;
+      font-size: 1.2rem;
+      font-weight: 600;
       letter-spacing: -0.02em;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.45rem;
+
+      .help-btn {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+      }
     }
   }
 
@@ -58,7 +68,7 @@
   // Flat layout (Heating style - auto-fill grid with room cards)
   .readings-grid.flat {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
     gap: 1rem;
     margin-bottom: 1.5rem;
 
@@ -70,16 +80,17 @@
   // Group container for grouped layout
   .reading-group {
     background: var(--bg-secondary);
-    padding: 1.15rem;
-    border-radius: 10px;
+    padding: 1.15rem 1.2rem;
+    border-radius: 14px;
     border: 1px solid var(--card-border);
 
     h3 {
       margin-top: 0;
       margin-bottom: 1rem;
       color: var(--text-primary);
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 600;
+      letter-spacing: -0.015em;
     }
 
     .input-pair {
@@ -95,20 +106,17 @@
   .room-field {
     background: var(--bg-secondary);
     padding: 1rem;
-    border-radius: 10px;
+    border-radius: 14px;
     border: 1px solid var(--card-border);
     margin-bottom: 0;
-    transition:
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
+    transition: border-color 0.2s ease;
 
     &:hover {
-      border-color: rgba($primary, 0.3);
+      border-color: var(--card-border-hover);
     }
 
     &:focus-within {
-      border-color: var(--theme-primary, $primary);
-      box-shadow: 0 0 0 3px rgba(0, 92, 191, 0.15);
+      border-color: rgba(var(--theme-primary-rgb, 0, 102, 204), 0.4);
     }
   }
 
@@ -119,31 +127,13 @@
       align-items: center;
       gap: 0.5rem;
       font-weight: 500;
-      margin-bottom: 0.35rem;
-      font-size: 0.9rem;
-      color: var(--text-primary);
+      margin-bottom: 0.4rem;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
 
       .room-icon {
         color: var(--theme-primary, $primary);
         flex-shrink: 0;
-      }
-    }
-
-    input {
-      width: 100%;
-      padding: 0.6rem 0.75rem;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      font-size: 1rem;
-      box-sizing: border-box;
-      background: var(--input-bg);
-      color: var(--text-primary);
-      transition: all 0.2s ease;
-
-      &:focus {
-        outline: none;
-        border-color: var(--theme-primary, $primary);
-        box-shadow: 0 0 0 3px rgba(0, 92, 191, 0.15);
       }
     }
   }
@@ -161,19 +151,13 @@
 
     .save-btn {
       flex: 1;
-      padding: 0.75rem 1rem;
+      padding: 0.72rem 1rem;
       background: var(--theme-primary, $primary);
-      color: #ffffff;
-      border-radius: 8px;
-
-      :host-context([data-theme='dark']) & {
-        color: #0f172a;
-      }
+      color: var(--theme-primary-contrast, #ffffff);
+      border-radius: 10px;
 
       &:hover:not(:disabled) {
         background: var(--theme-primary-dark, $primary-dark);
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(0, 92, 191, 0.25);
       }
     }
   }

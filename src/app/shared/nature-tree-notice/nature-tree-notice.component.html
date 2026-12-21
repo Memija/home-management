@@ -1,0 +1,53 @@
+@if (variant() === 'toast') {
+  <output class="performance-toast">
+    <div class="performance-toast-icon" aria-hidden="true">
+      <lucide-icon [img]="TreesIcon" [size]="18"></lucide-icon>
+    </div>
+    <div class="notice-copy">
+      <strong>{{ 'SETTINGS.NATURE_TREE_PAUSED_TITLE' | translate }}</strong>
+      <p>{{ 'SETTINGS.NATURE_TREE_PAUSED_TOAST' | translate }}</p>
+    </div>
+    <div class="notice-actions">
+      <button type="button" class="performance-toast-settings-btn" (click)="action.emit()">
+        <lucide-icon [img]="SettingsIcon" [size]="14" aria-hidden="true"></lucide-icon>
+        <span>{{ 'MENU.SETTINGS' | translate }}</span>
+      </button>
+      <button
+        type="button"
+        class="performance-toast-close-btn"
+        (click)="dismiss.emit()"
+        title="{{ 'NOTIFICATIONS.DISMISS' | translate }}"
+        aria-label="{{ 'NOTIFICATIONS.DISMISS' | translate }}"
+      >
+        <lucide-icon [img]="CloseIcon" [size]="15" aria-hidden="true"></lucide-icon>
+      </button>
+    </div>
+  </output>
+} @else {
+  <output class="performance-notice">
+    <div class="notice-body">
+      <span class="performance-notice-icon" aria-hidden="true">
+        <lucide-icon [img]="WarningIcon" [size]="17"></lucide-icon>
+      </span>
+      <div class="notice-copy">
+        <strong>{{ 'SETTINGS.NATURE_TREE_PAUSED_TITLE' | translate }}</strong>
+        <p>{{ 'SETTINGS.NATURE_TREE_PAUSED_MESSAGE' | translate }}</p>
+      </div>
+    </div>
+    <div class="notice-actions">
+      <button type="button" class="performance-retry-btn" (click)="action.emit()">
+        <lucide-icon [img]="ResetIcon" [size]="14" aria-hidden="true"></lucide-icon>
+        <span>{{ 'SETTINGS.NATURE_TREE_RETRY' | translate }}</span>
+      </button>
+      <button
+        type="button"
+        class="performance-dismiss-btn"
+        (click)="dismiss.emit()"
+        title="{{ 'NOTIFICATIONS.DISMISS' | translate }}"
+        aria-label="{{ 'NOTIFICATIONS.DISMISS' | translate }}"
+      >
+        <lucide-icon [img]="CloseIcon" [size]="14" aria-hidden="true"></lucide-icon>
+      </button>
+    </div>
+  </output>
+}

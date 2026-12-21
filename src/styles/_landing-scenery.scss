@@ -1,0 +1,129 @@
+// ============================================
+// Landing Page — Left-Aligned 3x3 Capabilities Grid
+// ============================================
+
+.features-section {
+  position: relative;
+  padding: 5.5rem 1.5rem;
+  max-width: 1120px;
+  margin: 0 auto;
+
+  @media (max-width: 768px) {
+    padding: 3.75rem 1rem;
+  }
+
+  .section-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    margin-bottom: 3rem;
+  }
+
+  .section-title {
+    font-size: clamp(1.9rem, 3.6vw, 2.65rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    margin: 0 0 0.75rem;
+    color: var(--text-primary);
+  }
+
+  .section-subtitle {
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    max-width: 560px;
+    margin: 0;
+    line-height: 1.55;
+  }
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+
+  @media (max-width: 960px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+.feature-card {
+  --feature-accent: var(--theme-primary);
+
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  padding: 1.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  box-shadow: var(--card-specular), var(--shadow-card);
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+
+  &:hover {
+    border-color: var(--border-color);
+    box-shadow: var(--card-specular), var(--shadow-card-hover);
+  }
+
+  &.accent--water {
+    --feature-accent: var(--water-color);
+  }
+
+  &.accent--heating {
+    --feature-accent: var(--heating-color);
+  }
+
+  &.accent--electricity {
+    --feature-accent: var(--electricity-color);
+  }
+
+  &.accent--teal {
+    --feature-accent: var(--brand-teal);
+  }
+
+  &.accent--neutral {
+    --feature-accent: var(--text-primary);
+  }
+}
+
+.feature-icon-wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  color: var(--feature-accent);
+  margin-bottom: 0.2rem;
+}
+
+.feature-title {
+  font-size: 1.06rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.feature-description {
+  font-size: 0.91rem;
+  color: var(--text-secondary);
+  line-height: 1.58;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feature-card {
+    transition: none;
+  }
+}

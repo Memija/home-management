@@ -1,29 +1,55 @@
-<nav class="menu-bar">
+<nav class="menu-bar" aria-label="Primary navigation">
   <div class="menu-content">
     <a
       routerLink="/dashboard"
       routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: true }"
+      [routerLinkActiveOptions]="exactRouteOptions"
       class="menu-item"
+      title="{{ 'MENU.HOME' | translate }}"
+      aria-label="{{ 'MENU.HOME' | translate }}"
     >
-      <span class="emoji-icon">🏠</span>
-      <span>{{ 'MENU.HOME' | translate }}</span>
+      <app-brand-icon name="home" [size]="16" class="menu-icon" />
+      <span class="menu-label">{{ 'MENU.HOME' | translate }}</span>
     </a>
-    <a routerLink="/dashboard/water" routerLinkActive="active" class="menu-item">
-      <span class="emoji-icon">💧</span>
-      <span>{{ 'MENU.WATER' | translate }}</span>
+    <a
+      routerLink="/dashboard/water"
+      routerLinkActive="active"
+      class="menu-item menu-item--water"
+      title="{{ 'MENU.WATER' | translate }}"
+      aria-label="{{ 'MENU.WATER' | translate }}"
+    >
+      <app-brand-icon name="water" [size]="16" class="menu-icon" />
+      <span class="menu-label">{{ 'MENU.WATER' | translate }}</span>
     </a>
-    <a routerLink="/dashboard/heating" routerLinkActive="active" class="menu-item">
-      <span class="emoji-icon">🔥</span>
-      <span>{{ 'MENU.HEATING' | translate }}</span>
+    <a
+      routerLink="/dashboard/heating"
+      routerLinkActive="active"
+      class="menu-item menu-item--heating"
+      title="{{ 'MENU.HEATING' | translate }}"
+      aria-label="{{ 'MENU.HEATING' | translate }}"
+    >
+      <app-brand-icon name="heating" [size]="16" class="menu-icon" />
+      <span class="menu-label">{{ 'MENU.HEATING' | translate }}</span>
     </a>
-    <a routerLink="/dashboard/electricity" routerLinkActive="active" class="menu-item">
-      <span class="emoji-icon">⚡</span>
-      <span>{{ 'MENU.ELECTRICITY' | translate }}</span>
+    <a
+      routerLink="/dashboard/electricity"
+      routerLinkActive="active"
+      class="menu-item menu-item--electricity"
+      title="{{ 'MENU.ELECTRICITY' | translate }}"
+      aria-label="{{ 'MENU.ELECTRICITY' | translate }}"
+    >
+      <app-brand-icon name="electricity" [size]="16" class="menu-icon" />
+      <span class="menu-label">{{ 'MENU.ELECTRICITY' | translate }}</span>
     </a>
-    <a routerLink="/dashboard/settings" routerLinkActive="active" class="menu-item">
-      <span class="emoji-icon">⚙️</span>
-      <span>{{ 'MENU.SETTINGS' | translate }}</span>
+    <a
+      routerLink="/dashboard/settings"
+      routerLinkActive="active"
+      class="menu-item"
+      title="{{ 'MENU.SETTINGS' | translate }}"
+      aria-label="{{ 'MENU.SETTINGS' | translate }}"
+    >
+      <app-brand-icon name="settings" [size]="16" class="menu-icon" />
+      <span class="menu-label">{{ 'MENU.SETTINGS' | translate }}</span>
     </a>
     <button
       type="button"
@@ -32,15 +58,28 @@
       title="{{ 'MENU.CONTACT' | translate }}"
       aria-label="{{ 'MENU.CONTACT' | translate }}"
     >
-      <span class="emoji-icon">✉️</span>
-      <span>{{ 'MENU.CONTACT' | translate }}</span>
+      <app-brand-icon name="contact" [size]="16" class="menu-icon" />
+      <span class="menu-label">{{ 'MENU.CONTACT' | translate }}</span>
     </button>
   </div>
 </nav>
 
-@if (showContactModal()) {
-  <app-contact-modal
-    (closeModal)="onCloseModal()"
-    (compose)="onComposeEmail($event)"
-  ></app-contact-modal>
+@defer (when showContactModal()) {
+  @if (showContactModal()) {
+    <app-contact-modal
+      (closeModal)="onCloseModal()"
+      (submitted)="onContactSubmitted()"
+    ></app-contact-modal>
+  }
+}
+
+@defer (when showContactSuccessModal()) {
+  @if (showContactSuccessModal()) {
+    <app-success-modal
+      [show]="showContactSuccessModal()"
+      [titleKey]="'CONTACT.SUCCESS_TITLE'"
+      [messageKey]="'CONTACT.SUCCESS_MESSAGE'"
+      (closeModal)="onCloseSuccessModal()"
+    ></app-success-modal>
+  }
 }

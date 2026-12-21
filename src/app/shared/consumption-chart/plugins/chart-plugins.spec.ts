@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { summerSunPlugin, newYearMarkerPlugin, registerChartPlugins } from './chart-plugins';
+import {
+  summerSunPlugin,
+  newYearMarkerPlugin,
+  crosshairGuidePlugin,
+  registerChartPlugins,
+} from './chart-plugins';
+import { chartZoomPanPlugin } from './chart-zoom-pan.plugin';
 import { Chart } from 'chart.js';
 import { DynamicHeatingRecord } from '../../../models/records.model';
 
@@ -8,6 +14,9 @@ interface MockCtx {
   restore: ReturnType<typeof vi.fn>;
   fillRect: ReturnType<typeof vi.fn>;
   beginPath: ReturnType<typeof vi.fn>;
+  closePath: ReturnType<typeof vi.fn>;
+  arc: ReturnType<typeof vi.fn>;
+  fill: ReturnType<typeof vi.fn>;
   moveTo: ReturnType<typeof vi.fn>;
   lineTo: ReturnType<typeof vi.fn>;
   stroke: ReturnType<typeof vi.fn>;
@@ -17,6 +26,9 @@ interface MockCtx {
   fillStyle: string;
   strokeStyle: string;
   lineWidth: number;
+  lineCap: CanvasLineCap;
+  lineJoin: CanvasLineJoin;
+  globalAlpha: number;
   font: string;
   textAlign: CanvasTextAlign;
   textBaseline: CanvasTextBaseline;
@@ -46,6 +58,9 @@ const createMockCtx = (): MockCtx => ({
   restore: vi.fn(),
   fillRect: vi.fn(),
   beginPath: vi.fn(),
+  closePath: vi.fn(),
+  arc: vi.fn(),
+  fill: vi.fn(),
   moveTo: vi.fn(),
   lineTo: vi.fn(),
   stroke: vi.fn(),
@@ -55,6 +70,9 @@ const createMockCtx = (): MockCtx => ({
   fillStyle: '',
   strokeStyle: '',
   lineWidth: 0,
+  lineCap: 'butt',
+  lineJoin: 'miter',
+  globalAlpha: 1,
   font: '',
   textAlign: '' as CanvasTextAlign,
   textBaseline: '' as CanvasTextBaseline,
@@ -269,7 +287,7 @@ describe('Chart Plugins', () => {
         expect(chart.ctx.stroke).toHaveBeenCalled();
       });
 
-      it('should draw sun symbol in center of period', () => {
+      it('should draw vector sun emblem in center of period', () => {
         const chart = createMockChart(3);
         const records = makeHeatingRecords([100, 100, 100]);
         summerSunPlugin.beforeDatasetsDraw(
@@ -278,10 +296,10 @@ describe('Chart Plugins', () => {
           { enabled: true, records },
         );
 
-        const sunCall = chart.ctx.fillText.mock.calls.find((c: unknown[]) => c[0] === '☼');
-        expect(sunCall).toBeTruthy();
-        expect(typeof sunCall?.[1]).toBe('number');
-        expect(typeof sunCall?.[2]).toBe('number');
+        expect(chart.ctx.fillText).not.toHaveBeenCalled();
+        // Vector sun draws tinted core fill + crisp core stroke (2 arcs) + 8 rays
+        expect(chart.ctx.arc).toHaveBeenCalledTimes(2);
+        expect(chart.ctx.fill).toHaveBeenCalledTimes(1);
       });
 
       it('should call save and restore for each period', () => {
@@ -322,9 +340,8 @@ describe('Chart Plugins', () => {
         expect(chart.ctx.save).toHaveBeenCalled();
         expect(chart.ctx.fillRect).toHaveBeenCalled();
         expect(chart.ctx.setLineDash).toHaveBeenCalledWith([3, 3]);
-
-        const sunCall = chart.ctx.fillText.mock.calls.find((c: unknown[]) => c[0] === '☼');
-        expect(sunCall).toBeTruthy();
+        expect(chart.ctx.arc).toHaveBeenCalledTimes(2);
+        expect(chart.ctx.fill).toHaveBeenCalledTimes(1);
       });
 
       it('should draw single-month predicted zero period with centered padding', () => {
@@ -420,9 +437,9 @@ describe('Chart Plugins', () => {
 
         expect(chart.ctx.save).toHaveBeenCalledTimes(1);
         expect(chart.ctx.fillRect).toHaveBeenCalledTimes(2);
-
-        const sunCalls = chart.ctx.fillText.mock.calls.filter((c: unknown[]) => c[0] === '☼');
-        expect(sunCalls).toHaveLength(1);
+        // Single merged vector sun (2 arcs for fill + outline)
+        expect(chart.ctx.arc).toHaveBeenCalledTimes(2);
+        expect(chart.ctx.fill).toHaveBeenCalledTimes(1);
       });
     });
 
@@ -608,7 +625,7 @@ describe('Chart Plugins', () => {
         expect(typeof yearCall?.[2]).toBe('number');
       });
 
-      it('should draw star icon', () => {
+      it('should draw vector star marker at top of boundary', () => {
         const chart = createMockChart(2);
         const records = [{ date: new Date(2023, 11, 15) }, { date: new Date(2024, 0, 15) }];
         newYearMarkerPlugin.beforeDatasetsDraw(
@@ -617,10 +634,8 @@ describe('Chart Plugins', () => {
           { enabled: true, records },
         );
 
-        const starCall = chart.ctx.fillText.mock.calls.find((c: unknown[]) => c[0] === '★');
-        expect(starCall).toBeTruthy();
-        expect(typeof starCall?.[1]).toBe('number');
-        expect(typeof starCall?.[2]).toBe('number');
+        expect(chart.ctx.closePath).toHaveBeenCalledTimes(1);
+        expect(chart.ctx.fill).toHaveBeenCalledTimes(1);
       });
 
       it('should draw purple background for label', () => {
@@ -663,7 +678,7 @@ describe('Chart Plugins', () => {
   });
 
   describe('registerChartPlugins', () => {
-    it('should register both plugins with Chart.js', () => {
+    it('should register all custom plugins with Chart.js', () => {
       const registerSpy = vi.spyOn(Chart, 'register').mockImplementation(() => {
         /* no-op */
       });
@@ -672,9 +687,48 @@ describe('Chart Plugins', () => {
 
       expect(registerSpy).toHaveBeenCalledWith(summerSunPlugin);
       expect(registerSpy).toHaveBeenCalledWith(newYearMarkerPlugin);
-      expect(registerSpy).toHaveBeenCalledTimes(2);
+      expect(registerSpy).toHaveBeenCalledWith(crosshairGuidePlugin);
+      expect(registerSpy).toHaveBeenCalledWith(chartZoomPanPlugin);
+      expect(registerSpy).toHaveBeenCalledTimes(4);
 
       registerSpy.mockRestore();
+    });
+  });
+
+  describe('crosshairGuidePlugin', () => {
+    it('should draw vertical dashed guide line when active element is within chartArea', () => {
+      const chart = {
+        ...createMockChart(3),
+        chartArea: { top: 10, bottom: 200, left: 40, right: 360 },
+        getActiveElements: () => [{ element: { x: 180 } }],
+      };
+
+      crosshairGuidePlugin.afterDatasetsDraw(chart as unknown as Chart);
+
+      expect(chart.ctx.save).toHaveBeenCalledTimes(1);
+      expect(chart.ctx.setLineDash).toHaveBeenCalledWith([4, 4]);
+      expect(chart.ctx.moveTo).toHaveBeenCalledWith(180, 10);
+      expect(chart.ctx.lineTo).toHaveBeenCalledWith(180, 200);
+      expect(chart.ctx.stroke).toHaveBeenCalledTimes(1);
+      expect(chart.ctx.restore).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not draw when there are no active elements or x is out of bounds', () => {
+      const emptyChart = {
+        ...createMockChart(3),
+        chartArea: { top: 10, bottom: 200, left: 40, right: 360 },
+        getActiveElements: () => [],
+      };
+      crosshairGuidePlugin.afterDatasetsDraw(emptyChart as unknown as Chart);
+      expect(emptyChart.ctx.save).not.toHaveBeenCalled();
+
+      const outOfBoundsChart = {
+        ...createMockChart(3),
+        chartArea: { top: 10, bottom: 200, left: 40, right: 360 },
+        getActiveElements: () => [{ element: { x: 20 } }],
+      };
+      crosshairGuidePlugin.afterDatasetsDraw(outOfBoundsChart as unknown as Chart);
+      expect(outOfBoundsChart.ctx.save).not.toHaveBeenCalled();
     });
   });
 

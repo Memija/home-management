@@ -49,6 +49,15 @@ export const heating = {
     ROOM_DINING_ROOM: 'Dining Room',
     ROOM_HALLWAY: 'Hallway',
     ROOM_ATTIC: 'Attic',
+    ROOM_GUEST_BATHROOM: 'Guest Bathroom',
+    ROOM_BASEMENT: 'Basement',
+    ROOM_LAUNDRY_ROOM: 'Laundry Room',
+    ROOM_UTILITY_ROOM: 'Utility Room',
+    ROOM_CONSERVATORY: 'Conservatory / Sunroom',
+    ROOM_STUDY: 'Study / Home Office',
+    ROOM_HOBBY_ROOM: 'Hobby Room',
+    ROOM_DRESSING_ROOM: 'Dressing Room',
+    ROOM_SUGGESTIONS_LABEL: 'Suggested rooms',
     MAX_ROOMS_REACHED: 'Maximum {{max}} rooms reached',
     ERROR_ROOM_NAME_REQUIRED: 'Room name is required',
     ERROR_ROOM_NAME_TOO_LONG: 'Room name cannot exceed 125 characters',
@@ -67,7 +76,7 @@ export const heating = {
     RECORD_HELP_TITLE: 'How to Record Heating Consumption',
     RECORD_HELP_STEP_1_TITLE: 'Configure Your Rooms',
     RECORD_HELP_STEP_1_DESC:
-      'Click the settings icon (⚙️) to add or modify the rooms you want to track. You can add up to 10 rooms with custom names.',
+      'Click the settings icon to add or modify the rooms you want to track. You can add up to 10 rooms with custom names.',
     RECORD_HELP_STEP_2_TITLE: 'Select the Date',
     RECORD_HELP_STEP_2_DESC:
       'Choose the date for your reading. The date picker restricts future dates to keep your records accurate.',
@@ -79,7 +88,7 @@ export const heating = {
       'Click "Save" to store your heating consumption data. The record will appear in the history section above.',
     RECORD_HELP_STEP_5_TITLE: 'Locked Rooms',
     RECORD_HELP_STEP_5_DESC:
-      'Rooms are locked when they have data associated with them to prevent accidental changes. You can unlock them in settings (⚙️) if needed, but it is advised to keep them locked to maintain data integrity.',
+      'Rooms are locked when they have data associated with them to prevent accidental changes. You can unlock them in settings if needed, but it is advised to keep them locked to maintain data integrity.',
     // Chart Help
     CHART_HELP_STEP_1_TITLE: 'What the Chart Shows',
     CHART_HELP_STEP_1_DESC:
@@ -117,7 +126,7 @@ export const heating = {
       'Sort records by date or total consumption using the dropdown. Control how many records to display per page (5, 10, 20, or 50) and navigate using Previous/Next buttons.',
     RECORDS_HELP_STEP_3_TITLE: 'Editing & Deleting',
     RECORDS_HELP_STEP_3_DESC:
-      'Click the edit icon (✏️) to modify a record or the trash icon (🗑️) to delete it. You can also delete all visible filtered records at once.',
+      'Click the edit icon to modify a record or the trash icon to delete it. You can also delete all visible filtered records at once.',
     RECORDS_HELP_STEP_4_TITLE: 'Export & Import',
     RECORDS_HELP_STEP_4_DESC:
       'Export your data as JSON, Excel, or PDF files. Import previously exported JSON or Excel files to restore your heating consumption records. Only non-zero records are imported.',
@@ -127,7 +136,7 @@ export const heating = {
       ROOM_MANAGEMENT_TITLE: 'Managing Rooms',
       ROOM_MANAGEMENT_DESC:
         'Add, edit, or remove rooms to customize which areas you want to track. You can have up to 10 rooms. Each room name must be unique and contain at least one letter or number.',
-      LOCKED_ROOMS_TITLE: 'Locked Rooms (🔒)',
+      LOCKED_ROOMS_TITLE: 'Locked Rooms',
       LOCKED_ROOMS_DESC:
         'Rooms with existing heating data are automatically locked to prevent accidental changes that could affect your records. You can unlock them if needed, but it is advised to keep them locked to maintain data integrity.',
       IMPORT_EXPORT_TITLE: 'Import & Export Configuration',

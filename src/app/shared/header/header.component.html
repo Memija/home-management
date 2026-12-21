@@ -1,54 +1,21 @@
 <header class="app-header">
   <div class="header-content">
-    <div class="logo-section">
-      <picture>
-        <source srcset="/assets/logo.webp" type="image/webp" />
-        <img
-          src="/assets/logo-128.png"
-          alt="Home Management Logo"
-          class="logo"
-          width="76"
-          height="76"
-          decoding="async"
-        />
-      </picture>
-      <h1 class="app-title">{{ 'FOOTER.APP_NAME' | translate }}</h1>
-    </div>
+    <a
+      routerLink="/dashboard"
+      class="logo-section"
+      [attr.aria-label]="'FOOTER.APP_NAME' | translate"
+    >
+      <span class="brand-mark-wrap" aria-hidden="true">
+        <app-brand-icon name="mark" [size]="20" />
+      </span>
+      <span class="app-title">{{ 'FOOTER.APP_NAME' | translate }}</span>
+    </a>
     <div class="header-actions">
-      <!-- Theme Toggle -->
-      <button
-        type="button"
-        class="theme-toggle"
-        (click)="cycleTheme()"
-        title="{{ getThemeTitle() }}"
-        aria-label="{{ getThemeTitle() }}"
-        [class.is-dark]="themeService.resolvedTheme() === 'dark'"
-        [class.is-system]="themeService.currentTheme() === 'system'"
-      >
-        <span class="theme-icon-wrapper">
-          @if (themeService.currentTheme() === 'system') {
-            <lucide-icon
-              [img]="MonitorIcon"
-              size="20"
-              class="theme-icon monitor-icon"
-            ></lucide-icon>
-            <span class="system-indicator" [class.dark]="themeService.resolvedTheme() === 'dark'">
-              @if (themeService.resolvedTheme() === 'dark') {
-                <lucide-icon [img]="MoonIcon" size="10"></lucide-icon>
-              } @else {
-                <lucide-icon [img]="SunIcon" size="10"></lucide-icon>
-              }
-            </span>
-          } @else if (themeService.resolvedTheme() === 'dark') {
-            <lucide-icon [img]="MoonIcon" size="20" class="theme-icon moon-icon"></lucide-icon>
-          } @else {
-            <lucide-icon [img]="SunIcon" size="20" class="theme-icon sun-icon"></lucide-icon>
-          }
-        </span>
-      </button>
+      <!-- Theme Switcher Dropdown -->
+      <app-theme-switcher />
 
       <!-- Notification Bell -->
-      <div class="notification-wrapper">
+      <div class="notification-wrapper" #notificationWrapper>
         <button
           type="button"
           class="notification-bell"
@@ -57,7 +24,7 @@
           title="{{ 'NOTIFICATIONS.TITLE' | translate }}"
           aria-label="{{ 'NOTIFICATIONS.TITLE' | translate }}"
         >
-          <lucide-icon [img]="BellIcon" size="22"></lucide-icon>
+          <lucide-icon [img]="BellIcon" size="17"></lucide-icon>
         </button>
         @if (notificationCount() > 0) {
           <span class="notification-badge" aria-hidden="true">{{ notificationCount() }}</span>
@@ -67,7 +34,20 @@
         @if (isNotificationPanelOpen()) {
           <div class="notification-panel">
             <div class="notification-panel-header">
-              <span>{{ 'NOTIFICATIONS.TITLE' | translate }}</span>
+              <div class="notification-panel-title">
+                <lucide-icon
+                  [img]="BellIcon"
+                  size="16"
+                  class="panel-bell-icon"
+                  aria-hidden="true"
+                ></lucide-icon>
+                <span>{{ 'NOTIFICATIONS.TITLE' | translate }}</span>
+                @if (notificationCount() > 0) {
+                  <span class="notification-panel-count" aria-hidden="true">{{
+                    notificationCount()
+                  }}</span>
+                }
+              </div>
               <button
                 type="button"
                 class="close-btn"
@@ -79,47 +59,62 @@
               </button>
             </div>
             <div class="notification-panel-body">
-              @if (notificationService.notifications().length === 0) {
+              @if (decoratedNotifications().length === 0) {
                 <div class="no-notifications">
-                  {{ 'NOTIFICATIONS.NO_NOTIFICATIONS' | translate }}
+                  <lucide-icon
+                    [img]="BellIcon"
+                    size="24"
+                    class="empty-bell-icon"
+                    aria-hidden="true"
+                  ></lucide-icon>
+                  <span>{{ 'NOTIFICATIONS.NO_NOTIFICATIONS' | translate }}</span>
                 </div>
               } @else {
-                @for (notification of notificationService.notifications(); track notification.id) {
+                @for (item of decoratedNotifications(); track item.notification.id) {
                   <div
-                    class="notification-item"
-                    [class.high-priority]="notification.priority === 'high'"
+                    class="notification-item notification-category--{{
+                      item.category
+                    }} notification-accent--{{ item.accent }}"
+                    [class.high-priority]="item.notification.priority === 'high'"
                   >
+                    <div class="notification-item-icon" aria-hidden="true">
+                      <lucide-icon [img]="item.categoryIcon" size="18"></lucide-icon>
+                    </div>
                     <div class="notification-item-content">
-                      <strong>{{ notification.titleKey | translate }}</strong>
-                      <p>{{ notification.messageKey | translate: notification.messageParams }}</p>
+                      <div class="notification-title-row">
+                        @if (item.statusIcon; as statusIcon) {
+                          <lucide-icon
+                            [img]="statusIcon"
+                            size="14"
+                            class="notification-status-icon"
+                            aria-hidden="true"
+                          ></lucide-icon>
+                        }
+                        <strong>{{ item.notification.titleKey | translate }}</strong>
+                      </div>
+                      <p>
+                        {{
+                          item.notification.messageKey | translate: item.notification.messageParams
+                        }}
+                      </p>
                     </div>
                     <div class="notification-item-actions">
-                      @if (notification.route) {
+                      @if (item.notification.route) {
                         <button
                           type="button"
                           class="action-link"
-                          (click)="navigateToNotification(notification)"
-                          title="{{
-                            (notification.route === '/settings'
-                              ? 'NOTIFICATIONS.GO_TO_SETTINGS'
-                              : 'NOTIFICATIONS.GO_TO_TRACKER'
-                            ) | translate
-                          }}"
-                          aria-label="{{
-                            (notification.route === '/settings'
-                              ? 'NOTIFICATIONS.GO_TO_SETTINGS'
-                              : 'NOTIFICATIONS.GO_TO_TRACKER'
-                            ) | translate
-                          }}"
+                          (click)="navigateToNotification(item.notification)"
+                          title="{{ item.actionTitleKey | translate }}"
+                          aria-label="{{ item.actionTitleKey | translate }}"
                         >
                           <lucide-icon [img]="ArrowRightIcon" size="16"></lucide-icon>
                         </button>
                       }
-                      @if (notification.dismissible) {
+                      @if (item.notification.dismissible) {
                         <button
                           type="button"
                           class="dismiss-btn"
-                          (click)="dismissNotification(notification.id, $event)"
+                          (click)="dismissNotification(item.notification.id, $event)"
                           title="{{ 'NOTIFICATIONS.DISMISS' | translate }}"
                           aria-label="{{ 'NOTIFICATIONS.DISMISS' | translate }}"
                         >
@@ -159,22 +154,6 @@
     >
       <lucide-icon [img]="XIcon" size="14"></lucide-icon>
       <span class="btn-text">{{ 'DEMO.EXIT_BUTTON' | translate }}</span>
-    </button>
-  </div>
-} @else if (
-  !authService.isAuthenticated() && !hybridStorageService.hasUserContent() && isDashboard()
-) {
-  <div class="demo-banner-global">
-    <button
-      type="button"
-      class="exit-demo-btn"
-      (click)="demoService.activateDemo()"
-      [disabled]="demoService.isLoading()"
-      title="{{ 'DEMO.TRY_BUTTON' | translate }}"
-      aria-label="{{ 'DEMO.TRY_BUTTON' | translate }}"
-    >
-      <lucide-icon [img]="PlayIcon" size="14"></lucide-icon>
-      <span class="btn-text">{{ 'DEMO.TRY_BUTTON' | translate }}</span>
     </button>
   </div>
 }

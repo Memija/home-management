@@ -208,13 +208,13 @@ export class CloudSyncService {
       const allData = (await this.localStorage.exportAll()) || {};
       const { settingsGroup, recordKeys } = this.categorizeMigrationKeys(allData);
 
-      if (Object.keys(settingsGroup).length > 0) {
-        await this.firebaseStorage.updateSettings(settingsGroup);
-      }
-
-      await Promise.all(
-        recordKeys.map((key) => this.migrateSingleRecordCollection(key, allData[key])),
+      const tasks: Promise<unknown>[] = recordKeys.map((key) =>
+        this.migrateSingleRecordCollection(key, allData[key]),
       );
+      if (Object.keys(settingsGroup).length > 0) {
+        tasks.push(this.firebaseStorage.updateSettings(settingsGroup));
+      }
+      await Promise.all(tasks);
 
       this.updateLastSyncTime();
       await this.firebaseStorage.updateCloudTimestamp(this.getLocalTimestamp());
@@ -261,8 +261,10 @@ export class CloudSyncService {
         finalRecords = mergeRecordLists(cloudRecords, records);
       }
     }
-    await this.firebaseStorage.save(key, finalRecords);
-    await this.localStorage.save(key, finalRecords);
+    await Promise.all([
+      this.firebaseStorage.save(key, finalRecords),
+      this.localStorage.save(key, finalRecords),
+    ]);
   }
 
   async pullFromCloud(canUseCloud: boolean): Promise<void> {
@@ -272,16 +274,18 @@ export class CloudSyncService {
 
     this.isDownloading.set(true);
     try {
-      const cloudData = await this.firebaseStorage.exportAll();
+      const [cloudData, cloudTs] = await Promise.all([
+        this.firebaseStorage.exportAll(),
+        this.firebaseStorage.getCloudUpdateTimestamp(),
+      ]);
 
       await this.mergeCloudRecordsWithLocal(cloudData);
-      this.unpackUserSettings(cloudData);
-      this.restorePreferencesFromCloudData(cloudData);
+      const hadUserSettings = this.unpackUserSettings(cloudData);
+      this.restorePreferencesFromCloudData(cloudData, hadUserSettings);
 
       await this.localStorage.importAll(cloudData);
 
       this.updateLastSyncTime();
-      const cloudTs = await this.firebaseStorage.getCloudUpdateTimestamp();
       if (cloudTs) {
         this.updateLocalTimestamp(cloudTs);
       }
@@ -308,9 +312,12 @@ export class CloudSyncService {
     );
   }
 
-  private unpackUserSettings(cloudData: Record<string, unknown>): void {
+  private unpackUserSettings(cloudData: Record<string, unknown>): boolean {
     const rawSettings = cloudData['user_settings'];
-    if (rawSettings && typeof rawSettings === 'object' && !Array.isArray(rawSettings)) {
+    const hadUserSettings = Boolean(
+      rawSettings && typeof rawSettings === 'object' && !Array.isArray(rawSettings),
+    );
+    if (hadUserSettings) {
       const settings = rawSettings as Record<string, unknown>;
       for (const [key, value] of Object.entries(settings)) {
         if (isSettingsKey(key)) {
@@ -319,16 +326,37 @@ export class CloudSyncService {
       }
     }
     delete cloudData['user_settings'];
+    return hadUserSettings;
   }
 
-  private restorePreferencesFromCloudData(cloudData: Record<string, unknown>): void {
-    const prefKeys = [STORAGE_MODE_KEY, LAST_SYNC_KEY, 'theme', 'preferred_language'] as const;
+  private restorePreferencesFromCloudData(
+    cloudData: Record<string, unknown>,
+    hadUserSettings: boolean,
+  ): void {
+    const prefKeys = [
+      STORAGE_MODE_KEY,
+      LAST_SYNC_KEY,
+      'theme',
+      'preferred_language',
+      'nature_tree_enabled',
+      'season',
+    ] as const;
+    const hasCloudSeason = 'season' in cloudData;
+
     for (const key of prefKeys) {
-      const val = cloudData[key] as string | undefined;
+      const val = cloudData[key];
       delete cloudData[key];
-      if (val) {
-        this.localStorage.setPreference(key, val);
+      if (
+        (typeof val === 'string' && val !== '') ||
+        typeof val === 'number' ||
+        typeof val === 'boolean'
+      ) {
+        this.localStorage.setPreference(key, String(val));
       }
+    }
+
+    if (hadUserSettings && !hasCloudSeason) {
+      this.localStorage.removePreference('season');
     }
   }
 

@@ -1,7 +1,21 @@
 import { HelpStep } from '../shared/help-modal/help-modal.component';
 import { DemoWizardStep } from '../shared/demo-wizard/demo-wizard.component';
 import { DemoTourStep } from '../shared/demo-tour/demo-tour.component';
-import { ChartBar, Droplet, TrendingUp, Download } from 'lucide-angular';
+import {
+  ArrowUpDown,
+  Calendar,
+  ChartBar,
+  Download,
+  Droplet,
+  FileText,
+  Globe,
+  Lightbulb,
+  ListFilter,
+  Pencil,
+  Save,
+  SlidersHorizontal,
+  TrendingUp,
+} from 'lucide-angular';
 
 export const DEMO_WIZARD_STEPS: DemoWizardStep[] = [
   {
@@ -42,22 +56,70 @@ export const DEMO_TOUR_STEPS: DemoTourStep[] = [
 ];
 
 export const RECORD_HELP_STEPS: HelpStep[] = [
-  { titleKey: 'HOME.RECORD_HELP_STEP_1_TITLE', descriptionKey: 'HOME.RECORD_HELP_STEP_1_DESC' },
-  { titleKey: 'HOME.RECORD_HELP_STEP_2_TITLE', descriptionKey: 'HOME.RECORD_HELP_STEP_2_DESC' },
-  { titleKey: 'HOME.RECORD_HELP_STEP_3_TITLE', descriptionKey: 'HOME.RECORD_HELP_STEP_3_DESC' },
-  { titleKey: 'HOME.RECORD_HELP_STEP_4_TITLE', descriptionKey: 'HOME.RECORD_HELP_STEP_4_DESC' },
+  {
+    titleKey: 'HOME.RECORD_HELP_STEP_1_TITLE',
+    descriptionKey: 'HOME.RECORD_HELP_STEP_1_DESC',
+    icon: Droplet,
+  },
+  {
+    titleKey: 'HOME.RECORD_HELP_STEP_2_TITLE',
+    descriptionKey: 'HOME.RECORD_HELP_STEP_2_DESC',
+    icon: Calendar,
+  },
+  {
+    titleKey: 'HOME.RECORD_HELP_STEP_3_TITLE',
+    descriptionKey: 'HOME.RECORD_HELP_STEP_3_DESC',
+    icon: Pencil,
+  },
+  {
+    titleKey: 'HOME.RECORD_HELP_STEP_4_TITLE',
+    descriptionKey: 'HOME.RECORD_HELP_STEP_4_DESC',
+    icon: Save,
+  },
 ];
 
 export const CHART_HELP_STEPS: HelpStep[] = [
-  { titleKey: 'HOME.CHART_HELP_STEP_1_TITLE', descriptionKey: 'HOME.CHART_HELP_STEP_1_DESC' },
-  { titleKey: 'HOME.CHART_HELP_STEP_2_TITLE', descriptionKey: 'HOME.CHART_HELP_STEP_2_DESC' },
-  { titleKey: 'HOME.CHART_HELP_STEP_3_TITLE', descriptionKey: 'HOME.CHART_HELP_STEP_3_DESC' },
-  { titleKey: 'HOME.CHART_HELP_STEP_4_TITLE', descriptionKey: 'HOME.CHART_HELP_STEP_4_DESC' },
+  {
+    titleKey: 'HOME.CHART_HELP_STEP_1_TITLE',
+    descriptionKey: 'HOME.CHART_HELP_STEP_1_DESC',
+    icon: ChartBar,
+  },
+  {
+    titleKey: 'HOME.CHART_HELP_STEP_2_TITLE',
+    descriptionKey: 'HOME.CHART_HELP_STEP_2_DESC',
+    icon: SlidersHorizontal,
+  },
+  {
+    titleKey: 'HOME.CHART_HELP_STEP_3_TITLE',
+    descriptionKey: 'HOME.CHART_HELP_STEP_3_DESC',
+    icon: Globe,
+  },
+  {
+    titleKey: 'HOME.CHART_HELP_STEP_4_TITLE',
+    descriptionKey: 'HOME.CHART_HELP_STEP_4_DESC',
+    icon: Lightbulb,
+  },
 ];
 
 export const RECORDS_LIST_HELP_STEPS: HelpStep[] = [
-  { titleKey: 'HOME.RECORDS_HELP_STEP_1_TITLE', descriptionKey: 'HOME.RECORDS_HELP_STEP_1_DESC' },
-  { titleKey: 'HOME.RECORDS_HELP_STEP_2_TITLE', descriptionKey: 'HOME.RECORDS_HELP_STEP_2_DESC' },
-  { titleKey: 'HOME.RECORDS_HELP_STEP_3_TITLE', descriptionKey: 'HOME.RECORDS_HELP_STEP_3_DESC' },
-  { titleKey: 'HOME.RECORDS_HELP_STEP_4_TITLE', descriptionKey: 'HOME.RECORDS_HELP_STEP_4_DESC' },
+  {
+    titleKey: 'HOME.RECORDS_HELP_STEP_1_TITLE',
+    descriptionKey: 'HOME.RECORDS_HELP_STEP_1_DESC',
+    icon: FileText,
+  },
+  {
+    titleKey: 'HOME.RECORDS_HELP_STEP_2_TITLE',
+    descriptionKey: 'HOME.RECORDS_HELP_STEP_2_DESC',
+    icon: ListFilter,
+  },
+  {
+    titleKey: 'HOME.RECORDS_HELP_STEP_3_TITLE',
+    descriptionKey: 'HOME.RECORDS_HELP_STEP_3_DESC',
+    icon: Pencil,
+  },
+  {
+    titleKey: 'HOME.RECORDS_HELP_STEP_4_TITLE',
+    descriptionKey: 'HOME.RECORDS_HELP_STEP_4_DESC',
+    icon: ArrowUpDown,
+  },
 ];

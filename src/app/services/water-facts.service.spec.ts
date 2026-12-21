@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { WaterFactsService } from './water-facts.service';
 import { LanguageService } from './language.service';
+import { enFacts } from '../i18n/facts/en';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 describe('WaterFactsService', () => {
@@ -11,6 +12,7 @@ describe('WaterFactsService', () => {
     mockLanguageService = {
       currentLang: vi.fn().mockReturnValue('en'),
       currentLocale: vi.fn().mockReturnValue('en-US'),
+      getTranslations: vi.fn().mockReturnValue(enFacts),
     };
 
     TestBed.configureTestingModule({
@@ -28,11 +30,13 @@ describe('WaterFactsService', () => {
       expect(service.getFactByIndex(0, 0)).toBeNull();
     });
 
-    it('should return a fact for valid liters', () => {
+    it('should return a fact with a semantic SVG icon and emoji-free message for valid liters', () => {
       const fact = service.getFactByIndex(100, 0, 'total');
       expect(fact).toBeDefined();
       expect(fact?.title).toBeTruthy();
       expect(fact?.message).toBeTruthy();
+      expect(fact?.icon).toBeTruthy();
+      expect(fact?.message).not.toMatch(/[\p{Extended_Pictographic}\p{Regional_Indicator}]/u);
     });
 
     it('should handle different contexts', () => {

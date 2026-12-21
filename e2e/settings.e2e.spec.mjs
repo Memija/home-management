@@ -44,14 +44,14 @@ describe('E2E: Settings — Appearance, Family, Address & Unsaved Changes Guard 
     expect(appearanceIsFirst).toBe(true);
 
     // 1. Segmented theme buttons: 1=Light, 2=Sand, 3=Dark, 4=System
-    await clickElement(session.page, 'app-appearance-settings .theme-btn:nth-child(2)');
+    await clickElement(session.page, 'app-appearance-settings .theme-btn:nth-of-type(2)');
     expect(await session.page.evaluate(() => document.documentElement.dataset.theme)).toBe('sand');
     expect(await session.page.evaluate(() => localStorage.getItem('hm_theme'))).toBe('sand');
 
-    await clickElement(session.page, 'app-appearance-settings .theme-btn:nth-child(3)');
+    await clickElement(session.page, 'app-appearance-settings .theme-btn:nth-of-type(3)');
     expect(await session.page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
 
-    await clickElement(session.page, 'app-appearance-settings .theme-btn:nth-child(1)');
+    await clickElement(session.page, 'app-appearance-settings .theme-btn:nth-of-type(1)');
     expect(await session.page.evaluate(() => document.documentElement.dataset.theme)).toBe('light');
 
     // 2. Enable seasonal Nature Tree, verify one-time seasonal toast & settings caption, dismiss, and re-trigger on season change
@@ -73,7 +73,7 @@ describe('E2E: Settings — Appearance, Family, Address & Unsaved Changes Guard 
 
     await clickElement(
       session.page,
-      'app-appearance-settings .season-picker-row .season-btn:nth-child(4)',
+      'app-appearance-settings .season-picker-row .season-btn:nth-of-type(4)',
     );
     await session.page.waitForSelector('app-season-switcher .season-toast', { visible: true });
     await clickElement(session.page, 'app-appearance-settings .season-reset-btn');

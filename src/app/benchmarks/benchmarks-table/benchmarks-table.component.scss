@@ -3,11 +3,6 @@
 }
 
 @media (min-width: 769px) {
-  table {
-    table-layout: fixed;
-    border-collapse: collapse;
-  }
-
   th,
   td {
     padding: 0.78rem 0.6rem;
@@ -19,7 +14,7 @@
     font-weight: 600;
     color: var(--text-secondary);
     background: var(--bg-secondary);
-    border-bottom: 1px solid var(--border-color);
+    border-bottom-color: var(--border-color);
     -webkit-user-select: none;
     user-select: none;
   }
@@ -27,7 +22,7 @@
   .country-th {
     width: 20%;
     padding-left: 1.15rem;
-    border-top-left-radius: 15px;
+    border-radius: 15px 0 0;
   }
 
   th:nth-child(2) {
@@ -45,7 +40,7 @@
   .sources-th {
     width: 22%;
     padding-inline: 1rem 1.15rem;
-    border-top-right-radius: 15px;
+    border-radius: 0 15px 0 0;
   }
 
   tbody tr:last-child > * {
@@ -72,6 +67,8 @@
 
 table {
   width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
   text-align: left;
   font-size: 0.9rem;
 }
@@ -114,17 +111,20 @@ tbody tr {
   cursor: pointer;
   text-align: left;
   touch-action: manipulation;
-  transition: 0.15s;
+  transition:
+    color 0.15s,
+    background 0.15s,
+    border-color 0.15s;
 
   &:is(:hover, :focus-visible) {
-    outline: none;
+    outline: 0;
     color: var(--water-color);
     background: rgb(var(--water-color-rgb) / 8%);
     border-color: rgb(var(--water-color-rgb) / 22%);
 
     .country-facts-icon {
       opacity: 1;
-      transform: scale(1.1);
+      transform: scale(var(--s, 1));
     }
   }
 }
@@ -134,7 +134,15 @@ tbody tr {
   color: #f59e0b;
   opacity: 0.55;
   flex-shrink: 0;
-  transition: 0.15s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .country-facts-icon {
+    --s: 1.1;
+    transition:
+      opacity 0.15s,
+      transform 0.15s;
+  }
 }
 
 .country-cell-content {
@@ -191,7 +199,9 @@ tbody tr {
   color: inherit;
   text-decoration: underline rgb(148 163 184 / 40%);
   text-underline-offset: 2px;
-  transition: 0.18s;
+  transition:
+    color 0.18s,
+    text-decoration-color 0.18s;
 
   &:is(:hover, :focus-visible) {
     color: #2dd4bf;
@@ -239,12 +249,8 @@ tbody tr {
     }
   }
 
-  .country-cell,
-  .sources-cell {
-    grid-column: 1 / -1;
-  }
-
   .country-cell {
+    grid-column: 1 / -1;
     padding: 0 0 0.15rem;
     font-size: 0.96rem;
   }
@@ -272,7 +278,6 @@ tbody tr {
     border: 1px solid var(--border-color);
     text-align: left;
     white-space: normal;
-    font-size: 0.9rem;
 
     &::before {
       content: attr(data-label);
@@ -287,6 +292,7 @@ tbody tr {
   }
 
   .sources-cell {
+    grid-column: 1 / -1;
     padding: 0.2rem 0 0;
     font-size: 0.76rem;
     line-height: 1.45;

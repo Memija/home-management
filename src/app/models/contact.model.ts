@@ -78,7 +78,7 @@ export function isValidContactEmail(rawEmail: string): boolean {
   }
 
   const atIndex = email.indexOf('@');
-  if (atIndex <= 0 || atIndex > 64 || email.indexOf('@', atIndex + 1) !== -1) {
+  if (atIndex <= 0 || atIndex > 64 || email.includes('@', atIndex + 1)) {
     return false;
   }
 

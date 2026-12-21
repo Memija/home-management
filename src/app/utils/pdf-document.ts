@@ -10,6 +10,7 @@ import { ParsedTrueTypeFont, encodeTrueTypeGlyphHex } from './pdf-truetype';
 export type PdfFontStyle = 'normal' | 'bold' | 'italic' | 'bolditalic';
 export type PdfTextAlign = 'left' | 'center' | 'right';
 export type PdfColorInput = number | [number, number, number];
+export type PdfRectStyle = 'F' | 'S' | 'FD';
 
 export interface PdfRoundedCorners {
   readonly tl?: boolean;
@@ -44,14 +45,14 @@ export interface PdfWriter {
   setDrawColor(r: number, g?: number, b?: number): void;
   setLineWidth(widthMm: number): void;
   text(content: string, x: number, y: number, options?: { align?: PdfTextAlign }): void;
-  rect(x: number, y: number, width: number, height: number, style?: 'F' | 'S' | 'FD'): void;
+  rect(x: number, y: number, width: number, height: number, style?: PdfRectStyle): void;
   roundedRect?(
     x: number,
     y: number,
     width: number,
     height: number,
     radius: number,
-    style?: 'F' | 'S' | 'FD',
+    style?: PdfRectStyle,
     corners?: PdfRoundedCorners,
   ): void;
   line(x1: number, y1: number, x2: number, y2: number): void;
@@ -67,6 +68,12 @@ const MM_TO_PT = 72 / 25.4;
 const A4_WIDTH_MM = 210;
 const A4_HEIGHT_MM = 297;
 const BEZIER_CIRCLE_KAPPA = 0.5522847498;
+
+function resolvePdfRectOp(style: PdfRectStyle): 'f' | 'B' | 'S' {
+  if (style === 'F') return 'f';
+  if (style === 'FD') return 'B';
+  return 'S';
+}
 
 function normalizeRgb(r: number, g?: number, b?: number): [number, number, number] {
   const red = Math.max(0, Math.min(255, r)) / 255;
@@ -180,7 +187,8 @@ export class PdfDocument implements PdfWriter {
     }
 
     const tt = this.resolveActiveTrueType(this.isBold);
-    const fontRef = tt ? tt.ref : this.isBold ? '/F2' : '/F1';
+    const fallbackFontRef = this.isBold ? '/F2' : '/F1';
+    const fontRef = tt ? tt.ref : fallbackFontRef;
     const encoded = tt ? encodeTrueTypeGlyphHex(tt.font, content, tt.used) : encodePdfText(content);
     const [r, g, b] = this.textRgb;
     this.pageCommands.push(
@@ -188,14 +196,14 @@ export class PdfDocument implements PdfWriter {
     );
   }
 
-  rect(x: number, y: number, width: number, height: number, style: 'F' | 'S' | 'FD' = 'S'): void {
+  rect(x: number, y: number, width: number, height: number, style: PdfRectStyle = 'S'): void {
     const xPt = this.toPtX(x);
     const yBottomPt = this.toPtY(y + height);
     const wPt = width * MM_TO_PT;
     const hPt = height * MM_TO_PT;
     const [fr, fg, fb] = this.fillRgb;
     const [dr, dg, db] = this.drawRgb;
-    const op = style === 'F' ? 'f' : style === 'FD' ? 'B' : 'S';
+    const op = resolvePdfRectOp(style);
 
     this.pageCommands.push(
       `q ${fmtPdfNumber(fr)} ${fmtPdfNumber(fg)} ${fmtPdfNumber(fb)} rg ${fmtPdfNumber(dr)} ${fmtPdfNumber(dg)} ${fmtPdfNumber(db)} RG ${fmtPdfNumber(this.lineWidthMm * MM_TO_PT)} w ${fmtPdfNumber(xPt)} ${fmtPdfNumber(yBottomPt)} ${fmtPdfNumber(wPt)} ${fmtPdfNumber(hPt)} re ${op} Q`,
@@ -208,7 +216,7 @@ export class PdfDocument implements PdfWriter {
     width: number,
     height: number,
     radius: number,
-    style: 'F' | 'S' | 'FD' = 'S',
+    style: PdfRectStyle = 'S',
     corners?: PdfRoundedCorners,
   ): void {
     const r = Math.max(0, Math.min(radius, width / 2, height / 2));
@@ -252,7 +260,7 @@ export class PdfDocument implements PdfWriter {
 
     const [fr, fg, fb] = this.fillRgb;
     const [dr, dg, db] = this.drawRgb;
-    const op = style === 'F' ? 'f' : style === 'FD' ? 'B' : 'S';
+    const op = resolvePdfRectOp(style);
     this.pageCommands.push(
       `q ${fmtPdfNumber(fr)} ${fmtPdfNumber(fg)} ${fmtPdfNumber(fb)} rg ${fmtPdfNumber(dr)} ${fmtPdfNumber(dg)} ${fmtPdfNumber(db)} RG ${fmtPdfNumber(this.lineWidthMm * MM_TO_PT)} w ${pathParts.join(' ')} h ${op} Q`,
     );

@@ -98,10 +98,12 @@ export class CountryFactsModalComponent {
         return { category: source.category, facts: source.facts };
       }
 
+      if (!previous) {
+        return { category: source.category, facts: [] };
+      }
+
       const sameContext =
-        previous !== undefined &&
-        previous.source.countryCode === source.countryCode &&
-        previous.source.lang === source.lang;
+        previous.source.countryCode === source.countryCode && previous.source.lang === source.lang;
       if (sameContext && previous.value.facts.length > 0) {
         return previous.value;
       }

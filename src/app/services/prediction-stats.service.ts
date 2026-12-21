@@ -1,5 +1,10 @@
 import { Injectable } from '@angular/core';
-import { STABLE_THRESHOLD, HEATING_OFF_SEASON_THRESHOLD } from '../models/prediction.models';
+import {
+  STABLE_THRESHOLD,
+  HEATING_OFF_SEASON_THRESHOLD,
+  type PredictionConfidence,
+  type PredictionTrend,
+} from '../models/prediction.models';
 
 /**
  * Pure statistical helper functions used by PredictionCalculationService.
@@ -40,7 +45,7 @@ export class PredictionStatsService {
    * Calculate trend direction and percentage change.
    */
   calculateTrend(dailyRates: readonly number[]): {
-    trend: 'rising' | 'falling' | 'stable';
+    trend: PredictionTrend;
     trendPercentage: number;
   } {
     if (dailyRates.length < 2) {
@@ -71,7 +76,7 @@ export class PredictionStatsService {
     const percentageChange = ((secondAvg - firstAvg) / firstAvg) * 100;
     const roundedPercentage = Math.round(Math.abs(percentageChange));
 
-    let trend: 'rising' | 'falling' | 'stable';
+    let trend: PredictionTrend;
     if (percentageChange > STABLE_THRESHOLD) {
       trend = 'rising';
     } else if (percentageChange < -STABLE_THRESHOLD) {
@@ -93,7 +98,7 @@ export class PredictionStatsService {
     isHeating = false,
     offSeasonMonths?: ReadonlySet<number>,
   ): {
-    trend: 'rising' | 'falling' | 'stable';
+    trend: PredictionTrend;
     trendPercentage: number;
     baselineRate: number;
     isOffSeasonZero: boolean;
@@ -133,7 +138,7 @@ export class PredictionStatsService {
   calculateConfidence(
     dailyRates: number[],
     records: { date: Date | string }[],
-  ): 'high' | 'medium' | 'low' {
+  ): PredictionConfidence {
     // Factor 1: Number of data points
     let dataScore = 1;
     if (dailyRates.length >= 10) {

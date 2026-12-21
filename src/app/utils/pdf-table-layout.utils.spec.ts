@@ -79,22 +79,34 @@ describe('pdf-table-layout.utils', () => {
   describe('computeTableColumnWidths', () => {
     it('should return empty array when no columns exist', () => {
       const doc = createMeasureWriter();
-      expect(computeTableColumnWidths(doc, [], [], undefined, 9, 9, 3, undefined, 269)).toEqual([]);
+      expect(
+        computeTableColumnWidths({
+          doc,
+          head: [],
+          body: [],
+          foot: undefined,
+          fontSizePt: 9,
+          headFontSizePt: 9,
+          paddingH: 3,
+          columnStyles: undefined,
+          availableWidthMm: 269,
+        }),
+      ).toEqual([]);
     });
 
     it('should respect fixed widths, measure head/body/foot content, and scale auto columns to available width', () => {
       const doc = createMeasureWriter();
-      const widths = computeTableColumnWidths(
+      const widths = computeTableColumnWidths({
         doc,
-        [['Date', 'Value']],
-        [['2026-01-01', '100.00']],
-        [['Total Consumption (120)', '+12,345.00']],
-        8.5,
-        8.5,
-        3,
-        { 0: { cellWidth: 60 }, 1: { cellWidth: 'auto', fontStyle: 'bold' } },
-        200,
-      );
+        head: [['Date', 'Value']],
+        body: [['2026-01-01', '100.00']],
+        foot: [['Total Consumption (120)', '+12,345.00']],
+        fontSizePt: 8.5,
+        headFontSizePt: 8.5,
+        paddingH: 3,
+        columnStyles: { 0: { cellWidth: 60 }, 1: { cellWidth: 'auto', fontStyle: 'bold' } },
+        availableWidthMm: 200,
+      });
 
       expect(widths).toEqual([60, 140]);
     });

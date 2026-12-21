@@ -90,7 +90,9 @@
                 [maxNameLength]="MAX_NAME_LENGTH"
                 (nameChange)="updateMeterName(meter.id, $event)"
                 (locationSelected)="onLocationOptionSelected(meter.id, $event)"
-                (dropdownOpenChange)="onDropdownOpenChange(meter.id, $event)"
+                (dropdownOpenChange)="
+                  $event ? openMeterDropdown(meter.id) : closeMeterDropdown(meter.id)
+                "
                 (modeChange)="updateMeterMode(meter.id, $event)"
                 (unlockRequest)="requestUnlock(meter.id)"
                 (lock)="lockMeter(meter.id)"

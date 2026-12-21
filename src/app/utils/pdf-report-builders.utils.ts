@@ -44,8 +44,8 @@ export interface PdfReportSpec {
   readonly diffColIndex: number;
   readonly muteZeroColumns: ReadonlySet<number>;
   readonly columnStyles: NonNullable<PdfTableOptions['columnStyles']>;
-  readonly styles?: PdfTableOptions['styles'];
-  readonly willDrawCell?: PdfTableOptions['willDrawCell'];
+  readonly styles?: NonNullable<PdfTableOptions['styles']>;
+  readonly willDrawCell?: NonNullable<PdfTableOptions['willDrawCell']>;
 }
 
 /**

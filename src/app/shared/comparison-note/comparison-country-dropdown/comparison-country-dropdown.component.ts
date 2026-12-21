@@ -138,7 +138,7 @@ export class ComparisonCountryDropdownComponent {
     const activeIdx = this.filteredOptions().findIndex(
       (opt) => opt.codeLower === this.selectedCodeLower(),
     );
-    this.highlightedIndex.set(activeIdx >= 0 ? activeIdx : 0);
+    this.highlightedIndex.set(Math.max(0, activeIdx));
 
     if (isPlatformBrowser(this.platformId)) {
       requestAnimationFrame(() => {

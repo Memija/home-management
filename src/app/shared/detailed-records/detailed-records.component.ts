@@ -295,7 +295,7 @@ export class DetailedRecordsComponent {
     return new Map(
       this.displayedRecords().map((r) => {
         const cached = this.waterRowsCache.get(r);
-        if (cached && cached.metersRef === extraMeters) {
+        if (cached?.metersRef === extraMeters) {
           return [r, cached.rows] as const;
         }
         const rows = getWaterDetailRows(r, extraMeters);

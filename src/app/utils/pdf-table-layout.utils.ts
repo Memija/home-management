@@ -1,6 +1,8 @@
 import { PdfColorInput, PdfFontStyle, PdfTextAlign, PdfWriter } from './pdf-document';
 import { PDF_PT_TO_MM, PdfRgb } from './pdf-theme.utils';
 
+export type PdfTableSection = 'head' | 'body' | 'foot';
+
 export interface PdfTableColumnStyle {
   cellWidth?: 'auto' | number;
   halign?: PdfTextAlign;
@@ -10,7 +12,7 @@ export interface PdfTableColumnStyle {
 }
 
 export interface PdfTableCellHookData {
-  section: 'head' | 'body' | 'foot';
+  section: PdfTableSection;
   row: { index: number };
   column: { index: number };
   doc: PdfWriter;
@@ -54,7 +56,7 @@ export interface PdfTableOptions {
   };
   columnStyles?: Record<string | number, PdfTableColumnStyle>;
   cellTextColor?: (
-    section: 'head' | 'body' | 'foot',
+    section: PdfTableSection,
     rowIndex: number,
     colIndex: number,
     value: string,
@@ -131,17 +133,30 @@ function measureSectionColumnWidth(
   return maxWidth;
 }
 
-export function computeTableColumnWidths(
-  doc: PdfWriter,
-  head: string[][],
-  body: string[][],
-  foot: string[][] | undefined,
-  fontSizePt: number,
-  headFontSizePt: number,
-  paddingH: number,
-  columnStyles: PdfTableOptions['columnStyles'],
-  availableWidthMm: number,
-): number[] {
+export interface ComputeTableColumnWidthsParams {
+  readonly doc: PdfWriter;
+  readonly head: string[][];
+  readonly body: string[][];
+  readonly foot: string[][] | undefined;
+  readonly fontSizePt: number;
+  readonly headFontSizePt: number;
+  readonly paddingH: number;
+  readonly columnStyles: PdfTableOptions['columnStyles'];
+  readonly availableWidthMm: number;
+}
+
+export function computeTableColumnWidths(params: ComputeTableColumnWidthsParams): number[] {
+  const {
+    doc,
+    head,
+    body,
+    foot,
+    fontSizePt,
+    headFontSizePt,
+    paddingH,
+    columnStyles,
+    availableWidthMm,
+  } = params;
   const colCount = Math.max(
     head[0]?.length ?? 0,
     body.reduce((max, row) => Math.max(max, row.length), 0),
@@ -179,7 +194,7 @@ export function computeTableColumnWidths(
 
 export function measureTableRow(params: {
   doc: PdfWriter;
-  section: 'head' | 'body' | 'foot';
+  section: PdfTableSection;
   cells: string[];
   colWidths: number[];
   fontSizePt: number;

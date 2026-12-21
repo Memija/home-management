@@ -52,7 +52,8 @@
     </div>
   </div>
 
-  <div class="mode-pills" role="group" [attr.aria-label]="'WATER.METERS.TYPE_LABEL' | translate">
+  <fieldset class="mode-pills">
+    <legend class="sr-only">{{ 'WATER.METERS.TYPE_LABEL' | translate }}</legend>
     <button
       type="button"
       class="mode-pill mode-pill--cold"
@@ -86,7 +87,7 @@
       <lucide-icon [img]="DropletsIcon" size="13"></lucide-icon>
       <span>{{ 'WATER.METERS.MODE_BOTH' | translate }}</span>
     </button>
-  </div>
+  </fieldset>
 
   @if (meter().error) {
     <div class="inline-error">

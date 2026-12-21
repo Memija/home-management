@@ -172,25 +172,20 @@ describe('DetailedRecordsComponent', () => {
   });
 
   describe('Collapse State', () => {
-    it('should default to collapsed when no stored preference', () => {
-      localStorageServiceMock.getPreference.mockReturnValue(null);
+    it.each([
+      { storedValue: null, expected: true, description: 'when no stored preference exists' },
+      { storedValue: 'true', expected: true, description: 'when localStorage stores "true"' },
+      { storedValue: 'false', expected: false, description: 'when localStorage stores "false"' },
+      {
+        storedValue: '"false"',
+        expected: false,
+        description: 'when storage holds JSON-quoted "false"',
+      },
+    ])('should resolve collapsed state to $expected $description', ({ storedValue, expected }) => {
+      localStorageServiceMock.getPreference.mockReturnValue(storedValue);
       fixture.componentRef.setInput('records', []);
       fixture.detectChanges();
-      expect(component['isCollapsed']()).toBe(true);
-    });
-
-    it('should restore collapsed state from localStorage as true', () => {
-      localStorageServiceMock.getPreference.mockReturnValue('true');
-      fixture.componentRef.setInput('records', []);
-      fixture.detectChanges();
-      expect(component['isCollapsed']()).toBe(true);
-    });
-
-    it('should restore collapsed state from localStorage as false', () => {
-      localStorageServiceMock.getPreference.mockReturnValue('false');
-      fixture.componentRef.setInput('records', []);
-      fixture.detectChanges();
-      expect(component['isCollapsed']()).toBe(false);
+      expect(component['isCollapsed']()).toBe(expected);
     });
 
     it('should use the correct localStorage key based on recordType', () => {
@@ -233,13 +228,6 @@ describe('DetailedRecordsComponent', () => {
         'detailed_records_for_heating_are_collapsed',
         false,
       );
-    });
-
-    it('should restore JSON-quoted collapse state from storage', () => {
-      localStorageServiceMock.getPreference.mockReturnValue('"false"');
-      fixture.componentRef.setInput('records', []);
-      fixture.detectChanges();
-      expect(component['isCollapsed']()).toBe(false);
     });
 
     it('should update collapse state on dataRefreshed$', () => {

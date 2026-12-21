@@ -98,7 +98,7 @@ describe('PdfDocument', () => {
     const text = bytesToLatin1(doc.toBytes());
     // Header text appears on every page
     const headerMatches = text.match(/\(Difference\) Tj/g) ?? [];
-    expect(headerMatches.length).toBe(doc.getNumberOfPages());
+    expect(headerMatches).toHaveLength(doc.getNumberOfPages());
   });
 
   it('should embed TrueType Unicode Type0/CIDFontType2 fonts with ToUnicode CMap for Serbian Cyrillic and other scripts', async () => {

@@ -1,5 +1,5 @@
 @if (isVisible()) {
-  <aside class="season-toast" role="status" aria-live="polite">
+  <output class="season-toast">
     <span class="season-icon season-icon--{{ seasonService.currentSeason() }}" aria-hidden="true">
       <app-brand-icon [name]="seasonIcon()" [size]="17" />
     </span>
@@ -38,5 +38,5 @@
         <lucide-icon [img]="CloseIcon" [size]="15" aria-hidden="true"></lucide-icon>
       </button>
     </div>
-  </aside>
+  </output>
 }

@@ -99,6 +99,8 @@
   align-items: center;
   flex-shrink: 0;
   height: 30px;
+  margin: 0;
+  min-inline-size: 0;
   padding: 2px;
   gap: 2px;
   background: var(--bg-secondary);

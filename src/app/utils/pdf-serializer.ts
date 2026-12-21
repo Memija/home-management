@@ -187,10 +187,9 @@ export function serializePdfDocument(input: PdfSerializationInput): Uint8Array {
     pageIds.push(pageId);
   }
 
+  const kids = pageIds.map((id) => `${id} 0 R`).join(' ');
   objects[catalogId - 1] = asciiBytes(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
-  objects[pagesId - 1] = asciiBytes(
-    `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`,
-  );
+  objects[pagesId - 1] = asciiBytes(`<< /Type /Pages /Kids [${kids}] /Count ${pageIds.length} >>`);
 
   const chunks: Uint8Array[] = [asciiBytes('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n')];
   const offsets: number[] = [0];

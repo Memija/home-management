@@ -403,7 +403,13 @@ describe('HeatingRoomsModalComponent', () => {
       fixture.componentRef.setInput('rooms', [{ id: 'room_1', name: 'Living Room' }]);
       component['onModalShow']();
 
-      component['onDropdownOpenChange']('room_1', true);
+      component['openRoomDropdown']('room_1');
+      expect(component['openDropdownRoomId']()).toBe('room_1');
+
+      component['closeRoomDropdown']('room_1');
+      expect(component['openDropdownRoomId']()).toBeNull();
+
+      component['openRoomDropdown']('room_1');
       expect(component['openDropdownRoomId']()).toBe('room_1');
 
       component['removeRoom']('room_1');

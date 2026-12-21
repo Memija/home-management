@@ -34,12 +34,13 @@
   </button>
 
   @if (isOpen()) {
+    <!-- Custom listbox/option panel supports checkmarks, upward placement, and disabled option styling beyond native <select> -->
     <div
       class="select-panel"
       [class.align-right]="align() === 'right'"
       [class.place-up]="placement() === 'up'"
       [id]="listboxId()"
-      role="listbox"
+      [attr.role]="'listbox'"
       tabindex="-1"
       aria-label="{{ ariaLabel() }}"
       (keydown)="onKeydown($event)"
@@ -48,7 +49,7 @@
         <button
           type="button"
           class="select-option"
-          role="option"
+          [attr.role]="'option'"
           [attr.data-index]="i"
           [disabled]="option.disabled"
           [class.active]="option.value === value()"

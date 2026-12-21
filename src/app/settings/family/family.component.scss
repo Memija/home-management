@@ -85,7 +85,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: rgba(16, 185, 129, 0.16);
+  background: #d9f4eb;
   color: #065f46;
   display: inline-flex;
   align-items: center;
@@ -93,6 +93,7 @@
   flex-shrink: 0;
 
   :host-context([data-theme='dark']) & {
+    background: #1f3d3a;
     color: #34d399;
   }
 }

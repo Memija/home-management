@@ -11,6 +11,7 @@ import {
   MeasuredTableRow,
   PdfTableCellHookData,
   PdfTableOptions,
+  PdfTableSection,
   getTableColumnStyle,
   toPdfRgbTuple,
 } from './pdf-table-layout.utils';
@@ -46,7 +47,7 @@ export interface DrawPdfTableRowInput {
   readonly options: PdfTableOptions;
   readonly colWidths: number[];
   readonly totalWidthMm: number;
-  readonly section: 'head' | 'body' | 'foot';
+  readonly section: PdfTableSection;
   readonly rowIndex: number;
   readonly cells: string[];
   readonly measured: MeasuredTableRow;

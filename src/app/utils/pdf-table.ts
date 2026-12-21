@@ -25,17 +25,17 @@ const TOP_CONTINUATION_MARGIN_MM = 14;
  */
 export function renderPdfTable(doc: PdfWriter, options: PdfTableOptions): void {
   const config = resolvePdfTableConfig(doc, options);
-  const colWidths = computeTableColumnWidths(
+  const colWidths = computeTableColumnWidths({
     doc,
-    options.head,
-    options.body,
-    options.foot,
-    config.fontSizePt,
-    config.headFontSizePt,
-    config.paddingH,
-    options.columnStyles,
-    doc.internal.pageSize.width - config.marginX * 2,
-  );
+    head: options.head,
+    body: options.body,
+    foot: options.foot,
+    fontSizePt: config.fontSizePt,
+    headFontSizePt: config.headFontSizePt,
+    paddingH: config.paddingH,
+    columnStyles: options.columnStyles,
+    availableWidthMm: doc.internal.pageSize.width - config.marginX * 2,
+  });
   if (colWidths.length === 0) return;
 
   const totalWidthMm = colWidths.reduce((s, w) => s + w, 0);

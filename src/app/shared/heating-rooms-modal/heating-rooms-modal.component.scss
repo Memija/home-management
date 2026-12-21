@@ -60,7 +60,11 @@ $heating-primary: #c2410c;
   font-size: 0.95rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
 
   &:hover:not(:disabled) {
     background: rgba($heating-primary, 0.05);

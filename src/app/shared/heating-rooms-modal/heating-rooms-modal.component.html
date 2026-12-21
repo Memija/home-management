@@ -48,7 +48,7 @@
               [maxNameLength]="MAX_ROOM_NAME_LENGTH"
               (nameChange)="updateRoomName(room.id, $event)"
               (optionSelected)="onRoomOptionSelected(room.id, $event)"
-              (dropdownOpenChange)="onDropdownOpenChange(room.id, $event)"
+              (dropdownOpenChange)="$event ? openRoomDropdown(room.id) : closeRoomDropdown(room.id)"
               (remove)="removeRoom(room.id)"
               (unlockRequest)="requestUnlock(room.id)"
               (lock)="lockRoom(room.id)"

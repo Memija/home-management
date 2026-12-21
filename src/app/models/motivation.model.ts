@@ -1,7 +1,6 @@
 /**
  * Shared types and constants for Consumption Motivation Messages.
  */
-import { MIN_RECORDS_FOR_PREDICTION } from './prediction.models';
 
 export type MotivationTrackerType = 'water' | 'heating' | 'electricity';
 
@@ -33,7 +32,7 @@ export interface MotivationInsight {
 }
 
 /** Minimum number of meter readings required to evaluate a consumption trend (aligned with Smart Predictions) */
-export const MIN_RECORDS_FOR_MOTIVATION = MIN_RECORDS_FOR_PREDICTION;
+export { MIN_RECORDS_FOR_PREDICTION as MIN_RECORDS_FOR_MOTIVATION } from './prediction.models';
 
 /** Number of distinct motivational tips available per tracker and trend state */
 export const MOTIVATION_MESSAGE_POOL_SIZE = 10;

@@ -206,7 +206,11 @@ export class SelectDropdownComponent {
 
     let idx = this.highlightedIndex();
     for (let step = 0; step < count; step++) {
-      idx = idx < 0 ? (delta > 0 ? 0 : count - 1) : (idx + delta + count) % count;
+      if (idx < 0) {
+        idx = delta > 0 ? 0 : count - 1;
+      } else {
+        idx = (idx + delta + count) % count;
+      }
       if (!list[idx].disabled) {
         this.highlightedIndex.set(idx);
         this.scrollHighlightedIntoView();

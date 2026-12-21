@@ -214,7 +214,7 @@ export function buildPdfPeriodLabel(
   if (sortedRecords.length === 0) return '—';
   const first = formatShortDate(sortedRecords[0].date);
   if (sortedRecords.length === 1) return first;
-  const last = formatShortDate(sortedRecords[sortedRecords.length - 1].date);
+  const last = formatShortDate(sortedRecords.at(-1)!.date);
   return first === last ? first : `${first} – ${last}`;
 }
 
@@ -240,7 +240,7 @@ export function buildPdfSummaryCards(options: {
   if (sortedRecords.length >= 2) {
     totalValue = `${formatPdfNumber(totalConsumption, locale)}${unitSuffix}`;
     const firstMs = parseSafeDate(sortedRecords[0].date).getTime();
-    const lastMs = parseSafeDate(sortedRecords[sortedRecords.length - 1].date).getTime();
+    const lastMs = parseSafeDate(sortedRecords.at(-1)!.date).getTime();
     const elapsedDays = (lastMs - firstMs) / MS_PER_DAY;
     if (elapsedDays > 0) {
       const dailyUnit = translate('PREDICTIONS.DAILY_UNIT');

@@ -1,5 +1,5 @@
 @if (variant() === 'toast') {
-  <aside class="performance-toast" role="status" aria-live="polite">
+  <output class="performance-toast">
     <div class="performance-toast-icon" aria-hidden="true">
       <lucide-icon [img]="TreesIcon" [size]="18"></lucide-icon>
     </div>
@@ -22,9 +22,9 @@
         <lucide-icon [img]="CloseIcon" [size]="15" aria-hidden="true"></lucide-icon>
       </button>
     </div>
-  </aside>
+  </output>
 } @else {
-  <div class="performance-notice" role="status" aria-live="polite">
+  <output class="performance-notice">
     <div class="notice-body">
       <span class="performance-notice-icon" aria-hidden="true">
         <lucide-icon [img]="WarningIcon" [size]="17"></lucide-icon>
@@ -49,5 +49,5 @@
         <lucide-icon [img]="CloseIcon" [size]="14" aria-hidden="true"></lucide-icon>
       </button>
     </div>
-  </div>
+  </output>
 }

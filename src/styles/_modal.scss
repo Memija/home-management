@@ -434,7 +434,19 @@
 @media (prefers-reduced-motion: reduce) {
   .modal-overlay,
   .modal-content,
-  .modal-container {
+  .modal-container,
+  .modal-content .modal-header .success-icon,
+  .modal-content .modal-header .warning-icon {
     animation: none;
+  }
+
+  .modal-content .modal-footer .btn-primary,
+  .modal-content .modal-footer .btn-secondary,
+  .modal-content .modal-footer .btn-danger {
+    transition: none;
+
+    &:active {
+      transform: none;
+    }
   }
 }

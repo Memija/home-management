@@ -28,7 +28,7 @@
     <span class="number-unit" aria-hidden="true">{{ unit() }}</span>
   }
 
-  <div class="stepper" role="group">
+  <fieldset class="stepper">
     <button
       type="button"
       class="stepper-btn stepper-btn--decrement"
@@ -56,5 +56,5 @@
     >
       <lucide-icon [img]="PlusIcon" [size]="compact() ? 13 : 14" [strokeWidth]="2.2"></lucide-icon>
     </button>
-  </div>
+  </fieldset>
 </div>

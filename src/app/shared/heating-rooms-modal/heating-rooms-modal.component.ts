@@ -198,10 +198,12 @@ export class HeatingRoomsModalComponent {
     this.hasChanges.set(true);
   }
 
-  protected onDropdownOpenChange(id: string, isOpen: boolean): void {
-    if (isOpen) {
-      this.openDropdownRoomId.set(id);
-    } else if (this.openDropdownRoomId() === id) {
+  protected openRoomDropdown(id: string): void {
+    this.openDropdownRoomId.set(id);
+  }
+
+  protected closeRoomDropdown(id: string): void {
+    if (this.openDropdownRoomId() === id) {
       this.openDropdownRoomId.set(null);
     }
   }

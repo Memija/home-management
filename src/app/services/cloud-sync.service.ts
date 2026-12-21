@@ -346,7 +346,11 @@ export class CloudSyncService {
     for (const key of prefKeys) {
       const val = cloudData[key];
       delete cloudData[key];
-      if (val !== undefined && val !== null && val !== '') {
+      if (
+        (typeof val === 'string' && val !== '') ||
+        typeof val === 'number' ||
+        typeof val === 'boolean'
+      ) {
         this.localStorage.setPreference(key, String(val));
       }
     }

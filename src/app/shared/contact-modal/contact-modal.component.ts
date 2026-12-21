@@ -67,7 +67,7 @@ function mapErrorCodeToKey(errorCode?: ContactErrorCode): string {
 export class ContactModalComponent implements AfterViewInit, OnDestroy {
   private readonly contactService = inject(ContactService);
 
-  @ViewChild('turnstileHost') private turnstileHost?: ElementRef<HTMLElement>;
+  @ViewChild('turnstileHost') private readonly turnstileHost?: ElementRef<HTMLElement>;
 
   protected readonly XIcon = X;
   protected readonly ChevronDownIcon = ChevronDown;

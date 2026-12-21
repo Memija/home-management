@@ -1,8 +1,5 @@
-<div
-  class="blueprint-home-switcher"
-  role="group"
-  [attr.aria-label]="'LANDING.HOME_TYPE_LABEL' | translate"
->
+<fieldset class="blueprint-home-switcher">
+  <legend class="sr-only">{{ 'LANDING.HOME_TYPE_LABEL' | translate }}</legend>
   @for (home of homeTypes; track home.id) {
     <button
       type="button"
@@ -14,4 +11,4 @@
       {{ home.labelKey | translate }}
     </button>
   }
-</div>
+</fieldset>

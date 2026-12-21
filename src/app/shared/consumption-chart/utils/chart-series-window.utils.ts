@@ -98,7 +98,7 @@ export function filterRecordsByTimeRange<T extends ChartDataPoint>(
     return records;
   }
 
-  const lastDate = parseSafeDate(records[records.length - 1].date);
+  const lastDate = parseSafeDate(records.at(-1)!.date);
   const cutoff = new Date(lastDate);
   cutoff.setMonth(cutoff.getMonth() - RANGE_MONTHS[range]);
   const cutoffMs = cutoff.getTime();

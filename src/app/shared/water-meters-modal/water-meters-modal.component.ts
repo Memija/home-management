@@ -209,10 +209,12 @@ export class WaterMetersModalComponent {
     this.hasChanges.set(true);
   }
 
-  protected onDropdownOpenChange(id: string, isOpen: boolean): void {
-    if (isOpen) {
-      this.openDropdownMeterId.set(id);
-    } else if (this.openDropdownMeterId() === id) {
+  protected openMeterDropdown(id: string): void {
+    this.openDropdownMeterId.set(id);
+  }
+
+  protected closeMeterDropdown(id: string): void {
+    if (this.openDropdownMeterId() === id) {
       this.openDropdownMeterId.set(null);
     }
   }

@@ -156,6 +156,37 @@ function filterValidDatePoints(records: ChartDataPoint[]): ChartDataPoint[] {
   return records.every(isValid) ? records : records.filter(isValid);
 }
 
+function copyPredictionsDirect(
+  historicalPredictions: (number | null)[],
+  historicalLimit: number,
+  pastData: (number | null)[],
+): void {
+  for (let i = 0; i < historicalLimit; i++) {
+    pastData[i] = historicalPredictions[i] ?? null;
+  }
+}
+
+function alignPredictionsByTimestamp(
+  historicalPredictions: (number | null)[],
+  validSourceRecords: ChartDataPoint[],
+  displayedRecords: ChartDataPoint[],
+  historicalLimit: number,
+  pastData: (number | null)[],
+): void {
+  const predictionByTimestamp = new Map<number, number | null>();
+  for (let i = 0; i < validSourceRecords.length; i++) {
+    const ts = parseSafeDate(validSourceRecords[i].date).getTime();
+    if (!Number.isNaN(ts)) {
+      predictionByTimestamp.set(ts, historicalPredictions[i] ?? null);
+    }
+  }
+
+  for (let i = 0; i < historicalLimit; i++) {
+    const ts = parseSafeDate(displayedRecords[i].date).getTime();
+    pastData[i] = Number.isNaN(ts) ? null : (predictionByTimestamp.get(ts) ?? null);
+  }
+}
+
 /**
  * Aligns historical backtest predictions to the chart's historical x-axis slots
  * (`0 .. originalLabelsLength - 1`) and keeps every future prediction slot
@@ -182,23 +213,15 @@ export function buildPastForecastSeries(
     displayedRecords.length === historicalLimit
   ) {
     if (validSourceRecords === displayedRecords) {
-      for (let i = 0; i < historicalLimit; i++) {
-        pastData[i] = historicalPredictions[i] ?? null;
-      }
-      return pastData;
-    }
-
-    const predictionByTimestamp = new Map<number, number | null>();
-    for (let i = 0; i < validSourceRecords.length; i++) {
-      const ts = parseSafeDate(validSourceRecords[i].date).getTime();
-      if (!Number.isNaN(ts)) {
-        predictionByTimestamp.set(ts, historicalPredictions[i] ?? null);
-      }
-    }
-
-    for (let i = 0; i < historicalLimit; i++) {
-      const ts = parseSafeDate(displayedRecords[i].date).getTime();
-      pastData[i] = Number.isNaN(ts) ? null : (predictionByTimestamp.get(ts) ?? null);
+      copyPredictionsDirect(historicalPredictions, historicalLimit, pastData);
+    } else {
+      alignPredictionsByTimestamp(
+        historicalPredictions,
+        validSourceRecords,
+        displayedRecords,
+        historicalLimit,
+        pastData,
+      );
     }
     return pastData;
   }

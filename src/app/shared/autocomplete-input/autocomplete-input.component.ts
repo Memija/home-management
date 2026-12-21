@@ -159,49 +159,59 @@ export class AutocompleteInputComponent {
   protected onKeydown(event: KeyboardEvent): void {
     if (this.disabled() || !this.hasOptions()) return;
 
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      if (!this.isOpen()) {
-        this.showAllMode.set(this.shouldShowAllOnOpen());
-        this.isOpen.set(true);
-      }
-      const len = this.filteredOptions().length;
-      if (len > 0) {
-        const next = (this.highlightedIndex() + 1) % len;
-        this.highlightedIndex.set(next);
-        this.scrollOptionIntoView(next);
-      }
-      return;
+    switch (event.key) {
+      case 'ArrowDown':
+        this.handleArrowDownKey(event);
+        break;
+      case 'ArrowUp':
+        this.handleArrowUpKey(event);
+        break;
+      case 'Enter':
+        this.handleEnterKey(event);
+        break;
+      case 'Escape':
+        this.handleEscapeKey(event);
+        break;
     }
+  }
 
-    if (event.key === 'ArrowUp') {
-      if (!this.isDropdownVisible()) return;
-      event.preventDefault();
-      const len = this.filteredOptions().length;
-      if (len > 0) {
-        const prev = this.highlightedIndex() <= 0 ? len - 1 : this.highlightedIndex() - 1;
-        this.highlightedIndex.set(prev);
-        this.scrollOptionIntoView(prev);
-      }
-      return;
+  private handleArrowDownKey(event: KeyboardEvent): void {
+    event.preventDefault();
+    if (!this.isOpen()) {
+      this.showAllMode.set(this.shouldShowAllOnOpen());
+      this.isOpen.set(true);
     }
+    const len = this.filteredOptions().length;
+    if (len === 0) return;
+    const next = (this.highlightedIndex() + 1) % len;
+    this.highlightedIndex.set(next);
+    this.scrollOptionIntoView(next);
+  }
 
-    if (event.key === 'Enter') {
-      if (!this.isDropdownVisible()) return;
-      const idx = this.highlightedIndex();
-      const chosen = idx >= 0 ? this.filteredOptions()[idx] : undefined;
-      if (chosen) {
-        event.preventDefault();
-        this.selectOption(chosen);
-      }
-      return;
-    }
+  private handleArrowUpKey(event: KeyboardEvent): void {
+    if (!this.isDropdownVisible()) return;
+    event.preventDefault();
+    const len = this.filteredOptions().length;
+    if (len === 0) return;
+    const prev = this.highlightedIndex() <= 0 ? len - 1 : this.highlightedIndex() - 1;
+    this.highlightedIndex.set(prev);
+    this.scrollOptionIntoView(prev);
+  }
 
-    if (event.key === 'Escape' && this.isDropdownVisible()) {
-      event.preventDefault();
-      event.stopPropagation();
-      this.closeDropdown();
-    }
+  private handleEnterKey(event: KeyboardEvent): void {
+    if (!this.isDropdownVisible()) return;
+    const idx = this.highlightedIndex();
+    const chosen = idx >= 0 ? this.filteredOptions()[idx] : undefined;
+    if (!chosen) return;
+    event.preventDefault();
+    this.selectOption(chosen);
+  }
+
+  private handleEscapeKey(event: KeyboardEvent): void {
+    if (!this.isDropdownVisible()) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.closeDropdown();
   }
 
   protected selectOption(option: AutocompleteOption): void {

@@ -117,7 +117,11 @@ lucide-icon.chevron {
 .country-dropdown-panel {
   position: absolute;
   top: calc(100% + 6px);
+  left: auto;
   right: 0;
+  margin: 0;
+  padding: 0;
+  color: inherit;
   width: 318px;
   max-width: calc(100vw - 2rem);
   background: var(--card-bg);

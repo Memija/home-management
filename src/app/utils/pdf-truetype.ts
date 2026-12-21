@@ -31,7 +31,7 @@ export interface ParsedTrueTypeFont {
 }
 
 function readTag(view: DataView, offset: number): string {
-  return String.fromCharCode(
+  return String.fromCodePoint(
     view.getUint8(offset),
     view.getUint8(offset + 1),
     view.getUint8(offset + 2),
@@ -92,6 +92,25 @@ function parseCmapFormat12(view: DataView, subtableOffset: number): Map<number, 
   return map;
 }
 
+function resolveFormat4GlyphId(
+  view: DataView,
+  cp: number,
+  startCode: number,
+  idDelta: number,
+  idRangeOffsetPos: number,
+  idRangeOffset: number,
+): number {
+  if (idRangeOffset === 0) {
+    return (cp + idDelta) & 0xffff;
+  }
+  const glyphIndexAddr = idRangeOffsetPos + idRangeOffset + (cp - startCode) * 2;
+  if (glyphIndexAddr + 2 > view.byteLength) {
+    return 0;
+  }
+  const rawGlyph = view.getUint16(glyphIndexAddr, false);
+  return rawGlyph === 0 ? 0 : (rawGlyph + idDelta) & 0xffff;
+}
+
 function parseCmapFormat4(view: DataView, subtableOffset: number): Map<number, number> {
   const segCount = view.getUint16(subtableOffset + 6, false) / 2;
   const endCodeBase = subtableOffset + 14;
@@ -110,22 +129,39 @@ function parseCmapFormat4(view: DataView, subtableOffset: number): Map<number, n
     const idRangeOffset = view.getUint16(idRangeOffsetPos, false);
 
     for (let cp = startCode; cp <= endCode; cp++) {
-      let glyphId = 0;
-      if (idRangeOffset === 0) {
-        glyphId = (cp + idDelta) & 0xffff;
-      } else {
-        const glyphIndexAddr = idRangeOffsetPos + idRangeOffset + (cp - startCode) * 2;
-        if (glyphIndexAddr + 2 <= view.byteLength) {
-          const rawGlyph = view.getUint16(glyphIndexAddr, false);
-          glyphId = rawGlyph === 0 ? 0 : (rawGlyph + idDelta) & 0xffff;
-        }
-      }
+      const glyphId = resolveFormat4GlyphId(
+        view,
+        cp,
+        startCode,
+        idDelta,
+        idRangeOffsetPos,
+        idRangeOffset,
+      );
       if (glyphId !== 0) {
         map.set(cp, glyphId);
       }
     }
   }
   return map;
+}
+
+function classifyUnicodeCmapFormat(
+  platformId: number,
+  encodingId: number,
+  format: number,
+): 'format12' | 'format4' | null {
+  const isUnicodeFull =
+    (platformId === 3 && encodingId === 10) || (platformId === 0 && encodingId === 4);
+  if (format === 12 && isUnicodeFull) {
+    return 'format12';
+  }
+  const isUnicodeBmp =
+    (platformId === 3 && encodingId === 1) ||
+    (platformId === 0 && (encodingId === 3 || encodingId === 0));
+  if (format === 4 && isUnicodeBmp) {
+    return 'format4';
+  }
+  return null;
 }
 
 function parseCmap(view: DataView, table: TableRecord): Map<number, number> {
@@ -142,16 +178,14 @@ function parseCmap(view: DataView, table: TableRecord): Map<number, number> {
     const subtableOffset = table.offset + view.getUint32(recOffset + 4, false);
     if (subtableOffset + 4 > view.byteLength) continue;
 
-    const format = view.getUint16(subtableOffset, false);
-    const isUnicodeFull =
-      (platformId === 3 && encodingId === 10) || (platformId === 0 && encodingId === 4);
-    const isUnicodeBmp =
-      (platformId === 3 && encodingId === 1) ||
-      (platformId === 0 && (encodingId === 3 || encodingId === 0));
-
-    if (format === 12 && isUnicodeFull && format12Offset === -1) {
+    const kind = classifyUnicodeCmapFormat(
+      platformId,
+      encodingId,
+      view.getUint16(subtableOffset, false),
+    );
+    if (kind === 'format12' && format12Offset === -1) {
       format12Offset = subtableOffset;
-    } else if (format === 4 && isUnicodeBmp && format4Offset === -1) {
+    } else if (kind === 'format4' && format4Offset === -1) {
       format4Offset = subtableOffset;
     }
   }

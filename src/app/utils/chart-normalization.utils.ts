@@ -106,6 +106,34 @@ function normalizeElectricityRecord(
   }
 }
 
+function normalizeExtraMeterTemp(
+  record: { normalized?: Record<string, unknown> },
+  reading: WaterMeterReading,
+  meterId: string,
+  temp: 'warm' | 'cold',
+  daysDiff: number,
+): void {
+  const raw = reading[temp];
+  if (typeof raw !== 'number') return;
+  reading[temp] = Math.round(raw / daysDiff);
+  record.normalized ??= {};
+  record.normalized[buildExtraWaterFieldKey(meterId, temp)] = raw;
+}
+
+function normalizeExtraWaterMeters(
+  record: { normalized?: Record<string, unknown>; [key: string]: unknown },
+  daysDiff: number,
+): void {
+  const extra = record['extraMeters'] as Record<string, WaterMeterReading> | undefined;
+  if (!extra || typeof extra !== 'object') return;
+
+  for (const [meterId, reading] of Object.entries(extra)) {
+    if (!reading) continue;
+    normalizeExtraMeterTemp(record, reading, meterId, 'warm', daysDiff);
+    normalizeExtraMeterTemp(record, reading, meterId, 'cold', daysDiff);
+  }
+}
+
 function normalizeWaterRecord(
   record: { normalized?: Record<string, unknown>; [key: string]: unknown },
   daysDiff: number,
@@ -119,26 +147,7 @@ function normalizeWaterRecord(
     }
   }
 
-  const extra = record['extraMeters'] as Record<string, WaterMeterReading> | undefined;
-  if (extra && typeof extra === 'object') {
-    for (const meterId in extra) {
-      if (!Object.hasOwn(extra, meterId)) continue;
-      const reading = extra[meterId];
-      if (!reading) continue;
-      if (typeof reading.warm === 'number') {
-        const rawWarm = reading.warm;
-        reading.warm = Math.round(rawWarm / daysDiff);
-        record['normalized'] ??= {};
-        record['normalized'][buildExtraWaterFieldKey(meterId, 'warm')] = rawWarm;
-      }
-      if (typeof reading.cold === 'number') {
-        const rawCold = reading.cold;
-        reading.cold = Math.round(rawCold / daysDiff);
-        record['normalized'] ??= {};
-        record['normalized'][buildExtraWaterFieldKey(meterId, 'cold')] = rawCold;
-      }
-    }
-  }
+  normalizeExtraWaterMeters(record, daysDiff);
 }
 
 function normalizeHeatingRecord(

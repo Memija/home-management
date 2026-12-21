@@ -82,6 +82,39 @@ export function buildPdfFontEncodingDict(): string {
   return `<< /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [ ${diffs} ] >>`;
 }
 
+function appendEncodedPdfChar(ch: string, bytes: number[]): boolean {
+  const cp = ch.codePointAt(0) ?? 0x3f;
+  if (cp >= 0x20 && cp <= 0x7e) {
+    bytes.push(cp);
+    return false;
+  }
+
+  const mappedByte =
+    CUSTOM_BY_CODEPOINT.get(cp)?.byte ??
+    WIN_ANSI_EXTRAS.get(cp) ??
+    (cp >= 0xa0 && cp <= 0xff && !OVERRIDDEN_WINANSI_BYTES.has(cp) ? cp : undefined);
+  if (mappedByte !== undefined) {
+    bytes.push(mappedByte);
+    return true;
+  }
+
+  // Strip diacritics as last-resort ASCII fallback
+  const fallback = ch.normalize('NFKD').replace(/[^\x20-\x7e]/g, '') || '?';
+  for (let i = 0; i < fallback.length; i++) {
+    bytes.push(fallback.codePointAt(i) ?? 0x3f);
+  }
+  return false;
+}
+
+function formatAsciiPdfLiteral(bytes: readonly number[]): string {
+  let escaped = '';
+  for (const b of bytes) {
+    const char = String.fromCodePoint(b);
+    escaped += char === '\\' || char === '(' || char === ')' ? `\\${char}` : char;
+  }
+  return `(${escaped})`;
+}
+
 /**
  * Encodes a string into a PDF string literal (`(...)` for pure ASCII, `<HEX>` when non-ASCII).
  */
@@ -90,36 +123,8 @@ export function encodePdfText(text: string): string {
   let hasHighBytes = false;
 
   for (const ch of text) {
-    const cp = ch.codePointAt(0) ?? 0x3f;
-    if (cp >= 0x20 && cp <= 0x7e) {
-      bytes.push(cp);
-      continue;
-    }
-
-    const custom = CUSTOM_BY_CODEPOINT.get(cp);
-    if (custom) {
-      bytes.push(custom.byte);
+    if (appendEncodedPdfChar(ch, bytes)) {
       hasHighBytes = true;
-      continue;
-    }
-
-    const winAnsi = WIN_ANSI_EXTRAS.get(cp);
-    if (winAnsi !== undefined) {
-      bytes.push(winAnsi);
-      hasHighBytes = true;
-      continue;
-    }
-
-    if (cp >= 0xa0 && cp <= 0xff && !OVERRIDDEN_WINANSI_BYTES.has(cp)) {
-      bytes.push(cp);
-      hasHighBytes = true;
-      continue;
-    }
-
-    // Strip diacritics as last-resort ASCII fallback
-    const fallback = ch.normalize('NFKD').replace(/[^\x20-\x7e]/g, '') || '?';
-    for (let i = 0; i < fallback.length; i++) {
-      bytes.push(fallback.charCodeAt(i));
     }
   }
 
@@ -127,16 +132,7 @@ export function encodePdfText(text: string): string {
     return `<${bytes.map((b) => b.toString(16).padStart(2, '0')).join('')}>`;
   }
 
-  let escaped = '';
-  for (const b of bytes) {
-    const char = String.fromCharCode(b);
-    if (char === '\\' || char === '(' || char === ')') {
-      escaped += `\\${char}`;
-    } else {
-      escaped += char;
-    }
-  }
-  return `(${escaped})`;
+  return formatAsciiPdfLiteral(bytes);
 }
 
 /**
@@ -149,7 +145,7 @@ export function measurePdfTextWidthMm(text: string, fontSizePt: number, isBold =
     const normalized = custom
       ? custom.baseAscii
       : ch.normalize('NFKD').replace(/[^\x20-\x7e]/g, '') || 'M';
-    const cp = normalized.charCodeAt(0);
+    const cp = normalized.codePointAt(0) ?? 0;
     const w = cp >= 32 && cp <= 126 ? HELVETICA_ASCII_WIDTHS[cp - 32] : 556;
     units += w;
   }

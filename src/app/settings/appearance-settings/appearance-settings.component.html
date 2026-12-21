@@ -14,11 +14,8 @@
       </div>
     </div>
 
-    <div
-      class="season-segmented theme-segmented"
-      role="group"
-      [attr.aria-label]="'SETTINGS.THEME_LABEL' | translate"
-    >
+    <fieldset class="season-segmented theme-segmented">
+      <legend class="sr-only">{{ 'SETTINGS.THEME_LABEL' | translate }}</legend>
       @for (option of themeOptions; track option.id) {
         <button
           type="button"
@@ -31,7 +28,7 @@
           <span>{{ option.labelKey | translate }}</span>
         </button>
       }
-    </div>
+    </fieldset>
   </div>
 
   <!-- Opt-in Seasonal Nature Tree -->
@@ -83,11 +80,8 @@
         </span>
       </div>
       <div class="season-controls">
-        <div
-          class="season-segmented"
-          role="group"
-          [attr.aria-label]="'SETTINGS.NATURE_TREE_SEASON_LABEL' | translate"
-        >
+        <fieldset class="season-segmented">
+          <legend class="sr-only">{{ 'SETTINGS.NATURE_TREE_SEASON_LABEL' | translate }}</legend>
           @for (option of seasonOptions; track option.id) {
             <button
               type="button"
@@ -99,7 +93,7 @@
               {{ option.labelKey | translate }}
             </button>
           }
-        </div>
+        </fieldset>
         <button
           type="button"
           class="season-reset-btn"

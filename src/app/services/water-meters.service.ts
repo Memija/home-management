@@ -37,29 +37,75 @@ export const PREDEFINED_WATER_METER_PRESETS: readonly WaterMeterPreset[] = [
   { key: 'WATER.METERS.PRESET_SHOWER_ROOM', defaultMode: 'both' },
 ];
 
+function extractTrimmedString(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+function buildWaterMeterConfig(
+  id: string,
+  name: string,
+  mode: WaterMeterMode,
+  rawPresetKey: unknown,
+): WaterMeterConfig {
+  const presetKey = extractTrimmedString(rawPresetKey);
+  return presetKey ? { id, name, mode, presetKey } : { id, name, mode };
+}
+
+function parseStoredMeterItem(item: unknown, seenIds: Set<string>): WaterMeterConfig | null {
+  if (!item || typeof item !== 'object') return null;
+  const obj = item as Record<string, unknown>;
+  const id = extractTrimmedString(obj['id']);
+  const name = extractTrimmedString(obj['name']);
+  const mode = obj['mode'];
+  if (!id || !name || !isValidWaterMeterMode(mode) || seenIds.has(id)) {
+    return null;
+  }
+  seenIds.add(id);
+  return buildWaterMeterConfig(id, name, mode, obj['presetKey']);
+}
+
 function sanitizeStoredMeters(raw: unknown): WaterMeterConfig[] {
   if (!Array.isArray(raw)) return [];
   const valid: WaterMeterConfig[] = [];
   const seenIds = new Set<string>();
 
   for (const item of raw) {
-    if (!item || typeof item !== 'object') continue;
-    const obj = item as Record<string, unknown>;
-    const id = typeof obj['id'] === 'string' ? obj['id'].trim() : '';
-    const name = typeof obj['name'] === 'string' ? obj['name'].trim() : '';
-    const mode = obj['mode'];
-    if (!id || !name || !isValidWaterMeterMode(mode) || seenIds.has(id)) continue;
-
-    seenIds.add(id);
-    const presetKey =
-      typeof obj['presetKey'] === 'string' && obj['presetKey'].trim()
-        ? obj['presetKey'].trim()
-        : undefined;
-    valid.push(presetKey ? { id, name, mode, presetKey } : { id, name, mode });
+    const meter = parseStoredMeterItem(item, seenIds);
+    if (!meter) continue;
+    valid.push(meter);
     if (valid.length >= MAX_WATER_METERS) break;
   }
 
   return valid;
+}
+
+function validateImportedMeterEntry(
+  rawEntry: unknown,
+  index: number,
+  seenIds: Set<string>,
+): { meter?: WaterMeterConfig; error?: string } {
+  const label = `Meter ${index + 1}`;
+  if (!rawEntry || typeof rawEntry !== 'object') {
+    return { error: `${label}: Invalid entry` };
+  }
+  const entry = rawEntry as Record<string, unknown>;
+  const id = extractTrimmedString(entry['id']);
+  if (!id) {
+    return { error: `${label}: Missing or invalid 'id'` };
+  }
+  if (seenIds.has(id)) {
+    return { error: `${label}: Duplicate 'id' (${id})` };
+  }
+  const name = extractTrimmedString(entry['name']);
+  if (!name) {
+    return { error: `${label}: Missing or invalid 'name'` };
+  }
+  const mode = entry['mode'];
+  if (!isValidWaterMeterMode(mode)) {
+    return { error: `${label}: Invalid 'mode' (expected 'cold', 'warm', or 'both')` };
+  }
+  seenIds.add(id);
+  return { meter: buildWaterMeterConfig(id, name, mode, entry['presetKey']) };
 }
 
 @Injectable({
@@ -256,34 +302,11 @@ export class WaterMetersService {
       const validated: WaterMeterConfig[] = [];
       const seenIds = new Set<string>();
       for (let i = 0; i < data.length; i++) {
-        const entry = data[i] as Record<string, unknown> | null;
-        if (!entry || typeof entry !== 'object') {
-          return { success: false, error: `Meter ${i + 1}: Invalid entry` };
+        const result = validateImportedMeterEntry(data[i], i, seenIds);
+        if (result.error) {
+          return { success: false, error: result.error };
         }
-        const id = typeof entry['id'] === 'string' ? entry['id'].trim() : '';
-        const name = typeof entry['name'] === 'string' ? entry['name'].trim() : '';
-        const mode = entry['mode'];
-        if (!id) {
-          return { success: false, error: `Meter ${i + 1}: Missing or invalid 'id'` };
-        }
-        if (seenIds.has(id)) {
-          return { success: false, error: `Meter ${i + 1}: Duplicate 'id' (${id})` };
-        }
-        if (!name) {
-          return { success: false, error: `Meter ${i + 1}: Missing or invalid 'name'` };
-        }
-        if (!isValidWaterMeterMode(mode)) {
-          return {
-            success: false,
-            error: `Meter ${i + 1}: Invalid 'mode' (expected 'cold', 'warm', or 'both')`,
-          };
-        }
-        seenIds.add(id);
-        const presetKey =
-          typeof entry['presetKey'] === 'string' && entry['presetKey'].trim()
-            ? entry['presetKey'].trim()
-            : undefined;
-        validated.push(presetKey ? { id, name, mode, presetKey } : { id, name, mode });
+        validated.push(result.meter!);
       }
 
       this._meters.set(validated);

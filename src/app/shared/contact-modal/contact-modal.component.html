@@ -191,7 +191,6 @@
             class="copy-email-btn"
             (click)="copySupportEmail()"
             title="{{ 'CONTACT.COPY_EMAIL' | translate }}"
-            aria-label="{{ 'CONTACT.COPY_EMAIL' | translate }}"
           >
             <code>{{ supportEmail }}</code>
             <lucide-icon [img]="emailCopied() ? CheckIcon : CopyIcon" size="14"></lucide-icon>

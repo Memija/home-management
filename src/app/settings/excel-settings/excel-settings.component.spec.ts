@@ -341,35 +341,19 @@ describe('ExcelSettingsComponent', () => {
       expect(storageServiceMock.save).not.toHaveBeenCalled();
     });
 
-    it('should load collapsed state as true from localStorage', async () => {
-      localStorageServiceMock.getPreference.mockReturnValue('true');
+    it.each([
+      { label: 'true', stored: 'true', expected: true },
+      { label: 'JSON-quoted true', stored: '"true"', expected: true },
+      { label: 'false', stored: 'false', expected: false },
+    ])('should load collapsed state as $label from localStorage', ({ stored, expected }) => {
+      localStorageServiceMock.getPreference.mockReturnValue(stored);
 
       // Re-create component to test constructor logic
       const newFixture = TestBed.createComponent(ExcelSettingsComponent);
       const newComponent = newFixture.componentInstance;
       newFixture.detectChanges();
 
-      expect(newComponent['isPreviewCollapsed']()).toBe(true);
-    });
-
-    it('should load JSON-quoted collapsed state from localStorage', async () => {
-      localStorageServiceMock.getPreference.mockReturnValue('"true"');
-
-      const newFixture = TestBed.createComponent(ExcelSettingsComponent);
-      const newComponent = newFixture.componentInstance;
-      newFixture.detectChanges();
-
-      expect(newComponent['isPreviewCollapsed']()).toBe(true);
-    });
-
-    it('should load collapsed state as false from localStorage', async () => {
-      localStorageServiceMock.getPreference.mockReturnValue('false');
-
-      const newFixture = TestBed.createComponent(ExcelSettingsComponent);
-      const newComponent = newFixture.componentInstance;
-      newFixture.detectChanges();
-
-      expect(newComponent['isPreviewCollapsed']()).toBe(false);
+      expect(newComponent['isPreviewCollapsed']()).toBe(expected);
     });
 
     it('should reload collapsed state when dataRefreshed$ emits', () => {

@@ -167,6 +167,8 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 2px;
+  margin: 0;
+  min-inline-size: 0;
   padding: 3px;
   background: var(--bg-secondary);
   border: 1px solid var(--border-light);

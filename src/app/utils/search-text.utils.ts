@@ -59,9 +59,9 @@ export function normalizeSearchText(value: string): string {
   return transliterateSerbianCyrillicToLatin(value)
     .normalize('NFD')
     .replace(COMBINING_DIACRITICS_REGEX, '')
-    .replace(/đ/g, 'dj')
-    .replace(/ł/g, 'l')
-    .replace(/ß/g, 'ss');
+    .replaceAll('đ', 'dj')
+    .replaceAll('ł', 'l')
+    .replaceAll('ß', 'ss');
 }
 
 /**
@@ -74,12 +74,12 @@ export function buildSearchableForms(value: string): readonly string[] {
   const folded = transliterated
     .normalize('NFD')
     .replace(COMBINING_DIACRITICS_REGEX, '')
-    .replace(/ł/g, 'l')
-    .replace(/ß/g, 'ss');
+    .replaceAll('ł', 'l')
+    .replaceAll('ß', 'ss');
 
-  const primary = folded.replace(/đ/g, 'dj');
+  const primary = folded.replaceAll('đ', 'dj');
   if (!folded.includes('đ')) {
     return [primary];
   }
-  return [primary, folded.replace(/đ/g, 'd')];
+  return [primary, folded.replaceAll('đ', 'd')];
 }

@@ -88,10 +88,14 @@ describe('LanguageService', () => {
     expect(service.currentLang()).toBe('en');
   });
 
-  it('should load language from local storage', () => {
-    mockLocalStorage.getItem.mockReturnValue('de');
+  it.each([
+    { label: 'plain language code', stored: 'de', expected: 'de' },
+    { label: 'unsupported language fallback', stored: 'unsupported-lang', expected: 'en' },
+    { label: 'JSON-quoted language code', stored: '"de"', expected: 'de' },
+  ])('should resolve stored language for $label', ({ stored, expected }) => {
+    mockLocalStorage.getItem.mockReturnValue(stored);
     service = TestBed.inject(LanguageService);
-    expect(service.currentLang()).toBe('de');
+    expect(service.currentLang()).toBe(expected);
   });
 
   it('should detect browser language', () => {
@@ -131,18 +135,6 @@ describe('LanguageService', () => {
       const s = TestBed.inject(LanguageService);
       expect(s.currentLang()).toBe(expected);
     }
-  });
-
-  it('should fallback to en if stored language is invalid', () => {
-    mockLocalStorage.getItem.mockReturnValue('unsupported-lang');
-    service = TestBed.inject(LanguageService);
-    expect(service.currentLang()).toBe('en');
-  });
-
-  it('should load JSON-quoted language from local storage', () => {
-    mockLocalStorage.getItem.mockReturnValue('"de"');
-    service = TestBed.inject(LanguageService);
-    expect(service.currentLang()).toBe('de');
   });
 
   it('should set language and persist via StorageService and update document', async () => {

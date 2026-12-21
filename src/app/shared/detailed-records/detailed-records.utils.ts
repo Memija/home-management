@@ -45,6 +45,46 @@ export interface WaterDetailRow {
   isTotal: boolean;
 }
 
+function buildExtraWaterDetailRow(
+  id: string,
+  reading: NonNullable<GenericRecord['extraMeters']>[string] | undefined,
+  meter: WaterMeterConfig | undefined,
+): WaterDetailRow | null {
+  if (!reading) return null;
+  const showWarm =
+    meter?.mode === 'warm' || meter?.mode === 'both' || typeof reading.warm === 'number';
+  const showCold =
+    meter?.mode === 'cold' || meter?.mode === 'both' || typeof reading.cold === 'number';
+  if (!showWarm && !showCold) return null;
+
+  return {
+    label: meter ? (meter.presetKey ?? meter.name) : id,
+    warm: showWarm ? (reading.warm ?? 0) : undefined,
+    cold: showCold ? (reading.cold ?? 0) : undefined,
+    ...(showWarm ? {} : { showWarm: false }),
+    ...(showCold ? {} : { showCold: false }),
+    isTotal: false,
+  };
+}
+
+function buildExtraWaterDetailRows(
+  extra: NonNullable<GenericRecord['extraMeters']>,
+  extraWaterMeters: readonly WaterMeterConfig[],
+): WaterDetailRow[] {
+  const configById = new Map(extraWaterMeters.map((m) => [m.id, m]));
+  const orderedIds = [
+    ...extraWaterMeters.map((m) => m.id).filter((id) => Object.hasOwn(extra, id)),
+    ...Object.keys(extra).filter((id) => !configById.has(id)),
+  ];
+
+  const extraRows: WaterDetailRow[] = [];
+  for (const id of orderedIds) {
+    const row = buildExtraWaterDetailRow(id, extra[id], configById.get(id));
+    if (row) extraRows.push(row);
+  }
+  return extraRows;
+}
+
 /**
  * Builds the water detail rows (Kitchen, Bathroom, any extra meters present on the record, and Combined Totals).
  */
@@ -67,33 +107,8 @@ export function getWaterDetailRows(
     },
   ];
 
-  const extra = record.extraMeters;
-  if (extra) {
-    const configById = new Map(extraWaterMeters.map((m) => [m.id, m]));
-    const orderedIds = [
-      ...extraWaterMeters.map((m) => m.id).filter((id) => Object.hasOwn(extra, id)),
-      ...Object.keys(extra).filter((id) => !configById.has(id)),
-    ];
-
-    for (const id of orderedIds) {
-      const reading = extra[id];
-      if (!reading) continue;
-      const meter = configById.get(id);
-      const showWarm =
-        meter?.mode === 'warm' || meter?.mode === 'both' || typeof reading.warm === 'number';
-      const showCold =
-        meter?.mode === 'cold' || meter?.mode === 'both' || typeof reading.cold === 'number';
-      if (!showWarm && !showCold) continue;
-
-      rows.push({
-        label: meter ? (meter.presetKey ?? meter.name) : id,
-        warm: showWarm ? (reading.warm ?? 0) : undefined,
-        cold: showCold ? (reading.cold ?? 0) : undefined,
-        ...(showWarm ? {} : { showWarm: false }),
-        ...(showCold ? {} : { showCold: false }),
-        isTotal: false,
-      });
-    }
+  if (record.extraMeters) {
+    rows.push(...buildExtraWaterDetailRows(record.extraMeters, extraWaterMeters));
   }
 
   const extraWarm = calculateWaterExtraWarmTotal(record);

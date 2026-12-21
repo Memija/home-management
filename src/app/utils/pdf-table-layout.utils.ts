@@ -113,6 +113,24 @@ export function wrapTableText(
   return lines.length > 0 ? lines : [''];
 }
 
+function measureSectionColumnWidth(
+  doc: PdfWriter,
+  rows: readonly string[][] | undefined,
+  colIdx: number,
+  fontSizePt: number,
+  isBold: boolean,
+  paddingH: number,
+  currentMax: number,
+): number {
+  if (!rows) return currentMax;
+  let maxWidth = currentMax;
+  for (const row of rows) {
+    const w = doc.measureTextWidth(row[colIdx] ?? '', fontSizePt, isBold) + paddingH * 2 + 2;
+    if (w > maxWidth) maxWidth = w;
+  }
+  return maxWidth;
+}
+
 export function computeTableColumnWidths(
   doc: PdfWriter,
   head: string[][],
@@ -131,7 +149,8 @@ export function computeTableColumnWidths(
   );
   if (colCount === 0) return [];
 
-  const desired = new Array<number>(colCount).fill(paddingH * 2 + 8);
+  const baseWidth = paddingH * 2 + 8;
+  const desired = new Array<number>(colCount).fill(baseWidth);
   const fixedMask = new Array<boolean>(colCount).fill(false);
 
   for (let c = 0; c < colCount; c++) {
@@ -142,25 +161,14 @@ export function computeTableColumnWidths(
       continue;
     }
 
-    for (const row of head) {
-      const w = doc.measureTextWidth(row[c] ?? '', headFontSizePt, true) + paddingH * 2 + 2;
-      if (w > desired[c]) desired[c] = w;
-    }
     const isColBold = style?.fontStyle === 'bold' || style?.fontStyle === 'bolditalic';
-    for (const row of body) {
-      const w = doc.measureTextWidth(row[c] ?? '', fontSizePt, isColBold) + paddingH * 2 + 2;
-      if (w > desired[c]) desired[c] = w;
-    }
-    if (foot) {
-      for (const row of foot) {
-        const w = doc.measureTextWidth(row[c] ?? '', fontSizePt, true) + paddingH * 2 + 2;
-        if (w > desired[c]) desired[c] = w;
-      }
-    }
+    let width = measureSectionColumnWidth(doc, head, c, headFontSizePt, true, paddingH, desired[c]);
+    width = measureSectionColumnWidth(doc, body, c, fontSizePt, isColBold, paddingH, width);
+    desired[c] = measureSectionColumnWidth(doc, foot, c, fontSizePt, true, paddingH, width);
   }
 
   const fixedSum = desired.reduce((s, w, i) => (fixedMask[i] ? s + w : s), 0);
-  const autoSum = desired.reduce((s, w, i) => (!fixedMask[i] ? s + w : s), 0);
+  const autoSum = desired.reduce((s, w, i) => (fixedMask[i] ? s : s + w), 0);
   const remainingWidth = Math.max(20, availableWidthMm - fixedSum);
 
   if (autoSum <= 0) return desired;

@@ -21,12 +21,12 @@
   </div>
 
   @if (showSaveConfirmation()) {
-    <div class="success-message" role="status">
+    <output class="success-message">
       <span class="success-badge" aria-hidden="true">
         <lucide-icon [img]="CheckIcon" [size]="13"></lucide-icon>
       </span>
       <span>{{ 'SETTINGS.FAMILY_SAVED' | translate }}</span>
-    </div>
+    </output>
   }
 
   @if (!isEditing()) {

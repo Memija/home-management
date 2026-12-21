@@ -1,8 +1,7 @@
 @if (activeData(); as current) {
-  <div
+  <section
     class="hero-stage stage--{{ current.id }}"
     [class.is-playing]="isPlaying()"
-    role="region"
     [attr.aria-label]="'LANDING.PREVIEW_STAGE_LABEL' | translate"
   >
     <div class="stage-grid">
@@ -172,5 +171,5 @@
         }
       </button>
     </div>
-  </div>
+  </section>
 }

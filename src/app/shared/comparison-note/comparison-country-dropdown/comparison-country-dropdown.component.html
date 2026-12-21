@@ -37,10 +37,11 @@
   </button>
 
   @if (isOpen()) {
-    <div
+    <dialog
+      open
+      tabindex="-1"
       class="country-dropdown-panel open"
       (keydown)="onPanelKeydown($event)"
-      role="dialog"
       aria-label="{{ 'CHART.COMPARE_WITH' | translate }}"
       [attr.aria-labelledby]="labelId()"
     >
@@ -76,10 +77,11 @@
         }
       </div>
 
+      <!-- Custom rich listbox with flags and metrics (native <select>/<option> cannot render rich content) -->
       <div
         class="options-list"
         [id]="listboxId()"
-        role="listbox"
+        [attr.role]="'listbox'"
         aria-label="{{ 'CHART.COMPARE_WITH' | translate }}"
         [attr.aria-labelledby]="labelId()"
       >
@@ -90,7 +92,7 @@
             <button
               type="button"
               class="country-option"
-              role="option"
+              [attr.role]="'option'"
               [attr.data-index]="i"
               [class.active]="country.codeLower === selectedCodeLower()"
               [class.highlighted]="i === highlightedIndex()"
@@ -120,6 +122,6 @@
           }
         }
       </div>
-    </div>
+    </dialog>
   }
 </div>

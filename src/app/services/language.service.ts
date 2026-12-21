@@ -66,17 +66,20 @@ export class LanguageService {
   readonly factsVersion = this.factsChanged.asReadonly();
   private readonly dateTimeFormatCache = new Map<string, Intl.DateTimeFormat>();
 
+  private readyPromise: Promise<void> | null = null;
+
   /**
    * Resolves once the initial language's translations have been loaded (or failed to load).
    * Awaited by an app initializer so server-prerendered HTML contains real text instead of keys.
    */
-  readonly ready: Promise<void>;
+  get ready(): Promise<void> {
+    this.readyPromise ??= this.loadLanguage(this.currentLang());
+    return this.readyPromise;
+  }
 
   constructor() {
     const initialLang = this.currentLang();
     syncDocumentLocale(this.document, this.getLocale(initialLang));
-    // Start loading initial language immediately without waiting an extra microtask
-    this.ready = this.loadLanguage(initialLang);
 
     this.storageService?.dataRefreshed$
       ?.pipe(takeUntilDestroyed(this.destroyRef))

@@ -125,6 +125,60 @@ export function filterEmptyDatasets(
   });
 }
 
+interface PairedWaterSeriesItem {
+  cat: PairedWaterCategoryConfig;
+  data: (number | null)[];
+  hasData: boolean;
+}
+
+function appendPairedTrendlines(
+  datasets: AppChartDataset[],
+  seriesList: readonly PairedWaterSeriesItem[],
+  translateFn: (key: string) => string,
+  generateTrendlineFn: (dataPoints: number[]) => number[],
+): void {
+  for (const { cat, data, hasData } of seriesList) {
+    if (!hasData) continue;
+    const trendData = generateTrendlineFn(data.map((v) => v || 0));
+    datasets.push({
+      data: trendData,
+      label: `${translateFn(cat.trendPrefixKey)} ${translateFn('CHART.TRENDLINE')}`,
+      type: 'line',
+      borderColor: cat.borderColor,
+      borderWidth: 2,
+      borderDash: [3, 3],
+      pointRadius: 0,
+      fill: false,
+      trendlineFor: cat.categoryId,
+    } as AppChartDataset);
+  }
+}
+
+function appendPairedComparisons(
+  datasets: AppChartDataset[],
+  seriesList: readonly PairedWaterSeriesItem[],
+  comparisonData: ComparisonData[],
+  translateFn: (key: string) => string,
+): void {
+  const firstComp = comparisonData[0];
+  for (const { cat, hasData } of seriesList) {
+    if (!hasData || !cat.avgLabelKey) continue;
+    const avgVal = cat.extractComparisonSum(firstComp);
+    if (avgVal === null) continue;
+    datasets.push({
+      type: 'line',
+      label: translateFn(cat.avgLabelKey),
+      data: new Array<number | null>(comparisonData.length).fill(avgVal),
+      borderColor: cat.borderColor,
+      borderWidth: 2,
+      borderDash: [5, 5],
+      pointRadius: 0,
+      fill: false,
+      tension: 0.4,
+    });
+  }
+}
+
 /**
  * Build datasets for a paired water chart view (by-room or by-type), including optional trendlines and comparisons.
  */
@@ -149,13 +203,9 @@ export function buildPairedWaterViewDatasets(params: {
     generateTrendlineFn,
   } = params;
 
-  const seriesList = categories.map((cat) => {
-    let hasData = false;
-    const data = recs.map((r) => {
-      const val = cat.extractRecordSum(r);
-      if ((val || 0) > 0) hasData = true;
-      return val;
-    });
+  const seriesList: PairedWaterSeriesItem[] = categories.map((cat) => {
+    const data = recs.map((r) => cat.extractRecordSum(r));
+    const hasData = data.some((val) => (val || 0) > 0);
     return { cat, data, hasData };
   });
 
@@ -170,43 +220,11 @@ export function buildPairedWaterViewDatasets(params: {
   }));
 
   if (showTrendline && recs.length >= 2) {
-    for (const { cat, data, hasData } of seriesList) {
-      if (hasData) {
-        const trendData = generateTrendlineFn(data.map((v) => v || 0));
-        datasets.push({
-          data: trendData,
-          label: `${translateFn(cat.trendPrefixKey)} ${translateFn('CHART.TRENDLINE')}`,
-          type: 'line',
-          borderColor: cat.borderColor,
-          borderWidth: 2,
-          borderDash: [3, 3],
-          pointRadius: 0,
-          fill: false,
-          trendlineFor: cat.categoryId,
-        } as AppChartDataset);
-      }
-    }
+    appendPairedTrendlines(datasets, seriesList, translateFn, generateTrendlineFn);
   }
 
   if (showComparison && comparisonData.length > 0) {
-    const firstComp = comparisonData[0];
-    for (const { cat, hasData } of seriesList) {
-      if (hasData && cat.avgLabelKey) {
-        const avgVal = cat.extractComparisonSum(firstComp);
-        if (avgVal === null) continue;
-        datasets.push({
-          type: 'line',
-          label: translateFn(cat.avgLabelKey),
-          data: new Array<number | null>(comparisonData.length).fill(avgVal),
-          borderColor: cat.borderColor,
-          borderWidth: 2,
-          borderDash: [5, 5],
-          pointRadius: 0,
-          fill: false,
-          tension: 0.4,
-        });
-      }
-    }
+    appendPairedComparisons(datasets, seriesList, comparisonData, translateFn);
   }
 
   return filterEmptyDatasets(datasets);

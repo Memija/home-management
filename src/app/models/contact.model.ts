@@ -49,7 +49,7 @@ function isValidDomainLabel(label: string): boolean {
     return false;
   }
   for (let i = 0; i < label.length; i++) {
-    if (!isDomainLabelChar(label.charCodeAt(i))) {
+    if (!isDomainLabelChar(label.codePointAt(i) ?? 0)) {
       return false;
     }
   }
@@ -61,7 +61,7 @@ function isValidTld(tld: string): boolean {
     return false;
   }
   for (let i = 0; i < tld.length; i++) {
-    if (!isAsciiLetter(tld.charCodeAt(i))) {
+    if (!isAsciiLetter(tld.codePointAt(i) ?? 0)) {
       return false;
     }
   }

@@ -230,23 +230,30 @@ export class PredictionService {
     return setHeatingCache({ total, categories });
   }
 
+  private recordExtraMeterTemperatures(
+    extra: NonNullable<ConsumptionRecord['extraMeters']>,
+    meterTemps: Map<string, { hasWarm: boolean; hasCold: boolean }>,
+  ): void {
+    for (const [id, reading] of Object.entries(extra)) {
+      let entry = meterTemps.get(id);
+      if (!entry) {
+        entry = { hasWarm: false, hasCold: false };
+        meterTemps.set(id, entry);
+      }
+      if (typeof reading?.warm === 'number' && !Number.isNaN(reading.warm)) {
+        entry.hasWarm = true;
+      }
+      if (typeof reading?.cold === 'number' && !Number.isNaN(reading.cold)) {
+        entry.hasCold = true;
+      }
+    }
+  }
+
   private collectWaterExtraKeys(records: ConsumptionRecord[]): string[] {
     const meterTemps = new Map<string, { hasWarm: boolean; hasCold: boolean }>();
     for (const record of records) {
-      const extra = record.extraMeters;
-      if (!extra) continue;
-      for (const [id, reading] of Object.entries(extra)) {
-        let entry = meterTemps.get(id);
-        if (!entry) {
-          entry = { hasWarm: false, hasCold: false };
-          meterTemps.set(id, entry);
-        }
-        if (typeof reading?.warm === 'number' && !Number.isNaN(reading.warm)) {
-          entry.hasWarm = true;
-        }
-        if (typeof reading?.cold === 'number' && !Number.isNaN(reading.cold)) {
-          entry.hasCold = true;
-        }
+      if (record.extraMeters) {
+        this.recordExtraMeterTemperatures(record.extraMeters, meterTemps);
       }
     }
 
@@ -254,8 +261,7 @@ export class PredictionService {
     for (const [id, { hasWarm, hasCold }] of meterTemps.entries()) {
       keys.push(`extra:${id}`);
       if (hasWarm && hasCold) {
-        keys.push(buildExtraWaterFieldKey(id, 'warm'));
-        keys.push(buildExtraWaterFieldKey(id, 'cold'));
+        keys.push(buildExtraWaterFieldKey(id, 'warm'), buildExtraWaterFieldKey(id, 'cold'));
       }
     }
     return keys;

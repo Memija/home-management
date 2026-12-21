@@ -23,13 +23,24 @@ type AddObjectFn = (body: string | Uint8Array) => number;
  * Formats a numeric coordinate or value cleanly for PDF streams.
  */
 export function fmtPdfNumber(n: number): string {
-  return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, '');
+  if (Number.isInteger(n)) {
+    return String(n);
+  }
+  const fixed = n.toFixed(2);
+  let end = fixed.length;
+  while (end > 0 && fixed[end - 1] === '0') {
+    end--;
+  }
+  if (end > 0 && fixed[end - 1] === '.') {
+    end--;
+  }
+  return fixed.slice(0, end);
 }
 
 function asciiBytes(str: string): Uint8Array {
   const out = new Uint8Array(str.length);
   for (let i = 0; i < str.length; i++) {
-    out[i] = str.charCodeAt(i) & 0xff;
+    out[i] = (str.codePointAt(i) ?? 0) & 0xff;
   }
   return out;
 }

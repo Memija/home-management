@@ -141,87 +141,109 @@ function drawRowBackground(input: DrawPdfTableRowInput): void {
   }
 }
 
-/**
- * Draws a single measured table row (background, optional cell hook, aligned text, bottom rule).
- */
-export function drawPdfTableRow(input: DrawPdfTableRowInput): number {
+function resolveCellTextRgb(
+  input: DrawPdfTableRowInput,
+  colIdx: number,
+  colStyle: ReturnType<typeof getTableColumnStyle>,
+): PdfRgb {
+  const { options, section, rowIndex, cells, defaultTextRgb } = input;
+  const overrideColor = options.cellTextColor?.(section, rowIndex, colIdx, cells[colIdx] ?? '');
+  if (overrideColor !== null && overrideColor !== undefined) {
+    return toPdfRgbTuple(overrideColor, defaultTextRgb);
+  }
+  if (section === 'body' && colStyle?.textColor !== undefined) {
+    return toPdfRgbTuple(colStyle.textColor, defaultTextRgb);
+  }
+  return defaultTextRgb;
+}
+
+function resolveCellTextX(
+  cursorX: number,
+  colW: number,
+  paddingH: number,
+  align: PdfTextAlign,
+): number {
+  if (align === 'right') return cursorX + colW - paddingH;
+  if (align === 'center') return cursorX + colW / 2;
+  return cursorX + paddingH;
+}
+
+function drawPdfTableCell(
+  input: DrawPdfTableRowInput,
+  colIdx: number,
+  cursorX: number,
+  capHeightMm: number,
+): void {
   const {
     doc,
     config,
     options,
     colWidths,
-    totalWidthMm,
     section,
     rowIndex,
-    cells,
     measured,
     y,
     fontSizePt,
-    defaultTextRgb,
     defaultFontStyle,
     isFirstOnPage,
   } = input;
+  const colW = colWidths[colIdx];
+  const colStyle = getTableColumnStyle(options.columnStyles, colIdx);
+  const fontStyle =
+    section === 'body' ? (colStyle?.fontStyle ?? defaultFontStyle) : defaultFontStyle;
+  const align: PdfTextAlign = colStyle?.halign ?? 'left';
+
+  const hookData: PdfTableCellHookData = {
+    section,
+    row: { index: rowIndex },
+    column: { index: colIdx },
+    doc,
+    cell: { x: cursorX, y, width: colW, height: measured.rowHeightMm },
+    isFirstOnPage,
+  };
+  options.willDrawCell?.(hookData);
+
+  doc.setFont('helvetica', fontStyle);
+  doc.setFontSize(fontSizePt);
+  doc.setTextColor(...resolveCellTextRgb(input, colIdx, colStyle));
+
+  const lines = measured.wrappedCols[colIdx];
+  const textX = resolveCellTextX(cursorX, colW, config.paddingH, align);
+  const blockHeightMm = (lines.length - 1) * measured.lineHeightMm + capHeightMm;
+  const firstBaselineY = y + (measured.rowHeightMm - blockHeightMm) / 2 + capHeightMm;
+  for (let li = 0; li < lines.length; li++) {
+    doc.text(lines[li], textX, firstBaselineY + li * measured.lineHeightMm, { align });
+  }
+}
+
+/**
+ * Draws a single measured table row (background, optional cell hook, aligned text, bottom rule).
+ */
+export function drawPdfTableRow(input: DrawPdfTableRowInput): number {
+  const { doc, config, colWidths, totalWidthMm, section, measured, y, fontSizePt } = input;
 
   drawRowBackground(input);
 
-  const { wrappedCols, rowHeightMm, lineHeightMm } = measured;
   const capHeightMm = fontSizePt * PDF_PT_TO_MM * PDF_CAP_HEIGHT_RATIO;
   let cursorX = config.marginX;
 
   for (let colIdx = 0; colIdx < colWidths.length; colIdx++) {
-    const colW = colWidths[colIdx];
-    const colStyle = getTableColumnStyle(options.columnStyles, colIdx);
-    const fontStyle =
-      section === 'body' ? (colStyle?.fontStyle ?? defaultFontStyle) : defaultFontStyle;
-    const align: PdfTextAlign = colStyle?.halign ?? 'left';
-
-    const hookData: PdfTableCellHookData = {
-      section,
-      row: { index: rowIndex },
-      column: { index: colIdx },
-      doc,
-      cell: { x: cursorX, y, width: colW, height: rowHeightMm },
-      isFirstOnPage,
-    };
-    options.willDrawCell?.(hookData);
-
-    const overrideColor = options.cellTextColor?.(section, rowIndex, colIdx, cells[colIdx] ?? '');
-    const colColor = section === 'body' ? colStyle?.textColor : undefined;
-    const resolvedTextRgb =
-      overrideColor !== null && overrideColor !== undefined
-        ? toPdfRgbTuple(overrideColor, defaultTextRgb)
-        : colColor !== undefined
-          ? toPdfRgbTuple(colColor, defaultTextRgb)
-          : defaultTextRgb;
-
-    doc.setFont('helvetica', fontStyle);
-    doc.setFontSize(fontSizePt);
-    doc.setTextColor(...resolvedTextRgb);
-
-    const lines = wrappedCols[colIdx];
-    const textX =
-      align === 'right'
-        ? cursorX + colW - config.paddingH
-        : align === 'center'
-          ? cursorX + colW / 2
-          : cursorX + config.paddingH;
-
-    const blockHeightMm = (lines.length - 1) * lineHeightMm + capHeightMm;
-    const firstBaselineY = y + (rowHeightMm - blockHeightMm) / 2 + capHeightMm;
-    for (let li = 0; li < lines.length; li++) {
-      doc.text(lines[li], textX, firstBaselineY + li * lineHeightMm, { align });
-    }
-
-    cursorX += colW;
+    drawPdfTableCell(input, colIdx, cursorX, capHeightMm);
+    cursorX += colWidths[colIdx];
   }
 
   if (section === 'body') {
     doc.setDrawColor(...config.rowBorder);
     doc.setLineWidth(0.15);
-    doc.line(config.marginX, y + rowHeightMm, config.marginX + totalWidthMm, y + rowHeightMm);
+    doc.line(
+      config.marginX,
+      y + measured.rowHeightMm,
+      config.marginX + totalWidthMm,
+      y + measured.rowHeightMm,
+    );
   }
 
-  return rowHeightMm;
+  return measured.rowHeightMm;
 }
 
 /**

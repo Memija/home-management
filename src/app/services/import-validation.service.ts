@@ -394,6 +394,74 @@ export class ImportValidationService {
     return { valid: true, date: parsedDate, errors: [] };
   }
 
+  private parseExtraMeterTempValue(
+    val: unknown,
+    rowNumber: number,
+    field: string,
+  ): { value?: number; error?: string } {
+    if (val === undefined || val === null || val === '') {
+      return {};
+    }
+    if (typeof val === 'number' && !Number.isNaN(val)) {
+      return { value: val };
+    }
+    if (typeof val === 'string') {
+      const num = Number(val);
+      return Number.isNaN(num)
+        ? {
+            error: this.languageService.translate('ERROR.IMPORT_INVALID_NUMBER_VALUE', {
+              row: rowNumber,
+              value: val,
+              field,
+            }),
+          }
+        : { value: num };
+    }
+    return {
+      error: this.languageService.translate('ERROR.IMPORT_INVALID_FIELD_TYPE', {
+        row: rowNumber,
+        field,
+      }),
+    };
+  }
+
+  private validateSingleExtraMeterReading(
+    meterId: string,
+    rawReading: unknown,
+    rowNumber: number,
+  ): { reading?: WaterMeterReading; errors: string[] } {
+    if (!rawReading || typeof rawReading !== 'object' || Array.isArray(rawReading)) {
+      return {
+        errors: [
+          this.languageService.translate('ERROR.IMPORT_INVALID_FIELD_TYPE', {
+            row: rowNumber,
+            field: `extraMeters.${meterId}`,
+          }),
+        ],
+      };
+    }
+
+    const readingObj = rawReading as Record<string, unknown>;
+    const validReading: WaterMeterReading = {};
+    const errors: string[] = [];
+
+    for (const temp of ['warm', 'cold'] as const) {
+      const result = this.parseExtraMeterTempValue(
+        readingObj[temp],
+        rowNumber,
+        `extraMeters.${meterId}.${temp}`,
+      );
+      if (result.error) {
+        errors.push(result.error);
+      } else if (result.value !== undefined) {
+        validReading[temp] = result.value;
+      }
+    }
+
+    const hasReading = validReading.warm !== undefined || validReading.cold !== undefined;
+    return { reading: hasReading ? validReading : undefined, errors };
+  }
+
   private validateWaterExtraMeters(
     rawExtra: unknown,
     rowNumber: number,
@@ -415,48 +483,10 @@ export class ImportValidationService {
     const errors: string[] = [];
     const parsed: Record<string, WaterMeterReading> = {};
     for (const [meterId, rawReading] of Object.entries(rawExtra as Record<string, unknown>)) {
-      if (!rawReading || typeof rawReading !== 'object' || Array.isArray(rawReading)) {
-        errors.push(
-          this.languageService.translate('ERROR.IMPORT_INVALID_FIELD_TYPE', {
-            row: rowNumber,
-            field: `extraMeters.${meterId}`,
-          }),
-        );
-        continue;
-      }
-      const readingObj = rawReading as Record<string, unknown>;
-      const validReading: WaterMeterReading = {};
-
-      for (const temp of ['warm', 'cold'] as const) {
-        const val = readingObj[temp];
-        if (val === undefined || val === null || val === '') continue;
-        if (typeof val === 'number' && !Number.isNaN(val)) {
-          validReading[temp] = val;
-        } else if (typeof val === 'string') {
-          const num = Number(val);
-          if (Number.isNaN(num)) {
-            errors.push(
-              this.languageService.translate('ERROR.IMPORT_INVALID_NUMBER_VALUE', {
-                row: rowNumber,
-                value: val,
-                field: `extraMeters.${meterId}.${temp}`,
-              }),
-            );
-          } else {
-            validReading[temp] = num;
-          }
-        } else {
-          errors.push(
-            this.languageService.translate('ERROR.IMPORT_INVALID_FIELD_TYPE', {
-              row: rowNumber,
-              field: `extraMeters.${meterId}.${temp}`,
-            }),
-          );
-        }
-      }
-
-      if (validReading.warm !== undefined || validReading.cold !== undefined) {
-        parsed[meterId] = validReading;
+      const entry = this.validateSingleExtraMeterReading(meterId, rawReading, rowNumber);
+      errors.push(...entry.errors);
+      if (entry.reading) {
+        parsed[meterId] = entry.reading;
       }
     }
 

@@ -113,6 +113,29 @@ export function formatSignedDiff(diff: number, locale?: string | string[]): stri
   return prefix + formatPdfNumber(Math.abs(normalized), locale);
 }
 
+function computeMeterDelta(curr: number, prev: number): number {
+  return curr < prev ? curr : curr - prev;
+}
+
+function computeOptionalMeterDelta(curr: unknown, prev: unknown): number {
+  return typeof curr === 'number' && typeof prev === 'number' ? computeMeterDelta(curr, prev) : 0;
+}
+
+function calculateExtraMetersPdfDiff(
+  currExtra: ConsumptionRecord['extraMeters'],
+  prevExtra: ConsumptionRecord['extraMeters'],
+): number {
+  if (!currExtra || !prevExtra) return 0;
+  let diff = 0;
+  for (const [meterId, currM] of Object.entries(currExtra)) {
+    const prevM = prevExtra[meterId];
+    if (!currM || !prevM) continue;
+    diff += computeOptionalMeterDelta(currM.warm, prevM.warm);
+    diff += computeOptionalMeterDelta(currM.cold, prevM.cold);
+  }
+  return diff;
+}
+
 /**
  * Calculate numeric water consumption difference between two records, handling meter resets per field
  */
@@ -124,29 +147,10 @@ export function calculateWaterPdfDiffValue(
   let totalDiff = 0;
 
   for (const field of fields) {
-    const currVal = record[field];
-    const prevVal = prevRecord[field];
-    totalDiff += currVal < prevVal ? currVal : currVal - prevVal;
+    totalDiff += computeMeterDelta(record[field], prevRecord[field]);
   }
 
-  const currExtra = record.extraMeters;
-  const prevExtra = prevRecord.extraMeters;
-  if (currExtra && prevExtra) {
-    for (const meterId in currExtra) {
-      if (!Object.hasOwn(currExtra, meterId)) continue;
-      const currM = currExtra[meterId];
-      const prevM = prevExtra[meterId];
-      if (!currM || !prevM) continue;
-      if (typeof currM.warm === 'number' && typeof prevM.warm === 'number') {
-        totalDiff += currM.warm < prevM.warm ? currM.warm : currM.warm - prevM.warm;
-      }
-      if (typeof currM.cold === 'number' && typeof prevM.cold === 'number') {
-        totalDiff += currM.cold < prevM.cold ? currM.cold : currM.cold - prevM.cold;
-      }
-    }
-  }
-
-  return totalDiff;
+  return totalDiff + calculateExtraMetersPdfDiff(record.extraMeters, prevRecord.extraMeters);
 }
 
 /**

@@ -133,54 +133,69 @@ export class SelectDropdownComponent {
   protected onKeydown(event: KeyboardEvent): void {
     if (this.disabled()) return;
 
-    if (event.key === 'Escape') {
-      if (this.isOpen()) {
-        event.preventDefault();
-        this.closeDropdown(true);
-      }
-      return;
+    switch (event.key) {
+      case 'Escape':
+        this.handleEscapeKey(event);
+        break;
+      case 'ArrowDown':
+      case 'ArrowUp':
+        this.handleArrowKey(event, event.key === 'ArrowDown' ? 1 : -1);
+        break;
+      case 'Home':
+        this.highlightBoundaryOption(event, false);
+        break;
+      case 'End':
+        this.highlightBoundaryOption(event, true);
+        break;
+      case 'Enter':
+      case ' ':
+        this.handleCommitKey(event);
+        break;
     }
+  }
 
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+  private handleEscapeKey(event: KeyboardEvent): void {
+    if (!this.isOpen()) return;
+    event.preventDefault();
+    this.closeDropdown(true);
+  }
+
+  private handleArrowKey(event: KeyboardEvent, delta: 1 | -1): void {
+    event.preventDefault();
+    if (!this.isOpen()) {
+      this.openDropdown();
+    } else {
+      this.moveHighlight(delta);
+    }
+  }
+
+  private highlightBoundaryOption(event: KeyboardEvent, fromEnd: boolean): void {
+    if (!this.isOpen()) return;
+    event.preventDefault();
+    const list = this.options();
+    const targetIndex = fromEnd
+      ? this.findLastEnabledIndex(list)
+      : list.findIndex((opt) => !opt.disabled);
+    if (targetIndex >= 0) {
+      this.highlightedIndex.set(targetIndex);
+      this.scrollHighlightedIntoView();
+    }
+  }
+
+  private findLastEnabledIndex(list: readonly SelectDropdownOption[]): number {
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (!list[i].disabled) return i;
+    }
+    return -1;
+  }
+
+  private handleCommitKey(event: KeyboardEvent): void {
+    if (!this.isOpen()) return;
+    const idx = this.highlightedIndex();
+    const option = idx >= 0 ? this.options()[idx] : undefined;
+    if (option && !option.disabled) {
       event.preventDefault();
-      if (!this.isOpen()) {
-        this.openDropdown();
-      } else {
-        this.moveHighlight(event.key === 'ArrowDown' ? 1 : -1);
-      }
-      return;
-    }
-
-    if (event.key === 'Home' && this.isOpen()) {
-      event.preventDefault();
-      const first = this.options().findIndex((opt) => !opt.disabled);
-      if (first >= 0) {
-        this.highlightedIndex.set(first);
-        this.scrollHighlightedIntoView();
-      }
-      return;
-    }
-
-    if (event.key === 'End' && this.isOpen()) {
-      event.preventDefault();
-      const list = this.options();
-      for (let i = list.length - 1; i >= 0; i--) {
-        if (!list[i].disabled) {
-          this.highlightedIndex.set(i);
-          this.scrollHighlightedIntoView();
-          break;
-        }
-      }
-      return;
-    }
-
-    if ((event.key === 'Enter' || event.key === ' ') && this.isOpen()) {
-      const idx = this.highlightedIndex();
-      const list = this.options();
-      if (idx >= 0 && idx < list.length && !list[idx].disabled) {
-        event.preventDefault();
-        this.selectOption(list[idx]);
-      }
+      this.selectOption(option);
     }
   }
 

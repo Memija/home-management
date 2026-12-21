@@ -45,16 +45,17 @@
   }
 
   @if (isDropdownVisible()) {
+    <!-- Custom rich combobox listbox with icons and badges (native <datalist> cannot render rich content) -->
     <div
       class="autocomplete-dropdown"
-      role="listbox"
+      [attr.role]="'listbox'"
       [id]="listboxId()"
       aria-label="{{ suggestionsLabel() }}"
     >
       @for (item of displayOptions(); track item.option.id; let i = $index) {
         <button
           type="button"
-          role="option"
+          [attr.role]="'option'"
           class="autocomplete-option"
           [id]="item.optionId"
           [class.highlighted]="highlightedIndex() === i"

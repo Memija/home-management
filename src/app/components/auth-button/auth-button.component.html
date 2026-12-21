@@ -33,7 +33,6 @@
     (click)="signIn()"
     [disabled]="isSigningIn"
     title="{{ 'AUTH.SIGN_IN_WITH_GOOGLE' | translate }}"
-    aria-label="{{ 'AUTH.SIGN_IN_WITH_GOOGLE' | translate }}"
   >
     @if (isSigningIn) {
       <span class="spinner"></span>

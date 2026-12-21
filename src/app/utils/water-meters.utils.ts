@@ -175,6 +175,40 @@ export interface EffectiveExtraWaterMeter {
   readonly hasCold: boolean;
 }
 
+function isValidMeterNumber(value: unknown): value is number {
+  return typeof value === 'number' && !Number.isNaN(value);
+}
+
+function scanRecordExtraMeterTemps(recs: readonly ConsumptionRecord[]): {
+  warmIds: Set<string>;
+  coldIds: Set<string>;
+  recordOrderIds: string[];
+} {
+  const warmIds = new Set<string>();
+  const coldIds = new Set<string>();
+  const recordOrderIds: string[] = [];
+  const seenRecordIds = new Set<string>();
+
+  for (const r of recs) {
+    if (!r.extraMeters) continue;
+    for (const [id, reading] of Object.entries(r.extraMeters)) {
+      if (!seenRecordIds.has(id)) {
+        seenRecordIds.add(id);
+        recordOrderIds.push(id);
+      }
+      if (isValidMeterNumber(reading?.warm)) warmIds.add(id);
+      if (isValidMeterNumber(reading?.cold)) coldIds.add(id);
+    }
+  }
+
+  return { warmIds, coldIds, recordOrderIds };
+}
+
+function inferWaterMeterMode(hasWarm: boolean, hasCold: boolean): WaterMeterMode {
+  if (hasWarm && hasCold) return 'both';
+  return hasWarm ? 'warm' : 'cold';
+}
+
 /**
  * Combines configured extra meters with any extra meter IDs present in historical records.
  */
@@ -182,29 +216,7 @@ export function resolveEffectiveExtraWaterMeters(
   recs: readonly ConsumptionRecord[],
   configuredMeters?: readonly WaterMeterConfig[],
 ): EffectiveExtraWaterMeter[] {
-  const warmIds = new Set<string>();
-  const coldIds = new Set<string>();
-  const recordOrderIds: string[] = [];
-  const seenRecordIds = new Set<string>();
-
-  for (const r of recs) {
-    const extra = r.extraMeters;
-    if (!extra) continue;
-    for (const id of Object.keys(extra)) {
-      if (!seenRecordIds.has(id)) {
-        seenRecordIds.add(id);
-        recordOrderIds.push(id);
-      }
-      const reading = extra[id];
-      if (typeof reading?.warm === 'number' && !Number.isNaN(reading.warm)) {
-        warmIds.add(id);
-      }
-      if (typeof reading?.cold === 'number' && !Number.isNaN(reading.cold)) {
-        coldIds.add(id);
-      }
-    }
-  }
-
+  const { warmIds, coldIds, recordOrderIds } = scanRecordExtraMeterTemps(recs);
   const result: EffectiveExtraWaterMeter[] = [];
   const addedIds = new Set<string>();
 
@@ -224,8 +236,7 @@ export function resolveEffectiveExtraWaterMeters(
     if (addedIds.has(id)) continue;
     const hasWarm = warmIds.has(id);
     const hasCold = coldIds.has(id);
-    const mode: WaterMeterMode = hasWarm && hasCold ? 'both' : hasWarm ? 'warm' : 'cold';
-    result.push({ id, name: id, mode, hasWarm, hasCold });
+    result.push({ id, name: id, mode: inferWaterMeterMode(hasWarm, hasCold), hasWarm, hasCold });
   }
 
   return result;

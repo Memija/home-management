@@ -106,9 +106,6 @@
           (click)="addMeter()"
           [disabled]="!canAddMeter()"
           title="{{ !canAddMeter() ? maxMetersMessage() : ('WATER.METERS.ADD_METER' | translate) }}"
-          aria-label="{{
-            !canAddMeter() ? maxMetersMessage() : ('WATER.METERS.ADD_METER' | translate)
-          }}"
         >
           <lucide-icon [img]="PlusIcon" size="17"></lucide-icon>
           {{ 'WATER.METERS.ADD_METER' | translate }}
